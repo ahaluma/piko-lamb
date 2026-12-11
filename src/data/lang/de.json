@@ -12,39 +12,147 @@
   "number.8": "acht",
   "number.9": "neun",
   "number.10": "zehn",
-  "piko.hello": "Hallo!",
-  "piko.yay": "Juhu!",
-  "piko.oops": "Hoppla!",
+  "piko.hello": [
+    "Hallo!",
+    "Hallo, da bist du ja!",
+    "Schön, dass du da bist!"
+  ],
+  "piko.yay": [
+    "Juhu!",
+    "Hurra!",
+    "Super!",
+    "Toll!"
+  ],
+  "piko.oops": [
+    "Hoppla!",
+    "Huch!",
+    "Oje!"
+  ],
   "piko.hmm": "Oh!",
-  "piko.thisWay": "Da lang?",
-  "piko.together": "Zusammen!",
-  "piko.parents": "Mama! Papa!",
-  "guard.more": "Hmm, das sind noch zu wenig. Ich möchte {n} {items}.",
-  "guard.thanks": "Mmh, lecker! Danke schön! Jetzt darfst du durch.",
+  "piko.thisWay": [
+    "Da lang?",
+    "Hier lang?",
+    "Gehen wir da lang?"
+  ],
+  "piko.together": [
+    "Zusammen!",
+    "Wir machen das zusammen!",
+    "Komm, zusammen geht es!"
+  ],
+  "piko.parents": [
+    "Mama! Papa!",
+    "Mama! Papa! Da seid ihr ja!"
+  ],
+  "guard.more": [
+    "Das sind noch zu wenig. Ich möchte {n} {items}.",
+    "Da fehlen noch welche. Ich möchte {n} {items}.",
+    "Noch nicht genug! Bitte {n} {items}."
+  ],
+  "guard.thanks": [
+    "Lecker! Danke schön! Jetzt darfst du durch.",
+    "Danke! Das schmeckt gut. Du darfst durch!",
+    "Genau richtig! Danke! Komm, geh durch."
+  ],
   "item.apple.one": "einen Apfel",
   "item.apple.many": "Äpfel",
   "item.berry.one": "eine Beere",
   "item.berry.many": "Beeren",
-  "guard.request": "Hallo! Ich habe Hunger. Bring mir {n} {items}, dann darfst du durch!",
-  "guard.want": "Ich möchte {n} {items}.",
-  "guard.wantOne": "Ich möchte {item}.",
-  "guard.lessOne": "Oh, das sind zu viele! Ich möchte nur {item}.",
-  "guard.requestOne": "Hallo! Ich habe Hunger. Bring mir {item}, dann darfst du durch!",
-  "guard.less": "Oh, das sind zu viele! Ich möchte nur {n} {items}.",
-  "piko.bridge": "Oh nein, die Brücke ist kaputt! Hilfst du mir?",
-  "piko.bridgeDone": "Juhu, die Brücke hält!",
+  "guard.request": [
+    "Hallo! Ich habe Hunger. Bring mir {n} {items}, dann darfst du durch!",
+    "Hallo! Ich möchte {n} {items}. Dann darfst du durch!",
+    "Hier darf nur durch, wer mir {n} {items} bringt!",
+    "Ich habe so großen Hunger! Gibst du mir {n} {items}? Dann darfst du durch."
+  ],
+  "guard.want": [
+    "Ich möchte {n} {items}.",
+    "Bitte {n} {items}.",
+    "Ich brauche {n} {items}."
+  ],
+  "guard.wantOne": [
+    "Ich möchte {item}.",
+    "Bitte {item}.",
+    "Ich brauche {item}."
+  ],
+  "guard.lessOne": [
+    "Oh, das sind zu viele! Ich möchte nur {item}.",
+    "Huch, das ist zu viel! Nur {item}, bitte.",
+    "Das ist zu viel! Ich möchte nur {item}."
+  ],
+  "guard.requestOne": [
+    "Hallo! Ich habe Hunger. Bring mir {item}, dann darfst du durch!",
+    "Hallo! Ich möchte {item}. Dann darfst du durch!",
+    "Hier darf nur durch, wer mir {item} bringt!",
+    "Ich habe so großen Hunger! Gibst du mir {item}? Dann darfst du durch."
+  ],
+  "guard.less": [
+    "Oh, das sind zu viele! Ich möchte nur {n} {items}.",
+    "Huch, das ist zu viel! Nur {n} {items}, bitte.",
+    "Das sind mehr als {n}! Ich möchte nur {n} {items}."
+  ],
+  "piko.bridge": [
+    "Oh nein, die Brücke ist kaputt! Hilfst du mir?",
+    "Oje, die Brücke hat Löcher! Hilfst du mir?",
+    "Oh, da fehlen Bretter! Machst du die Brücke ganz?"
+  ],
+  "piko.bridgeDone": [
+    "Juhu, die Brücke hält!",
+    "Super, die Brücke ist ganz!",
+    "Toll, jetzt können wir rüber!"
+  ],
   "piko.bye": "Tschüss!",
-  "piko.helloName": "Hallo {name}!",
-  "intro.lost": "Oh nein! Piko hat sich verlaufen.",
-  "intro.parents": "Da sind Mama und Papa. Bring Piko zu ihnen!",
-  "intro.tap": "Tipp hier hin. Dann läufst du los, und Piko kommt mit!",
-  "intro.again": "Piko will zu Mama und Papa. Hilfst du ihm?",
-  "end.parentsThanksName": "Danke, {name}! Du hast Piko nach Hause gebracht.",
-  "end.parentsThanks": "Danke! Du hast Piko nach Hause gebracht.",
-  "end.pikoThanks": "Danke!",
-  "end.bye": "Tschüss! Bis bald!",
-  "piko.sleepy": "Piko ist müde. Bis morgen!",
-  "piko.sleeping": "Piko schläft schon. Morgen spielen wir wieder!",
+  "piko.helloName": [
+    "Hallo {name}!",
+    "Hallo {name}, schön, dass du da bist!",
+    "Hallo {name}! Piko freut sich auf dich."
+  ],
+  "intro.lost": [
+    "Oh nein! Piko hat sich verlaufen.",
+    "Oje! Piko weiß nicht mehr, wo er wohnt.",
+    "Oh nein! Piko ist zu weit gelaufen und findet nicht mehr nach Hause."
+  ],
+  "intro.parents": [
+    "Da sind Mama und Papa. Bring Piko zu ihnen!",
+    "Schau, da warten Mama und Papa. Bring Piko zu ihnen!",
+    "Da hinten sind Mama und Papa. Hilf Piko, zu ihnen zu kommen!"
+  ],
+  "intro.tap": [
+    "Tipp hier hin. Dann läufst du los, und Piko kommt mit!",
+    "Tipp auf diesen Platz. Dann gehst du los, und Piko läuft hinterher!",
+    "Tipp hier hin, dann geht es los. Piko kommt mit!"
+  ],
+  "intro.again": [
+    "Piko will zu Mama und Papa. Hilfst du ihm?",
+    "Da bist du wieder! Bringen wir Piko weiter nach Hause?",
+    "Weiter geht's! Piko möchte zu Mama und Papa."
+  ],
+  "end.parentsThanksName": [
+    "Danke, {name}! Du hast Piko nach Hause gebracht.",
+    "Vielen Dank, {name}! Jetzt ist Piko wieder bei uns.",
+    "Danke, {name}! Wie schön, dass Piko wieder da ist."
+  ],
+  "end.parentsThanks": [
+    "Danke! Du hast Piko nach Hause gebracht.",
+    "Vielen Dank! Jetzt ist Piko wieder bei uns.",
+    "Danke! Wie schön, dass Piko wieder da ist."
+  ],
+  "end.pikoThanks": [
+    "Danke!",
+    "Danke schön!",
+    "Danke, dass du mir geholfen hast!"
+  ],
+  "end.bye": [
+    "Tschüss! Bis bald!",
+    "Tschüss! Bis zum nächsten Mal!",
+    "Auf Wiedersehen! Bis bald!"
+  ],
+  "piko.sleepy": [
+    "Piko ist müde. Bis morgen!",
+    "Piko gähnt. Er muss jetzt schlafen. Bis morgen!"
+  ],
+  "piko.sleeping": [
+    "Piko schläft schon. Morgen spielen wir wieder!",
+    "Leise, Piko schläft schon. Morgen geht es weiter!"
+  ],
   "ui.title": "Piko",
   "ui.tagline": "Das kleine Lamm Piko hat sich verlaufen. Hilf ihm nach Hause!",
   "ui.whoPlays": "Wer spielt?",
