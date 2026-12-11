@@ -14,6 +14,8 @@ Piko the Lamb is a browser game that helps children aged 3 to 6 build a deeper u
 
 Piko the lamb cheerfully wanders off, and the child brings him back to his parents. Every round is short, with a new path network and a new region.
 
+**Helpers who ask for help:** every task has a character who asks the child for help. At a gate a hungry guard wants fruit; at a broken bridge the beaver asks the child to put the missing planks back. All spoken lines have several equivalent variants, one is picked at random, so a round sounds a little different every day.
+
 **The child's own character:** the child plays a small character that wears their profile picture (the chosen animal or the photo) as its head. The child taps a place, the character walks there, and Piko follows behind it, on the map and in the scenes. A guest plays the fox.
 
 **Start of a round:** Piko tells the story in three very short spoken sentences ("Oh no! Piko got lost." – "There are Mama and Papa. They are waiting for Piko." – "Tap here, then Piko walks!"), while the parents light up and a hand taps the first place. A resumed round gets one short reminder. Any tap ends the intro.

@@ -89,16 +89,6 @@
     "Huch, das ist zu viel! Nur {n} {items}, bitte.",
     "Das sind mehr als {n}! Ich möchte nur {n} {items}."
   ],
-  "piko.bridge": [
-    "Oh nein, die Brücke ist kaputt! Hilfst du mir?",
-    "Oje, die Brücke hat Löcher! Hilfst du mir?",
-    "Oh, da fehlen Bretter! Machst du die Brücke ganz?"
-  ],
-  "piko.bridgeDone": [
-    "Juhu, die Brücke hält!",
-    "Super, die Brücke ist ganz!",
-    "Toll, jetzt können wir rüber!"
-  ],
   "piko.bye": "Tschüss!",
   "piko.helloName": [
     "Hallo {name}!",
@@ -232,5 +222,25 @@
   "parent.tech.update": "Updates: Neue Versionen lädt Piko von selbst, sobald Internet da ist. Die Startseite lädt dann einmal neu; ein laufendes Spiel wird nicht unterbrochen.",
   "parent.version": "Version: {v}",
   "parent.tech.devices": "Geeignet für aktuelle Android-Geräte (Chrome) und iPhone/iPad (Safari, ab iOS 16).",
-  "parent.privacyTitle": "Datenschutz"
+  "parent.privacyTitle": "Datenschutz",
+  "bridge.ask": [
+    "Hallo! Ich bin der Biber. In meiner Brücke fehlen Bretter. Hilfst du mir?",
+    "Oje, meine Brücke hat Löcher! Legst du die richtigen Bretter hinein?",
+    "Hallo! Ich baue Brücken. Hier fehlen ein paar Bretter. Hilfst du mir, sie zu reparieren?"
+  ],
+  "bridge.hint": [
+    "Schau genau, wie die Bretter hüpfen. Welches kommt als Nächstes?",
+    "Immer der Reihe nach. Welches Brett passt in das Loch?",
+    "Schau dir die Bretter an. Was kommt danach?"
+  ],
+  "bridge.wrong": [
+    "Das passt hier nicht. Probier ein anderes!",
+    "Oh, das ist nicht das richtige Brett. Versuch es noch einmal!",
+    "Das Brett passt nicht. Welches kommt hier hin?"
+  ],
+  "bridge.thanks": [
+    "Danke! Jetzt ist die Brücke wieder ganz. Ihr dürft rüber!",
+    "Super gemacht! Die Brücke hält. Geht ruhig rüber!",
+    "Danke schön! Jetzt kommt ihr gut auf die andere Seite."
+  ]
 }

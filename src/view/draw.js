@@ -74,6 +74,14 @@ export function drawGuard(scene, x, y, def) {
     g.fillCircle(-24, -66, 10);
     g.fillCircle(24, -66, 10);
   }
+  // flat tail (beaver)
+  if (def.tail !== undefined) {
+    g.fillStyle(def.tail, 1);
+    g.fillEllipse(-30, -8, 34, 16);
+    g.lineStyle(2, 0x3e2723, 0.5);
+    for (const dx of [-38, -30, -22]) g.lineBetween(dx, -14, dx, -2);
+    g.fillStyle(def.color, 1);
+  }
   // body and head
   g.fillEllipse(0, -24, 46, 50);
   g.fillCircle(0, -62, 24);
@@ -89,6 +97,11 @@ export function drawGuard(scene, x, y, def) {
   g.beginPath();
   g.arc(0, -52, 7, 0.2, Math.PI - 0.2);
   g.strokePath();
+  if (def.teeth) {
+    g.fillStyle(0xffffff, 1);
+    g.fillRect(-4, -46, 4, 6);
+    g.fillRect(0.5, -46, 4, 6);
+  }
   c.add([shadow(scene, 54, 16), g]);
   return c;
 }
