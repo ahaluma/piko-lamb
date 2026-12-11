@@ -37,7 +37,7 @@ browser cannot run the unbuilt source.
 - **Android and iOS:** Android/Chrome gets fullscreen and landscape lock in the game and an
   install button. iPhone/iPad have no fullscreen API and no orientation lock; installed via
   "Add to Home Screen" the game runs without browser bars, and a picture asks to turn the
-  device where the orientation is wrong (landscape for the game, portrait for the pages on phones).
+  device where the game is held upright. The pages get a compact layout when a phone is held sideways (for example right after a game), so the child always lands on the start page.
 
 ## How to play (prototype)
 
