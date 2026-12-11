@@ -121,11 +121,23 @@ section > .card + .card { margin-top: 10px; }
 .rotate { display: none; position: fixed; inset: 0; z-index: 20; background: var(--meadow); align-items: center; justify-content: center; }
 .rotate svg { width: 46vmin; height: 46vmin; }
 #rotate .phone { transform-origin: 60px 60px; animation: turn 2.4s ease-in-out infinite; }
-#rotate-portrait .phone { transform-origin: 60px 60px; transform: rotate(-90deg); animation: turnBack 2.4s ease-in-out infinite; }
 @keyframes turn { 0%, 25% { transform: rotate(0deg); } 55%, 100% { transform: rotate(-90deg); } }
-@keyframes turnBack { 0%, 25% { transform: rotate(-90deg); } 55%, 100% { transform: rotate(0deg); } }
-@media (prefers-reduced-motion: reduce) { #rotate .phone, #rotate-portrait .phone { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #rotate .phone { animation: none; } }
 /* The game wants landscape on phones and tablets. */
 @media (orientation: portrait) and (max-width: 1024px) { body.mode-game #rotate { display: flex; } }
-/* The pages want portrait on phones (a phone held sideways is low and touch-only). */
-@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) { body.mode-page #rotate-portrait { display: flex; } }
+/*
+ * The pages are made for portrait, but a phone that is still sideways after a game gets a
+ * compact layout instead of a "turn the phone" picture: the child lands on the start page.
+ */
+@media (orientation: landscape) and (max-height: 500px) {
+  #landing .column { max-width: 900px; display: grid; grid-template-columns: 1fr 1.4fr; align-items: center; column-gap: 24px; row-gap: 8px; }
+  #landing .hero { grid-row: 1; grid-column: 1; }
+  #landing .hero svg { width: min(34vw, 260px); }
+  #landing h1 { grid-row: 2; grid-column: 1; font-size: 2.2rem; margin-top: -8px; }
+  #landing .tagline { grid-row: 3; grid-column: 1; font-size: 0.95rem; }
+  #landing .who, #landing .players, #landing .empty, #landing .install-slot, #landing .btn.link { grid-column: 2; }
+  #landing .who { grid-row: 1; align-self: end; }
+  #landing .players { grid-row: 2 / span 2; align-self: start; }
+  #landing .btn.link, #landing .who { justify-self: center; }
+  .player .avatar { width: 104px; height: 104px; }
+}
