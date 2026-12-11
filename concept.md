@@ -18,7 +18,7 @@ Piko the lamb cheerfully wanders off, and the child brings him back to his paren
 
 **The child's own character:** the child plays a small character that wears their profile picture (the chosen animal or the photo) as its head. The child taps a place, the character walks there, and Piko follows behind it, on the map and in the scenes. A guest plays the fox.
 
-**Start of a round:** a short greeting and one short line ("Take Piko to Mum and Dad!"), while the parents light up. Only in the first two rounds a hand shows where to tap. A resumed round gets one short reminder. Any tap ends the intro (rules 19 to 21).
+**Start of a round:** a short greeting and one short line ("Take Piko to Mum and Dad!"), while the parents light up. Only in the first two rounds a hand shows where to tap. A round that was stopped early is not kept: the next round starts with a new map, only the learning progress stays. Any tap ends the intro (rules 19 to 21).
 
 **End of a round:** once nothing stands between the child and the parents, the last stretch is walked by itself and Piko runs ahead to his parents, hopping. The family hops for joy and hearts fly; only a thank-you is said, then the game returns to the start page (rules 22 and 23).
 
@@ -247,7 +247,7 @@ names start with the rule number); the other rules are checked by playing.
     shows the same amount (dots, the digit, numbered places). *(Test: every request line contains
     the amount and the item, or the word for "number".)*
 21. **A short start.** A greeting, then one short line. The story and the controls ("tap here")
-    are explained only in the first 2 rounds of a child; a resumed round starts without words.
+    are explained only in the first 2 rounds of a child.
     *(Test: `core/story.js`.)*
 22. **The reunion at the end is shown, not told.** The family hops for joy and hearts fly; only a
     thank-you is said. *(Test: the end speaks only `end.thanks`, once.)*

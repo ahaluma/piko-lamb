@@ -39,7 +39,7 @@ export class MissionScene extends Phaser.Scene {
   }
 
   create() {
-    this.mission = app.currentMission();
+    this.mission = app.newMission();
     this.graph = new Graph(this.mission);
     this.solved = new Set(this.mission.state.solved);
     this.region = app.regions[this.mission.regionId];
@@ -78,14 +78,14 @@ export class MissionScene extends Phaser.Scene {
 
   /**
    * Start of a round, in few words (see core/story.js): the story and the controls only in the
-   * first rounds of a child, later one short line, and a resumed round without words. The
+   * first rounds of a child, later one short line. The
    * pictures show the rest: Piko looks around, the parents glow, a hand shows where to tap.
    * A tap ends the intro.
    */
   intro() {
     if (this.finished || this.inEncounter || this.walking) return;
     const next = this.nextPlace();
-    const lines = introLines({ missionsCompleted: app.learner.missionsCompleted, resumed: !!this.mission.state.introDone });
+    const lines = introLines({ missionsCompleted: app.learner.missionsCompleted });
     const steps = lines.map((key) => {
       if (key === 'intro.lost') return (done) => this.introLost(done);
       if (key === 'intro.tap') return (done) => this.introTap(key, done, next);
@@ -96,8 +96,6 @@ export class MissionScene extends Phaser.Scene {
       this.idle = 0; // the idle hint starts counting after the intro
       done();
     });
-    this.mission.state.introDone = true;
-    this.save();
     this.stopIntro = this.sequence(steps);
   }
 
@@ -516,7 +514,6 @@ export class MissionScene extends Phaser.Scene {
         body.y = 0;
         this.pikoAt = next;
         this.mission.state.pikoAt = next;
-        this.save();
         if (next === this.mission.goal) {
           this.finish();
           return;
@@ -639,7 +636,6 @@ export class MissionScene extends Phaser.Scene {
         hasDetour: !!this.detourAround(taskId),
         onProgress: (p) => {
           this.mission.state.progress[taskId] = p;
-          this.save();
         },
         onClose: (result) => this.closeEncounter(taskId, result),
       });
@@ -675,7 +671,6 @@ export class MissionScene extends Phaser.Scene {
     if (solved) {
       this.solved.add(taskId);
       this.mission.state.solved = [...this.solved];
-      this.save();
       this.time.delayedCall(450, () => {
         this.markers.get(taskId)?.open(true);
         sfx.chime();
@@ -744,7 +739,6 @@ export class MissionScene extends Phaser.Scene {
         if (reach) {
           this.pikoAt = reach;
           this.mission.state.pikoAt = reach;
-          this.save();
           if (reach === this.mission.goal) return this.finish();
           if (this.target === reach) this.target = null;
         }
@@ -813,15 +807,9 @@ export class MissionScene extends Phaser.Scene {
   }
 
   goHome() {
-    this.save();
     if (this.scene.isActive('Encounter')) this.scene.stop('Encounter');
     stopSpeech();
     app.onExit();
-  }
-
-  save() {
-    if (this.mission.state.done) return;
-    app.saveMission(this.mission);
   }
 
   // ---------- camera ----------

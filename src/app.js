@@ -92,11 +92,19 @@ export const app = {
     return !this.guest && isTimeUp(this.playtime, this.profile.dailyMinutes);
   },
 
-  /** The child can leave at any time; the running mission is kept and resumed. */
-  currentMission() {
-    const saved = load(this.key('mission'));
-    if (saved && saved.templateId === template.id) return saved;
-    const mission = generateMission({
+  /**
+   * Every round starts with a new mission. A round that was stopped early is not kept: leaving
+   * the game (home button, closing the app) throws it away. Only the learning progress is saved.
+   */
+  newMission() {
+    this.clearMission(); // also removes a round saved by an older version
+    // The play-through tests (e2e/play.mjs) hand in a fixed map here.
+    const given = globalThis.__pikoNextMission;
+    if (given) {
+      delete globalThis.__pikoNextMission;
+      return given;
+    }
+    return generateMission({
       template,
       regions: this.regions,
       learner: this.learner,
@@ -105,12 +113,6 @@ export const app = {
       seed: randomSeed(),
       age: this.guest ? undefined : this.profile.age,
     });
-    this.saveMission(mission);
-    return mission;
-  },
-
-  saveMission(mission) {
-    save(this.key('mission'), mission);
   },
 
   clearMission() {
