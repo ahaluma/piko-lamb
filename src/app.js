@@ -103,6 +103,7 @@ export const app = {
       taskTypes: allTaskTypes(),
       skills,
       seed: randomSeed(),
+      age: this.guest ? undefined : this.profile.age,
     });
     this.saveMission(mission);
     return mission;

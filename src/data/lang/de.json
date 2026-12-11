@@ -242,5 +242,33 @@
     "Danke! Jetzt ist die Brücke wieder ganz. Ihr dürft rüber!",
     "Super gemacht! Die Brücke hält. Geht ruhig rüber!",
     "Danke schön! Jetzt kommt ihr gut auf die andere Seite."
-  ]
+  ],
+  "guard.requestComplete": [
+    "Hallo! Ich möchte {n} {items}. Ein paar liegen schon auf dem Brett. Bringst du mir den Rest?",
+    "Hallo! Ich brauche {n} {items}. Schau, ein paar sind schon da. Holst du den Rest?",
+    "Ich habe Hunger! Ich möchte {n} {items}. Auf dem Brett liegen schon welche. Bring mir noch die anderen!"
+  ],
+  "guard.completeRest": [
+    "Wie viele fehlen noch?",
+    "Und jetzt der Rest!",
+    "Jetzt bringst du die anderen."
+  ],
+  "guard.requestNumeral": [
+    "Hallo! Schau auf meine Zahl. So viele {items} möchte ich haben!",
+    "Hallo! Siehst du die Zahl? So viele {items} brauche ich.",
+    "Ich habe Hunger! Bring mir so viele {items}, wie die Zahl zeigt."
+  ],
+  "bridge.hintNumbers": [
+    "Zähl mit! Welche Zahl fehlt?",
+    "Wir zählen zusammen. Welches Brett kommt jetzt?",
+    "Zähl die Bretter. Welche Zahl gehört in das Loch?"
+  ],
+  "bridge.wrongNumbers": [
+    "Das ist eine andere Zahl. Zähl noch einmal!",
+    "Diese Zahl passt hier nicht. Probier ein anderes Brett!",
+    "Oh, das ist nicht die richtige Zahl. Versuch es noch einmal!"
+  ],
+  "parent.skill.complete": "Ergänzen",
+  "parent.skill.numeral-set": "Ziffer und Menge",
+  "parent.skill.number-sequence": "Zahlenreihe"
 }

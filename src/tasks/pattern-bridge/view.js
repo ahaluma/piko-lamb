@@ -1,5 +1,7 @@
 import { TaskView } from '../TaskView.js';
 import { patternBridge } from './logic.js';
+
+const LINES = { ask: 'bridge.ask', hint: 'bridge.hint', wrong: 'bridge.wrong', thanks: 'bridge.thanks' };
 import { drawToken, drawGuard, makeHit, wiggle, pulse, ring } from '../../view/draw.js';
 import { speak } from '../../core/i18n.js';
 import { sfx } from '../../core/sfx.js';
@@ -15,6 +17,7 @@ export class PatternBridgeView extends TaskView {
   constructor(scene, ctx) {
     super(scene, ctx);
     const { W, H } = this;
+    this.lines = { ...LINES, ...this.constructor.lines };
     this.filled = new Set(ctx.progress?.filled ?? []);
     this.choices = [...this.params.choices];
     this.bridgeY = H * 0.72;
@@ -34,7 +37,7 @@ export class PatternBridgeView extends TaskView {
       this.keeper.on('pointerdown', () => {
         if (!this.active || this.busy || this.solved) return;
         this.ctx.onActivity();
-        this.keeperSay('bridge.hint');
+        this.keeperSay(this.lines.hint);
         this.rhythm(this.params.unit.length * 2);
       });
     }
@@ -138,7 +141,7 @@ export class PatternBridgeView extends TaskView {
     } else {
       // Doesn't fit: it wobbles in the gap and falls back. Visible, not punished.
       this.mistake();
-      this.keeperSay('bridge.wrong');
+      this.keeperSay(this.lines.wrong);
       sfx.boing();
       const p = this.spots[gap];
       this.scene.tweens.add({
@@ -200,7 +203,7 @@ export class PatternBridgeView extends TaskView {
       this.scene.time.delayedCall(300 + k * 100, () => this.scene.tweens.add({ targets: this.planks.get(i), y: this.spots[i].y - 16, duration: 130, yoyo: true })),
     );
     this.scene.time.delayedCall(500 + order.length * 100, () => {
-      this.keeperSay('bridge.thanks');
+      this.keeperSay(this.lines.thanks);
       this.busy = false;
       this.scene.time.delayedCall(900, () => this.ctx.onSolved({ mistakes: this.mistakes }));
     });
@@ -210,7 +213,7 @@ export class PatternBridgeView extends TaskView {
 
   async intro() {
     if (this.keeper) wiggle(this.scene, this.keeper, { angle: 6, repeat: 3 });
-    this.keeperSay('bridge.ask');
+    this.keeperSay(this.lines.ask);
     await this.wait(3200);
     this.buildPile();
     await this.wait(500);
@@ -242,7 +245,7 @@ export class PatternBridgeView extends TaskView {
   help(level) {
     if (this.solved || this.busy) return;
     if (level === 1) {
-      this.keeperSay('bridge.hint');
+      this.keeperSay(this.lines.hint);
       this.rhythm(this.params.unit.length * 2);
     } else if (level === 2) {
       // Simplify: fewer choices (at most one plank that doesn't fit).

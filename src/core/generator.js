@@ -1,6 +1,7 @@
 import { createRng } from './random.js';
 import { levelOf } from './learner.js';
 import { taskTypesFor } from './tasks.js';
+import { openSkills } from './skills.js';
 
 /** River under every bridge, in grid units (the map view draws it with the same size). */
 export const RIVER = { half: 1.7, width: 0.75 };
@@ -17,10 +18,12 @@ export const RIVER = { half: 1.7, width: 0.75 };
  * - **Short is hard, long is easy.** At a choice the short route has a task at the child's
  *   level and fewer places; the detour has an easier task (difficultyOffset from the
  *   template) and at least two places more. `validateMission` checks this rule.
+ * - **Only open skills.** A task trains a skill the child can meet now: its prerequisites are
+ *   at level 2 and the child is old enough (see skills.js). `age` is optional.
  * - **Every round looks new:** segment order, sides, distances and task kinds are random
  *   (seeded), and the result is checked so that paths, rivers and places don't overlap.
  */
-export function generateMission({ template, regions, learner, taskTypes, skills, seed }) {
+export function generateMission({ template, regions, learner, taskTypes, skills, seed, age }) {
   const rng = createRng(seed);
   const regionId = rng.pick(template.regions);
   const region = regions[regionId];
@@ -28,12 +31,12 @@ export function generateMission({ template, regions, learner, taskTypes, skills,
   const plan = rng.pick(stage.options);
 
   for (let attempt = 0; attempt < 60; attempt++) {
-    const mission = build({ plan, template, region, regionId, learner, taskTypes, skills, rng, seed });
+    const mission = build({ plan, template, region, regionId, learner, taskTypes, skills, rng, seed, age });
     mission.stage = stage.minMissions;
     if (validateMission(mission).length === 0) return mission;
   }
   // Extremely unlikely: fall back to the smallest round, which always fits.
-  const small = build({ plan: ['station'], template, region, regionId, learner, taskTypes, skills, rng, seed });
+  const small = build({ plan: ['station'], template, region, regionId, learner, taskTypes, skills, rng, seed, age });
   small.stage = 0;
   return small;
 }
@@ -48,7 +51,7 @@ export function pickStage(template, learner) {
   return stages[Math.max(0, i)];
 }
 
-function build({ plan, template, region, regionId, learner, taskTypes, skills, rng, seed }) {
+function build({ plan, template, region, regionId, learner, taskTypes, skills, rng, seed, age }) {
   const nodes = [];
   const edges = [];
   const tasks = {};
@@ -63,7 +66,13 @@ function build({ plan, template, region, regionId, learner, taskTypes, skills, r
     nodes.push(n);
     return n;
   };
-  const skillsFor = (place) => Object.keys(skills).filter((s) => taskTypesFor(taskTypes, s, place).length);
+  const open = openSkills(skills, learner, age);
+  const playable = (list, place) => list.filter((s) => taskTypesFor(taskTypes, s, place).length);
+  // Open skills first; if none fits this place, any skill with a task type there.
+  const skillsFor = (place) => {
+    const fit = playable(open, place);
+    return fit.length ? fit : playable(Object.keys(skills), place);
+  };
   const makeTask = (place, at, difficultyOffset) => {
     const skill = rng.pick(skillsFor(place));
     const type = rng.pick(taskTypesFor(taskTypes, skill, place));
