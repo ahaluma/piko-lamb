@@ -1,4 +1,7 @@
 import Phaser from 'phaser';
+import { dotRows } from './dots.js';
+
+export { dotRows };
 import { digits } from '../core/i18n.js';
 
 /**
@@ -172,7 +175,7 @@ const PLANK_DOTS = {
   5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]],
 };
 
-/** A wooden plank with a number on it: dots (like a die) or the digit. */
+/** A wooden plank with a number on it: dots (like a die), or the digit with small dots under it. */
 function drawNumberToken(scene, x, y, token, size) {
   const c = scene.add.container(x, y);
   const g = scene.add.graphics();
@@ -188,9 +191,11 @@ function drawNumberToken(scene, x, y, token, size) {
   } else {
     c.add(
       scene.add
-        .text(0, 1, digits(token.number), { fontFamily: 'Arial Rounded MT Bold, Arial, sans-serif', fontSize: `${Math.round(size * 0.62)}px`, fontStyle: 'bold', color: '#5d4037' })
+        .text(0, -size * 0.15, digits(token.number), { fontFamily: 'Arial Rounded MT Bold, Arial, sans-serif', fontSize: `${Math.round(size * 0.46)}px`, fontStyle: 'bold', color: '#5d4037' })
         .setOrigin(0.5),
     );
+    g.fillStyle(0x5d4037, 1);
+    for (const p of dotRows(token.number, { cy: size * 0.27, gap: size * 0.14 })) g.fillCircle(p.x, p.y, size * 0.055);
   }
   return c;
 }

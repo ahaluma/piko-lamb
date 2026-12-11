@@ -1,6 +1,6 @@
 import { TaskView } from '../TaskView.js';
 import { countCollect } from './logic.js';
-import { drawGuard, drawItem, drawSource, makeHit, wiggle, pulse, ring, heart } from '../../view/draw.js';
+import { drawGuard, drawItem, drawSource, makeHit, wiggle, pulse, ring, heart, dotRows } from '../../view/draw.js';
 import { speak, speakNumber, digits } from '../../core/i18n.js';
 import { sfx } from '../../core/sfx.js';
 import { Pointer } from '../../view/pointer.js';
@@ -26,7 +26,7 @@ const FONT = 'Arial Rounded MT Bold, Arial, sans-serif';
  *
  * The same view serves two more task types (see logic.js):
  * - `prefilled` (complete): some items already lie on the tray; the child brings the rest.
- * - `numeral` (digit and amount): the bubble shows the digit; small dots appear only as help.
+ * - `numeral` (digit and amount): the bubble shows the digit with its dots below.
  */
 export class CountCollectView extends TaskView {
   constructor(scene, ctx) {
@@ -169,14 +169,13 @@ export class CountCollectView extends TaskView {
     g.fillTriangle(10, 70, 50, 70, 46, 112);
     this.bubble.add(g);
     if (this.params.numeral) {
-      // The digit, big; a row of small dots below it shows up only as help.
+      // The digit, big, with its dots below it (a number is always shown with its dots).
       this.digit = scene.add
-        .text(0, -18, digits(this.params.count), { fontFamily: FONT, fontSize: '96px', fontStyle: 'bold', color: '#5d4037' })
+        .text(0, -30, digits(this.params.count), { fontFamily: FONT, fontSize: '96px', fontStyle: 'bold', color: '#5d4037' })
         .setOrigin(0.5);
       this.bubble.add(this.digit);
-      const n = this.params.count;
-      this.dots = Array.from({ length: n }, (_, i) => {
-        const d = scene.add.circle((i - (n - 1) / 2) * 28, 52, 10, 0x5d4037).setAlpha(0);
+      this.dots = dotRows(this.params.count, { cy: 46, gap: 24 }).map((p) => {
+        const d = scene.add.circle(p.x, p.y, 9, 0x5d4037);
         this.bubble.add(d);
         return d;
       });
@@ -218,9 +217,14 @@ export class CountCollectView extends TaskView {
         this.tray.add(scene.add.circle(sx, 0, 30, 0xfffbf0, 1).setStrokeStyle(5, 0x6d4c41, 1));
         this.tray.add(
           scene.add
-            .text(sx, 1, digits(i + 1), { fontFamily: 'Arial Rounded MT Bold, Arial, sans-serif', fontSize: '34px', fontStyle: 'bold', color: '#6d4c41' })
+            .text(sx, -7, digits(i + 1), { fontFamily: 'Arial Rounded MT Bold, Arial, sans-serif', fontSize: '26px', fontStyle: 'bold', color: '#6d4c41' })
             .setOrigin(0.5),
         );
+        // ... with its dots under the digit
+        const dots = scene.add.graphics();
+        dots.fillStyle(0x6d4c41, 1);
+        for (const p of dotRows(i + 1, { cx: sx, cy: 15, gap: 7 })) dots.fillCircle(p.x, p.y, 2.6);
+        this.tray.add(dots);
         this.slotSpots.push({ x: this.trayPos.x + sx, y: this.trayPos.y });
       }
     }
@@ -540,7 +544,7 @@ export class CountCollectView extends TaskView {
     if (this.solved || this.busy) return;
     const loose = this.items.filter((i) => !i.inTray);
     if (level === 1) {
-      // Digit: the dots under it come in, so the amount can also be seen.
+      // Digit: its dots light up as well (they are always shown).
       if (this.params.numeral) this.dots.forEach((d, i) => this.scene.tweens.add({ targets: d, alpha: 1, duration: 200, delay: i * 120 }));
       loose.forEach((it, i) => this.scene.time.delayedCall(i * 90, () => wiggle(this.scene, it.obj)));
       this.dots.forEach((d) => pulse(this.scene, d, { scale: 1.4 }));
