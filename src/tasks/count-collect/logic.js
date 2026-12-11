@@ -17,6 +17,9 @@ export const countCollect = {
   id: 'count-collect',
   skills: ['count'],
   attachTo: ['station'],
+  helper: 'guard',
+  needsSource: true,
+  lines: { ask: ['guard.request', 'guard.requestOne'], thanks: 'guard.thanks', other: ['guard.want', 'guard.wantOne', 'guard.less', 'guard.lessOne', 'guard.more'] },
   generate({ difficulty, rng, region }) {
     const lvl = config.levels[difficulty] ?? config.levels[1];
     const count = rng.int(lvl.min, lvl.max);
@@ -33,6 +36,9 @@ export const countComplete = {
   id: 'count-complete',
   skills: ['complete'],
   attachTo: ['station'],
+  helper: 'guard',
+  needsSource: true,
+  lines: { ask: ['guard.requestComplete', 'guard.requestOne'], thanks: 'guard.thanks', other: ['guard.want', 'guard.wantOne', 'guard.less', 'guard.lessOne', 'guard.more', 'guard.completeRest'] },
   generate({ difficulty, rng, region }) {
     const lvl = completeConfig.levels[difficulty] ?? completeConfig.levels[1];
     const count = rng.int(lvl.min, lvl.max);
@@ -50,6 +56,9 @@ export const countNumeral = {
   id: 'count-numeral',
   skills: ['numeral-set'],
   attachTo: ['station'],
+  helper: 'guard',
+  needsSource: true,
+  lines: { ask: ['guard.requestNumeral', 'guard.request', 'guard.requestOne'], thanks: 'guard.thanks', other: ['guard.want', 'guard.wantOne', 'guard.less', 'guard.lessOne', 'guard.more'] },
   generate({ difficulty, rng, region }) {
     const lvl = numeralConfig.levels[difficulty] ?? numeralConfig.levels[1];
     const count = rng.int(lvl.min, lvl.max);

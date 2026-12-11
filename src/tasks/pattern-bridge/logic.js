@@ -8,6 +8,9 @@ export const patternBridge = {
   id: 'pattern-bridge',
   skills: ['pattern'],
   attachTo: ['bridge'],
+  helper: 'bridgeKeeper',
+  needsSource: false,
+  lines: { ask: ['bridge.ask'], thanks: 'bridge.thanks', other: ['bridge.hint', 'bridge.wrong'] },
   generate({ difficulty, rng }) {
     const lvl = config.levels[difficulty] ?? config.levels[1];
     const unit = rng.pick(lvl.units);
