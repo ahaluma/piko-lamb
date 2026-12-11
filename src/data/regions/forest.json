@@ -1,0 +1,15 @@
+{
+  "id": "forest",
+  "ground": [7646810, 8109409],
+  "path": 13740434,
+  "water": 4888526,
+  "decorations": [
+    { "kind": "tree", "colors": [3046706, 3708737] },
+    { "kind": "mushroom", "colors": [14830660, 16766796] }
+  ],
+  "guards": [
+    { "id": "fox", "color": 15105570, "face": 16772322, "ears": "pointy" },
+    { "id": "hedgehog", "color": 7949891, "face": 14205322, "ears": "round" }
+  ],
+  "source": { "id": "berry-bush", "kind": "bush", "crown": 3046706, "item": { "color": 6174129, "shape": "berry" } }
+}
