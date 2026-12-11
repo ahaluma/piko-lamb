@@ -22,7 +22,7 @@ if (!existsSync('dist/index.html')) throw new Error('Build first: npm run build'
 
 // ---------- test missions, made by the game's own generator ----------
 
-async function makeBridgeMission() {
+async function makeMissions() {
   const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' });
   try {
     const load = (p) => vite.ssrLoadModule(p);
@@ -31,27 +31,32 @@ async function makeBridgeMission() {
       load('/src/core/learner.js'),
       load('/src/core/random.js'),
       load('/src/tasks/count-collect/logic.js'),
-      load('/src/tasks/pattern-bridge/logic.js'),
-      load('/src/tasks/balance-bridge/logic.js'),
+      load('/src/tasks/pattern-row/logic.js'),
+      load('/src/tasks/balance/logic.js'),
       load('/src/data/missions/piko-lost.json'),
       load('/src/data/skills.json'),
       load('/src/data/regions/meadow.json'),
       load('/src/data/regions/forest.json'),
     ]);
     const regions = { meadow: meadow.default, forest: forest.default };
+    // A first round: one gate with a counting task.
+    const gateMission = generateMission({ template: template.default, regions, learner: createLearner(skills.default), taskTypes: [cc.countCollect], skills: skills.default, seed: 1, age: 4 });
     const learner = createLearner(skills.default);
     learner.missionsCompleted = 2;
     learner.skills.count.level = 2;
     for (let seed = 0; seed < 500; seed++) {
-      const m = generateMission({ template: template.default, regions, learner, taskTypes: [cc.countCollect, pb.patternBridge], skills: skills.default, seed });
+      const m = generateMission({ template: template.default, regions, learner, taskTypes: [cc.countCollect, pb.patternRow], skills: skills.default, seed });
       const tasks = Object.values(m.tasks);
-      if (!tasks.some((t) => t.type === 'pattern-bridge') || tasks.length > 3) continue;
-      // Every bridge becomes a seesaw bridge, level 2.
-      for (const t of tasks.filter((t) => t.type === 'pattern-bridge')) {
-        Object.assign(t, { type: bb.balanceBridge.id, skill: bb.balanceBridge.skills[0], difficulty: 2 });
-        t.params = bb.balanceBridge.generate({ difficulty: 2, rng: createRng(seed + 7), region: regions[m.regionId] ?? regions.meadow });
+      const onBridge = new Set(m.edges.filter((e) => e.taskId).map((e) => e.taskId));
+      if (!onBridge.size || tasks.length > 3) continue;
+      // The bridge gets the seesaw, level 2 (any task can be played at any place); gates count.
+      const region = regions[m.regionId] ?? regions.meadow;
+      for (const t of tasks) {
+        const type = onBridge.has(t.id) ? bb.balance : cc.countCollect;
+        Object.assign(t, { type: type.id, skill: type.skills[0], difficulty: 2 });
+        t.params = type.generate({ difficulty: 2, rng: createRng(seed + 7), region });
       }
-      return m;
+      return { gateMission, bridgeMission: m };
     }
     throw new Error('no mission with a bridge');
   } finally {
@@ -188,8 +193,8 @@ async function finish(page, errors) {
 // ---------- scenarios ----------
 
 /** A first round to the end, the next button, and a second round that still reacts. */
-async function roundAndReplay(browser, url) {
-  const { page, errors } = await openGame(browser, url);
+async function roundAndReplay(browser, url, gateMission) {
+  const { page, errors } = await openGame(browser, url, { mission: gateMission });
   const gate = await mission(page, (m) => m.pos(m.mission.nodes.find((n) => n.taskId).id));
   await tapMap(page, { x: gate.x, y: gate.y - 20 });
   await waitFor(page, () => !!globalThis.__piko.game.scene.getScene('Encounter')?.ready, 'the gate opens its scene');
@@ -240,7 +245,8 @@ async function bridgeFromNearSide(browser, url, bridgeMission) {
   });
   await tapMap(page, { x: ends.pos.x, y: ends.pos.y - 20 });
   await waitFor(page, () => !!globalThis.__piko.game.scene.getScene('Encounter')?.ready, 'the bridge opens from the near bank');
-  check((await encounter(page)) === 'balance-bridge', 'the seesaw bridge is shown');
+  check((await encounter(page)) === 'balance', 'the seesaw is shown at the bridge');
+  check(await page.evaluate(() => globalThis.__piko.game.scene.getScene('Encounter').place.def.id === 'bridge'), 'the place is a bridge');
   const s = await page.evaluate(() => {
     const v = globalThis.__piko.game.scene.getScene('Encounter').view;
     return { far: v.params.far, basket: v.nearBasketWorld() };
@@ -306,12 +312,12 @@ async function phoneStopAndStartAgain(browser, url) {
 
 // ---------- run ----------
 
-const bridgeMission = await makeBridgeMission();
+const { gateMission, bridgeMission } = await makeMissions();
 const server = await preview({ preview: { port: 0, strictPort: false, open: false }, logLevel: 'error' });
 const url = server.resolvedUrls.local[0];
 const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
 const scenarios = {
-  'round to the end, then a second round': () => roundAndReplay(browser, url),
+  'round to the end, then a second round': () => roundAndReplay(browser, url, gateMission),
   'bridge opens from the near bank, both cross': () => bridgeFromNearSide(browser, url, bridgeMission),
   'upright phone pauses the game': () => uprightPhonePauses(browser, url),
   'phone: stop early, start again': () => phoneStopAndStartAgain(browser, url),

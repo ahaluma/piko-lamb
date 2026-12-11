@@ -12,7 +12,7 @@ import { drawHero, HERO_FACE } from '../view/hero.js';
 import { Follower } from '../view/follow.js';
 import { preloadArt, keys } from '../view/art.js';
 import { toScreen, toGrid, TILE_W, TILE_H } from '../view/iso.js';
-import { drawSheep, drawSource, drawSignpost, drawGuard, drawToken, heart, ring, wiggle, pulse, tapHand } from '../view/draw.js';
+import { drawSheep, drawSource, drawSignpost, drawGuard, heart, ring, wiggle, pulse, tapHand } from '../view/draw.js';
 
 const WALK_SPEED = 0.2; // px per ms
 const IDLE_HINT_MS = 9000;
@@ -341,14 +341,14 @@ export class MissionScene extends Phaser.Scene {
     }
   }
 
-  /** Map markers for tasks: a closed gate with its guard, or a bridge with missing planks. */
+  /** Map markers for the places: a closed gate with its guard, or a bridge with missing planks (whatever the task). */
   createMarkers() {
     this.markers = new Map();
     for (const task of Object.values(this.mission.tasks)) {
       const node = this.mission.nodes.find((n) => n.taskId === task.id);
       const edge = this.mission.edges.find((e) => e.taskId === task.id);
       if (node) this.markers.set(task.id, this.gateMarker(node));
-      else if (edge) this.markers.set(task.id, this.bridgeMarker(edge, task));
+      else if (edge) this.markers.set(task.id, this.bridgeMarker(edge));
       if (this.solved.has(task.id)) this.markers.get(task.id).open(false);
     }
   }
@@ -378,30 +378,22 @@ export class MissionScene extends Phaser.Scene {
     };
   }
 
-  bridgeMarker(edge, task) {
+  /** Every bridge looks the same: wooden planks over the river, the middle ones missing. The task does not change it. */
+  bridgeMarker(edge) {
     const a = this.pos(edge.from);
     const b = this.pos(edge.to);
-    const seq = task.params.sequence ?? [];
-    const gaps = new Set(task.params.gaps ?? []);
-    const tokens = task.params.tokens;
+    const angle = Math.atan2(b.y - a.y, b.x - a.x);
+    const PLANKS = 7;
+    const HOLES = [2, 3, 4];
     const holes = [];
-    // A seesaw bridge (no planks to fill): a tilted beam that lies level once it is solved.
-    let beam = null;
-    if (!task.params.sequence) {
-      const len = Math.hypot(b.x - a.x, b.y - a.y) * 0.76;
-      const angle = Math.atan2(b.y - a.y, b.x - a.x);
-      beam = this.add.rectangle((a.x + b.x) / 2, (a.y + b.y) / 2, len, 14, 0x8d6e63).setStrokeStyle(3, 0x6d4c41).setDepth((a.y + b.y) / 2);
-      beam.setRotation(angle + 0.18);
-      beam.level = angle;
-    }
-    seq.forEach((tok, i) => {
-      const t = 0.12 + (0.76 * i) / (seq.length - 1);
+    const plank = (x, y) => this.add.rectangle(x, y, 18, 26, 0xa1887f).setStrokeStyle(2, 0x6d4c41).setRotation(angle).setDepth(y);
+    for (let i = 0; i < PLANKS; i++) {
+      const t = 0.12 + (0.76 * i) / (PLANKS - 1);
       const x = a.x + (b.x - a.x) * t;
       const y = a.y + (b.y - a.y) * t;
-      if (gaps.has(i)) {
-        holes.push({ x, y, tok, mark: this.add.rectangle(x, y, 22, 22, 0x1a237e, 0.25).setStrokeStyle(2, 0xffffff, 0.8).setDepth(y) });
-      } else drawToken(this, x, y, tokens[tok], 22).setDepth(y);
-    });
+      if (HOLES.includes(i)) holes.push({ x, y, mark: this.add.rectangle(x, y, 18, 26, 0x1a237e, 0.25).setStrokeStyle(2, 0xffffff, 0.8).setRotation(angle).setDepth(y) });
+      else plank(x, y);
+    }
     // The bridge keeper sits next to the bridge on the map too.
     let keeper = null;
     if (this.region.bridgeKeeper) {
@@ -421,16 +413,12 @@ export class MissionScene extends Phaser.Scene {
     return {
       open: (animate = true) => {
         if (animate && keeper) this.tweens.add({ targets: keeper, y: keeper.y - 14, duration: 160, yoyo: true, repeat: 2 });
-        if (beam) {
-          if (animate) this.tweens.add({ targets: beam, rotation: beam.level, duration: 600, ease: 'Back.easeOut' });
-          else beam.setRotation(beam.level);
-        }
         holes.forEach((h, i) => {
           h.mark.destroy();
-          const plank = drawToken(this, h.x, h.y, tokens[h.tok], 22).setDepth(h.y);
+          const p = plank(h.x, h.y);
           if (animate) {
-            plank.setScale(0);
-            this.tweens.add({ targets: plank, scale: 1, duration: 300, delay: i * 120, ease: 'Back.easeOut' });
+            p.setScale(0);
+            this.tweens.add({ targets: p, scale: 1, duration: 300, delay: i * 120, ease: 'Back.easeOut' });
           }
         });
       },

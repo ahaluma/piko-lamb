@@ -3,14 +3,14 @@ import { generateMission, validateMission, pickStage } from '../src/core/generat
 import { createLearner } from '../src/core/learner.js';
 import { Graph } from '../src/core/graph.js';
 import { countCollect } from '../src/tasks/count-collect/logic.js';
-import { patternBridge } from '../src/tasks/pattern-bridge/logic.js';
+import { patternRow } from '../src/tasks/pattern-row/logic.js';
 import template from '../src/data/missions/piko-lost.json';
 import skills from '../src/data/skills.json';
 import meadow from '../src/data/regions/meadow.json';
 import forest from '../src/data/regions/forest.json';
 
 const regions = { meadow, forest };
-const taskTypes = [countCollect, patternBridge];
+const taskTypes = [countCollect, patternRow];
 const gen = (learner, seed = 1) => generateMission({ template, regions, learner, taskTypes, skills, seed });
 
 const learnerAt = (missions, levels = {}) => {
@@ -126,7 +126,7 @@ describe('task logic', () => {
   it('pattern bridge offers every needed token and gaps match the pattern', () => {
     for (let seed = 0; seed < 50; seed++) {
       const m = gen(learnerAt(7, { pattern: (seed % 3) + 1 }), seed);
-      for (const t of Object.values(m.tasks).filter((x) => x.type === 'pattern-bridge'))
+      for (const t of Object.values(m.tasks).filter((x) => x.type === 'pattern-row'))
         for (const gap of t.params.gaps) expect(t.params.choices).toContain(t.params.sequence[gap]);
     }
   });
@@ -134,5 +134,20 @@ describe('task logic', () => {
     expect(countCollect.check({ count: 3 }, 3)).toBe('ok');
     expect(countCollect.check({ count: 3 }, 2)).toBe('more');
     expect(countCollect.check({ count: 3 }, 4)).toBe('less');
+  });
+
+  it('puts every task at the place of its slot, and any task type fits any place', () => {
+    const kinds = { gate: new Set(), bridge: new Set() };
+    many((seed) => {
+      const m = gen(learnerAt(10, { count: 2, pattern: 2 }), seed);
+      for (const t of Object.values(m.tasks)) {
+        const onEdge = m.edges.some((e) => e.taskId === t.id);
+        expect(t.place, t.id).toBe(onEdge ? 'bridge' : 'gate');
+        kinds[t.place].add(t.type);
+      }
+    });
+    // Counting is asked at bridges too, and patterns at gates.
+    expect([...kinds.gate].sort()).toEqual(['count-collect', 'pattern-row']);
+    expect([...kinds.bridge].sort()).toEqual(['count-collect', 'pattern-row']);
   });
 });

@@ -1,48 +1,34 @@
 import { TaskView } from '../TaskView.js';
-import { patternBridge } from './logic.js';
-
-const LINES = { ask: 'bridge.ask', hint: 'bridge.hint', wrong: 'bridge.wrong', thanks: 'bridge.thanks' };
-import { drawToken, drawGuard, makeHit, wiggle, pulse, ring } from '../../view/draw.js';
+import { patternRow } from './logic.js';
+import { drawToken, makeHit, wiggle, pulse, ring } from '../../view/draw.js';
 import { sfx } from '../../core/sfx.js';
-import { Pointer } from '../../view/pointer.js';
 
+const LINES = { ask: 'row.ask', hint: 'row.hint', wrong: 'row.wrong' };
 const PLANK = 62;
 const PILE = 88;
 
 /**
- * Pattern bridge, scene view: a bridge over the river with missing planks.
- * The child drags the plank that continues the pattern into each gap.
+ * Pattern row, scene view: a row of planks on the ground with some planks missing. The child
+ * drags the plank that continues the pattern into each gap. Plays at any place.
  */
-export class PatternBridgeView extends TaskView {
+export class PatternRowView extends TaskView {
   constructor(scene, ctx) {
     super(scene, ctx);
-    const { W, H } = this;
+    const { W, H, area } = this;
     this.lines = { ...LINES, ...this.constructor.lines };
     this.filled = new Set(ctx.progress?.filled ?? []);
     this.choices = [...this.params.choices];
-    this.bridgeY = H * 0.72;
+    // The row lies along the bottom, in front of the child; the planks to choose from wait above it,
+    // left of the child and away from the screen edge (a drag that starts at the bottom edge can
+    // move the whole page on a phone).
+    this.rowY = H * 0.9;
     const L = this.params.sequence.length;
-    const x0 = W * 0.26;
-    const x1 = W * 0.74;
-    this.spots = this.params.sequence.map((_, i) => ({ x: x0 + ((x1 - x0) * i) / (L - 1), y: this.bridgeY }));
-    // The planks wait right above the bridge, away from the screen edge (a drag that starts at
-    // the bottom edge can move the whole page on a phone).
-    this.pileCenter = { x: W * 0.5, y: this.bridgeY - 150 };
+    const x0 = area.x0 + 50;
+    const x1 = area.floorX1 - 40;
+    this.spots = this.params.sequence.map((_, i) => ({ x: x0 + ((x1 - x0) * i) / (L - 1), y: this.rowY }));
+    this.pileCenter = { x: (area.x0 + area.x1) / 2, y: this.rowY - 170 };
 
-    this.buildBridge(x0, x1);
-    // The bridge keeper (a beaver) waits on the child's side of the river, next to the bridge.
-    const keeper = ctx.region.bridgeKeeper;
-    if (keeper) {
-      this.keeper = drawGuard(scene, W * 0.2, this.bridgeY - 50, keeper).setScale(1.6).setDepth(this.bridgeY - 50);
-      this.pointer = new Pointer(scene, this.keeper);
-      makeHit(this.keeper, 60, { offsetY: -45 });
-      this.keeper.on('pointerdown', () => {
-        if (!this.active || this.busy || this.solved) return;
-        this.ctx.onActivity();
-        this.keeperSay(this.lines.hint, { point: () => this.pointGaps(1) });
-        this.rhythm(this.params.unit.length * 2);
-      });
-    }
+    this.buildFrame(x0, x1);
     this.gapMarks = new Map();
     this.planks = new Map();
     this.params.sequence.forEach((tok, i) => {
@@ -57,31 +43,23 @@ export class PatternBridgeView extends TaskView {
     this.pile = [];
   }
 
-  /** The keeper speaks and hops; without a keeper Piko says it. */
-  keeperSay(key, opts = {}) {
-    this.helperSay(key, opts);
-    if (this.keeper) this.scene.tweens.add({ targets: this.keeper, y: this.keeper.y - 20, duration: 150, yoyo: true, repeat: 1 });
+  /** Tapping the helper: the hint, and the rhythm once more. */
+  onHelperTap() {
+    if (!this.active || this.busy || this.solved) return;
+    this.ctx.onActivity();
+    this.helperCall(this.lines.hint, { point: () => this.pointGaps(1) });
+    this.rhythm(this.params.unit.length * 2);
   }
 
-  pikoSpot() {
-    return { x: this.W * 0.11, y: this.bridgeY + 50 };
-  }
-
-  exitSpot() {
-    return { x: this.W + 140, y: this.bridgeY + 10 };
-  }
-
-  buildBridge(x0, x1) {
-    const g = this.scene.add.graphics().setDepth(this.bridgeY - 10);
-    const y = this.bridgeY;
+  /** A wooden frame the planks lie in. */
+  buildFrame(x0, x1) {
+    const g = this.scene.add.graphics().setDepth(this.rowY - 10);
+    const y = this.rowY;
     g.fillStyle(0x000000, 0.15);
     g.fillRect(x0 - 50, y + PLANK / 2 + 4, x1 - x0 + 100, 14);
     g.fillStyle(0x6d4c41, 1);
     g.fillRoundedRect(x0 - 50, y - PLANK / 2 - 18, x1 - x0 + 100, 12, 6);
     g.fillRoundedRect(x0 - 50, y + PLANK / 2 + 6, x1 - x0 + 100, 12, 6);
-    for (const x of [x0 - 50, x1 + 40]) {
-      g.fillRoundedRect(x, y - PLANK / 2 - 50, 12, PLANK + 76, 6);
-    }
   }
 
   /** What the pointer shows: the open gaps. */
@@ -148,12 +126,12 @@ export class PatternBridgeView extends TaskView {
       this.goHome(entry);
       return;
     }
-    if (patternBridge.check(this.params, gap, entry.tok)) {
+    if (patternRow.check(this.params, gap, entry.tok)) {
       this.fill(gap, entry);
     } else {
       // Doesn't fit: it wobbles in the gap and falls back. Visible, not punished.
       this.mistake();
-      this.keeperSay(this.lines.wrong, { point: () => this.pointPile() });
+      this.helperCall(this.lines.wrong, { point: () => this.pointPile() });
       sfx.boing();
       const p = this.spots[gap];
       this.scene.tweens.add({
@@ -203,31 +181,27 @@ export class PatternBridgeView extends TaskView {
     if (!this.openGaps().length) this.succeed();
   }
 
+  /** Solved: a little wave runs over the finished row. No line here; the place says thank you (rule 6). */
   succeed() {
     this.solved = true;
     this.busy = true;
     sfx.chime();
     this.pile.forEach((e) => this.scene.tweens.add({ targets: e.obj, scale: 0, duration: 250, onComplete: () => e.obj.destroy() }));
     this.pile = [];
-    // A little wave runs over the finished bridge.
     const order = [...this.planks.keys()].sort((a, b) => a - b);
     order.forEach((i, k) =>
       this.scene.time.delayedCall(300 + k * 100, () => this.scene.tweens.add({ targets: this.planks.get(i), y: this.spots[i].y - 16, duration: 130, yoyo: true })),
     );
     this.scene.time.delayedCall(500 + order.length * 100, () => {
-      this.keeperSay(this.lines.thanks, { flush: true });
       this.busy = false;
-      this.scene.time.delayedCall(900, () => this.ctx.onSolved({ mistakes: this.mistakes }));
+      this.ctx.onSolved({ mistakes: this.mistakes });
     });
   }
 
   // ---------- flow ----------
 
   async intro() {
-    // On arrival the helper turns to the child, greets and asks right away.
-    if (this.keeper) wiggle(this.scene, this.keeper, { angle: 6, repeat: 3 });
-    this.keeperSay('helper.hello');
-    this.keeperSay(this.lines.ask, { point: () => this.pointGaps(2) });
+    this.helperCall(this.lines.ask, { point: () => this.pointGaps(2) });
     await this.wait(3200);
     this.buildPile();
     await this.wait(500);
@@ -259,7 +233,7 @@ export class PatternBridgeView extends TaskView {
   help(level) {
     if (this.solved || this.busy) return;
     if (level === 1) {
-      this.keeperSay(this.lines.hint, { point: () => this.pointGaps(1) });
+      this.helperCall(this.lines.hint, { point: () => this.pointGaps(1) });
       this.rhythm(this.params.unit.length * 2);
     } else if (level === 2) {
       // Simplify: fewer choices (at most one plank that doesn't fit).

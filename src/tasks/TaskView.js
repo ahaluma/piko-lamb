@@ -1,24 +1,25 @@
-import { speak } from '../core/i18n.js';
-
 /**
- * Base class for the scene view of a task (shown in EncounterScene).
- *
- * The view draws its own props on top of the landscape, in screen coordinates
- * (this.W x this.H), large enough for small fingers.
+ * Base class for the scene view of a task: the math part of a scene, played at any place
+ * (a gate, a bridge, see src/places). The place draws the structure, the helper and the way out;
+ * the task draws only its own props, inside ctx.area, large enough for small fingers.
  *
  * ctx = {
  *   task, node?, edge?, region, land ({ groundY, river }),
- *   piko                       { say(key | {key, params}), hop() }
+ *   place                      the place's id ('gate', 'bridge')
+ *   area                       { x0, x1, y0, y1, floorX1 }: where the task may draw (see PlaceView.area)
+ *   helper                     { x, y, obj, say(key, { point }), hop(), wiggle() }: the character who asks
+ *   piko                       { say(key | {key, params}) }
+ *   hero                       the child's character
  *   progress                   saved partial progress, or undefined
  *   onActivity()               the child did something (resets the pause timer)
  *   onMistake()                a visible "doesn't fit" happened
  *   onProgress(progress)       save partial progress
- *   onSolved({ mistakes })     the task is solved
+ *   onSolved({ mistakes })     the task is solved; the place then says thank you and opens the way
  * }
  *
- * Flow: the scene walks Piko to pikoSpot(), awaits intro(), calls activate(),
- * calls help(level) for levels 1 to 3, and after onSolved walks the child and Piko along exitPath(),
- * through the opened gate or over the bridge and out of the picture.
+ * Flow: the place greets, the scene awaits intro(), calls activate(), calls help(level) for
+ * levels 1 to 3, and onHelperTap() when the child taps the helper. On success the task only
+ * shows it (no line: the place's thank-you is the only line, rule 6) and calls onSolved.
  */
 export class TaskView {
   constructor(scene, ctx) {
@@ -26,6 +27,7 @@ export class TaskView {
     this.ctx = ctx;
     this.task = ctx.task;
     this.params = ctx.task.params;
+    this.area = ctx.area;
     this.W = scene.scale.width;
     this.H = scene.scale.height;
     this.active = false;
@@ -38,26 +40,14 @@ export class TaskView {
    * The helper speaks. `point`: what the line talks about (points, objects, or a function that
    * returns them); the helper's pointer shows it while the line is spoken (rule 26).
    */
-  helperSay(key, { point, ...opts } = {}) {
-    speak(key, point && this.pointer ? { ...opts, onStart: () => this.pointer.show(point) } : opts);
+  helperSay(key, opts = {}) {
+    this.ctx.helper.say(key, opts);
   }
 
-  /** Where Piko stands during the task. */
-  pikoSpot() {
-    return { x: this.W * 0.15, y: this.H * 0.8 };
-  }
-
-  /** Where Piko walks to when the task is solved. */
-  exitSpot() {
-    return { x: this.W + 120, y: this.H * 0.8 };
-  }
-
-  /**
-   * The way out once the task is solved: the points the child's character walks through, ending
-   * at exitSpot(). It must lead through the opened gate or over the mended bridge (rule 24).
-   */
-  exitPath() {
-    return [this.exitSpot()];
+  /** The helper speaks and hops. */
+  helperCall(key, opts = {}) {
+    this.helperSay(key, opts);
+    this.ctx.helper.hop();
   }
 
   /** Introduces the task (speech, props appearing). Returns a promise. */
@@ -66,6 +56,9 @@ export class TaskView {
   activate() {
     this.active = true;
   }
+
+  /** The child tapped the helper. */
+  onHelperTap() {}
 
   /** Help levels 1 (hint), 2 (simplify), 3 (demonstrate). Level 4 is handled by the scene. */
   help(_level) {}

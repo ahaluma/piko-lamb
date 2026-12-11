@@ -1,9 +1,8 @@
 import { TaskView } from '../TaskView.js';
-import { balanceBridge } from './logic.js';
-import { drawGuard, drawItem, makeHit, wiggle, pulse, ring } from '../../view/draw.js';
+import { balance } from './logic.js';
+import { drawItem, makeHit, wiggle, pulse, ring } from '../../view/draw.js';
 import { speakNumber } from '../../core/i18n.js';
 import { sfx } from '../../core/sfx.js';
-import { Pointer } from '../../view/pointer.js';
 
 const ITEM_R = 22;
 const DEG_PER_ITEM = 4;
@@ -11,62 +10,37 @@ const MAX_TILT = 14;
 const BASKET_W = 150;
 
 /**
- * Balance bridge, scene view: a seesaw over the river. The far basket holds the items that
- * stay; the child drags the same kind from the pile into the near basket. The seesaw tilts
- * towards the heavier side, and lies level when both sides hold the same number.
+ * Balance, scene view: a seesaw on a rock. The far basket (left, away from the child) holds the
+ * items that stay; the child drags the same kind from the pile into the near basket (right). The seesaw tilts towards the heavier
+ * side, and lies level when both sides hold the same number. Plays at any place.
  */
-export class BalanceBridgeView extends TaskView {
+export class BalanceView extends TaskView {
   constructor(scene, ctx) {
     super(scene, ctx);
-    const { W, H } = this;
-    this.pivot = { x: W * 0.5, y: H * 0.64 };
-    this.half = W * 0.23; // half the length of the beam
+    const { W, H, area } = this;
+    this.pivot = { x: (area.x0 + area.x1) / 2, y: H * 0.66 };
+    this.half = Math.min(W * 0.19, (area.x1 - area.x0) / 2 - 10); // half the length of the beam
     // The things to put in wait right above the seesaw, away from the screen edge (a drag that
     // starts at the bottom edge can move the whole page on a phone).
     this.pileY = this.pivot.y - 170;
-    this.lines = { thanks: balanceBridge.lines.thanks };
     this.near = []; // items in the near basket
     this.pile = [];
-
     this.buildBeam();
-    // The helper stands on the child's side of the river and turns to the child.
-    const keeper = ctx.region.bridgeKeeper;
-    if (keeper) {
-      this.keeper = drawGuard(scene, W * 0.21, H * 0.6, keeper).setScale(1.6).setDepth(H * 0.6);
-      this.pointer = new Pointer(scene, this.keeper);
-      makeHit(this.keeper, 60, { offsetY: -45 });
-      this.keeper.on('pointerdown', () => {
-        if (!this.active || this.busy || this.solved) return;
-        this.ctx.onActivity();
-        this.countFar();
-      });
-    }
     this.setTilt(false);
   }
 
-  pikoSpot() {
-    return { x: this.W * 0.12, y: this.H * 0.8 };
-  }
-
-  exitSpot() {
-    return { x: this.W + 140, y: this.H * 0.8 };
-  }
-
-  /** Up onto the level beam, across it, and down on the far bank. */
-  exitPath() {
-    const { pivot: P, half } = this;
-    return [
-      { x: P.x - half + 10, y: P.y - 8 },
-      { x: P.x + half - 10, y: P.y - 8 },
-      this.exitSpot(),
-    ];
+  /** Tapping the helper: the far side is counted aloud. */
+  onHelperTap() {
+    if (!this.active || this.busy || this.solved) return;
+    this.ctx.onActivity();
+    this.countFar();
   }
 
   // ---------- building ----------
 
   buildBeam() {
     const { scene, pivot: P, half } = this;
-    // A rock in the river carries the seesaw.
+    // A rock carries the seesaw.
     const rock = (this.rock = scene.add.graphics().setDepth(P.y - 2));
     rock.fillStyle(0x8d8d8d, 1);
     rock.fillTriangle(P.x - 46, P.y + 90, P.x + 46, P.y + 90, P.x, P.y + 6);
@@ -82,8 +56,9 @@ export class BalanceBridgeView extends TaskView {
     g.fillStyle(0x6d4c41, 1);
     for (let x = -half + 30; x < half - 20; x += 46) g.fillRect(x, -8, 4, 22);
     this.beam.add(g);
-    this.nearBasket = this.drawBasket(-half + BASKET_W / 2 + 10);
-    this.farBasket = this.drawBasket(half - BASKET_W / 2 - 10);
+    // The child's basket is on the child's side (right), the one with the items that stay is over there (left).
+    this.nearBasket = this.drawBasket(half - BASKET_W / 2 - 10);
+    this.farBasket = this.drawBasket(-half + BASKET_W / 2 + 10);
     // The far items stay where they are (sorted by kind).
     const n = this.params.count;
     const kinds = Object.entries(this.params.far).flatMap(([id, k]) => Array.from({ length: k }, () => id));
@@ -118,8 +93,8 @@ export class BalanceBridgeView extends TaskView {
 
   buildPile() {
     const ids = this.params.pile;
-    const x0 = this.W * 0.32;
-    const x1 = this.W * 0.68;
+    const x0 = this.area.x0 + 40;
+    const x1 = this.area.x1 - 40;
     ids.forEach((id, i) => {
       const home = { x: x0 + ((x1 - x0) * i) / Math.max(1, ids.length - 1), y: this.pileY - (i % 2) * 34 };
       this.spawn(id, home, i * 70);
@@ -163,7 +138,7 @@ export class BalanceBridgeView extends TaskView {
   }
 
   pointRightKind() {
-    const e = this.pile.find((p) => !p.inBasket && balanceBridge.fits(this.params, p.id));
+    const e = this.pile.find((p) => !p.inBasket && balance.fits(this.params, p.id));
     return e ? [{ x: e.obj.x, y: e.obj.y, r: ITEM_R }] : [this.farBasketPoint()];
   }
 
@@ -172,8 +147,9 @@ export class BalanceBridgeView extends TaskView {
   }
 
   setTilt(animate = true) {
-    const diff = balanceBridge.tilt(this.params, this.nearIds());
-    const angle = Math.max(-MAX_TILT, Math.min(MAX_TILT, diff * DEG_PER_ITEM));
+    const diff = balance.tilt(this.params, this.nearIds());
+    // The far side is on the left: when it is heavier, the beam goes down on the left.
+    const angle = Math.max(-MAX_TILT, Math.min(MAX_TILT, -diff * DEG_PER_ITEM));
     if (!animate) {
       this.beam.angle = angle;
       return;
@@ -207,12 +183,12 @@ export class BalanceBridgeView extends TaskView {
     this.scene.time.delayedCall(650, () => this.check());
   }
 
-  /** Level and every kind right: solved. Level but kinds mixed up: the bridge keeps wobbling. */
+  /** Level and every kind right: solved. Level but kinds mixed up: the seesaw keeps wobbling. */
   check() {
     if (this.solved || this.near.length !== this.params.count) return;
-    if (balanceBridge.solved(this.params, this.nearIds())) return this.succeed();
+    if (balance.solved(this.params, this.nearIds())) return this.succeed();
     this.mistake();
-    this.keeperSay('balance.notSame', { point: () => [this.farBasketPoint()] });
+    this.helperCall('balance.notSame', { point: () => [this.farBasketPoint()] });
     this.scene.tweens.add({ targets: this.beam, angle: { from: -4, to: 4 }, duration: 220, yoyo: true, repeat: 3, onComplete: () => this.setTilt() });
   }
 
@@ -239,10 +215,10 @@ export class BalanceBridgeView extends TaskView {
     const b = this.nearBasketWorld();
     const inBasket = Math.abs(entry.obj.x - b.x) < BASKET_W / 2 + 50 && Math.abs(entry.obj.y - b.y) < 90;
     if (!inBasket) return this.goHome(entry);
-    if (!balanceBridge.fits(this.params, entry.id)) {
+    if (!balance.fits(this.params, entry.id)) {
       // The other kind does not belong here: it rolls back. Visible, not punished.
       this.mistake();
-      this.keeperSay(
+      this.helperCall(
         { key: 'balance.wrongKind', params: { items: { key: `item.${Object.keys(this.params.far)[0]}.many` } } },
         { point: () => this.pointRightKind() },
       );
@@ -254,17 +230,9 @@ export class BalanceBridgeView extends TaskView {
 
   // ---------- flow ----------
 
-  keeperSay(key, opts = {}) {
-    this.helperSay(key, opts);
-    if (this.keeper) this.scene.tweens.add({ targets: this.keeper, y: this.keeper.y - 20, duration: 150, yoyo: true, repeat: 1 });
-  }
-
   async intro() {
-    // On arrival the helper turns to the child, waves and asks right away.
-    if (this.keeper) wiggle(this.scene, this.keeper, { angle: 8, repeat: 3 });
-    this.keeperSay('helper.hello');
     const kinds = Object.keys(this.params.far);
-    this.keeperSay(kinds.length > 1 ? 'balance.askMixed' : { key: 'balance.ask', params: { items: { key: `item.${kinds[0]}.many` } } }, {
+    this.helperCall(kinds.length > 1 ? 'balance.askMixed' : { key: 'balance.ask', params: { items: { key: `item.${kinds[0]}.many` } } }, {
       point: () => [this.nearBasketPoint(), this.farBasketPoint()],
     });
     this.scene.tweens.add({ targets: this.beam, angle: this.beam.angle + 3, duration: 300, yoyo: true, repeat: 2 });
@@ -289,6 +257,7 @@ export class BalanceBridgeView extends TaskView {
     return this.farItems.length * gap;
   }
 
+  /** Solved: the seesaw bumps once. No line here; the place says thank you (rule 6). */
   succeed() {
     if (this.solved) return;
     this.solved = true;
@@ -296,11 +265,7 @@ export class BalanceBridgeView extends TaskView {
     sfx.chime();
     this.pile.filter((e) => !e.inBasket).forEach((e) => this.scene.tweens.add({ targets: e.obj, scale: 0, duration: 250 }));
     this.scene.tweens.add({ targets: this.beam, y: this.pivot.y - 12, duration: 160, yoyo: true, repeat: 1 });
-    this.keeperSay(this.lines.thanks, { flush: true });
-    // The child and Piko walk over the beam now: draw it below them.
-    this.beam.setDepth(this.pivot.y - 40);
-    this.rock.setDepth(this.pivot.y - 41);
-    this.scene.time.delayedCall(1400, () => this.ctx.onSolved({ mistakes: this.mistakes }));
+    this.scene.time.delayedCall(900, () => this.ctx.onSolved({ mistakes: this.mistakes }));
   }
 
   // ---------- help ----------
@@ -308,16 +273,16 @@ export class BalanceBridgeView extends TaskView {
   help(level) {
     if (this.solved || this.busy) return;
     if (level === 1) {
-      this.keeperSay('balance.hint', { point: () => [this.farBasketPoint(), this.nearBasketPoint()] });
+      this.helperCall('balance.hint', { point: () => [this.farBasketPoint(), this.nearBasketPoint()] });
       this.countFar();
       pulse(this.scene, this.beam, { scale: 1.03 });
     } else if (level === 2) {
       // Simplify: the other kind goes away, and too many come back out.
-      this.pile.filter((e) => !e.inBasket && !balanceBridge.fits(this.params, e.id)).forEach((e) => {
+      this.pile.filter((e) => !e.inBasket && !balance.fits(this.params, e.id)).forEach((e) => {
         e.obj.disableInteractive();
         this.scene.tweens.add({ targets: e.obj, scale: 0, alpha: 0, duration: 300 });
       });
-      this.pile = this.pile.filter((e) => e.inBasket || balanceBridge.fits(this.params, e.id));
+      this.pile = this.pile.filter((e) => e.inBasket || balance.fits(this.params, e.id));
       this.extras().forEach((e) => {
         this.takeOut(e);
         this.goHome(e, true);

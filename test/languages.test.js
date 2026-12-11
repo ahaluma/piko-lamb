@@ -41,7 +41,7 @@ describe.each(Object.entries(languages))('language %s', (code, lang) => {
       setVariantPicker((n) => Math.min(pick, n - 1));
       for (const id of ['apple', 'berry'])
         for (let n = 1; n <= 10; n++)
-          for (const [many, one] of [['guard.request', 'guard.requestOne'], ['guard.less', 'guard.lessOne'], ['guard.more', 'guard.want'], ['guard.want', 'guard.wantOne'], ['guard.requestComplete', 'guard.requestOne']]) {
+          for (const [many, one] of [['gate.count.request', 'gate.count.requestOne'], ['count.less', 'count.lessOne'], ['count.more', 'gate.count.want'], ['gate.count.want', 'gate.count.wantOne'], ['gate.count.requestComplete', 'gate.count.requestOne']]) {
             const s = n === 1 ? t(one, { item: { key: `item.${id}.one` } }) : t(many, { n: { key: `number.${n}` }, items: { key: `item.${id}.many` } });
             expect(s).not.toMatch(/[{}]|\b(number|item|guard)\./);
           }
@@ -56,12 +56,12 @@ describe('language details', () => {
   it('English and Nepali say amounts naturally', () => {
     setVariantPicker(() => 0);
     setLanguage(languages.en);
-    expect(t('guard.want', { n: { key: 'number.5' }, items: { key: 'item.apple.many' } })).toBe('The ticket costs five apples.');
-    expect(t('guard.wantOne', { item: { key: 'item.berry.one' } })).toBe('The ticket costs one berry.');
+    expect(t('gate.count.want', { n: { key: 'number.5' }, items: { key: 'item.apple.many' } })).toBe('The ticket costs five apples.');
+    expect(t('gate.count.wantOne', { item: { key: 'item.berry.one' } })).toBe('The ticket costs one berry.');
     setVariantPicker(() => 0);
     setLanguage(languages.ne);
-    expect(t('guard.want', { n: { key: 'number.5' }, items: { key: 'item.apple.many' } })).toBe('टिकटको मोल पाँचवटा स्याउ।');
-    expect(t('guard.wantOne', { item: { key: 'item.apple.one' } })).toBe('टिकटको मोल एउटा स्याउ।');
+    expect(t('gate.count.want', { n: { key: 'number.5' }, items: { key: 'item.apple.many' } })).toBe('टिकटको मोल पाँचवटा स्याउ।');
+    expect(t('gate.count.wantOne', { item: { key: 'item.apple.one' } })).toBe('टिकटको मोल एउटा स्याउ।');
   });
 
   it('writes Nepali digits in Devanagari, the others in Latin digits', () => {

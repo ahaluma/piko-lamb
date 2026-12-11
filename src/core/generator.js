@@ -2,6 +2,7 @@ import { createRng } from './random.js';
 import { levelOf } from './learner.js';
 import { taskTypesFor } from './tasks.js';
 import { openSkills } from './skills.js';
+import { placeForSlot } from './places.js';
 
 /** River under every bridge, in grid units (the map view draws it with the same size). */
 export const RIVER = { half: 1.7, width: 0.75 };
@@ -95,7 +96,7 @@ function build({ plan, template, region, regionId, learner, taskTypes, skills, r
     const maxLevel = skills[skill]?.maxLevel ?? 3;
     const difficulty = clamp(levelOf(learner, skill) + difficultyOffset, 1, maxLevel);
     const taskId = `t-${at}`;
-    tasks[taskId] = { id: taskId, type: type.id, skill, difficulty, at, params: type.generate({ difficulty, rng, region }) };
+    tasks[taskId] = { id: taskId, type: type.id, place: placeForSlot(place).id, skill, difficulty, at, params: type.generate({ difficulty, rng, region }) };
     return taskId;
   };
   // Gates: the way on from a station opens when its task is solved.

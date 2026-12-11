@@ -1,16 +1,15 @@
-import config from '../../data/tasks/pattern-bridge.json';
+import config from '../../data/tasks/pattern-row.json';
 
 /**
- * Pattern bridge: some planks of a bridge are missing. The planks follow a pattern
+ * Pattern row: some planks of a row are missing. The planks follow a pattern
  * (AB, AAB, ABC, ...) and the child drags the matching plank into each gap.
  */
-export const patternBridge = {
-  id: 'pattern-bridge',
+export const patternRow = {
+  id: 'pattern-row',
   skills: ['pattern'],
-  attachTo: ['bridge'],
-  helper: 'bridgeKeeper',
+  attachTo: ['station', 'bridge'],
   needsSource: false,
-  lines: { ask: ['helper.hello', 'bridge.ask'], thanks: 'bridge.thanks', other: ['bridge.hint', 'bridge.wrong'] },
+  lines: { ask: ['row.ask'], other: ['row.hint', 'row.wrong'] },
   generate({ difficulty, rng }) {
     const lvl = config.levels[difficulty] ?? config.levels[1];
     const unit = rng.pick(lvl.units);

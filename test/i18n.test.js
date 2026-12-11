@@ -12,18 +12,18 @@ describe('German guard sentences', () => {
   });
 
   it('use the right number word and plural', () => {
-    expect(line('guard.request', 'guard.requestOne', 'apple', 1)).toBe('Das Ticket kostet einen Apfel.');
-    expect(line('guard.request', 'guard.requestOne', 'apple', 5)).toBe('Das Ticket kostet fünf Äpfel.');
-    expect(line('guard.request', 'guard.requestOne', 'berry', 1)).toBe('Das Ticket kostet eine Beere.');
-    expect(line('guard.less', 'guard.lessOne', 'berry', 3)).toBe('Zu viele! Nur drei Beeren.');
-    expect(line('guard.less', 'guard.lessOne', 'apple', 1)).toBe('Zu viele! Nur einen Apfel.');
-    expect(line('guard.more', 'guard.want', 'apple', 4)).toBe('Noch mehr! Ich möchte vier Äpfel.');
+    expect(line('gate.count.request', 'gate.count.requestOne', 'apple', 1)).toBe('Das Ticket kostet einen Apfel.');
+    expect(line('gate.count.request', 'gate.count.requestOne', 'apple', 5)).toBe('Das Ticket kostet fünf Äpfel.');
+    expect(line('gate.count.request', 'gate.count.requestOne', 'berry', 1)).toBe('Das Ticket kostet eine Beere.');
+    expect(line('count.less', 'count.lessOne', 'berry', 3)).toBe('Zu viele! Nur drei Beeren.');
+    expect(line('count.less', 'count.lessOne', 'apple', 1)).toBe('Zu viele! Nur einen Apfel.');
+    expect(line('count.more', 'gate.count.want', 'apple', 4)).toBe('Noch mehr! Ich möchte vier Äpfel.');
   });
 
   it('never leaves a raw key or placeholder in a spoken guard line', () => {
     for (const id of ['apple', 'berry'])
       for (let n = 1; n <= 10; n++)
-        for (const [many, one] of [['guard.request', 'guard.requestOne'], ['guard.less', 'guard.lessOne'], ['guard.more', 'guard.want'], ['guard.want', 'guard.wantOne']]) {
+        for (const [many, one] of [['gate.count.request', 'gate.count.requestOne'], ['count.less', 'count.lessOne'], ['count.more', 'gate.count.want'], ['gate.count.want', 'gate.count.wantOne']]) {
           const s = line(many, one, id, n);
           expect(s).not.toMatch(/[{}]|\b(number|item|guard)\./);
         }
@@ -52,7 +52,7 @@ describe('spoken variants', () => {
   });
 
   it('varies the start, the end and the guard', () => {
-    for (const k of ['intro.lost', 'intro.parents', 'intro.tap', 'end.thanks', 'guard.request', 'guard.less', 'guard.more', 'guard.thanks', 'bridge.ask', 'bridge.wrong', 'bridge.thanks'])
+    for (const k of ['intro.lost', 'intro.parents', 'intro.tap', 'end.thanks', 'gate.count.request', 'count.less', 'count.more', 'gate.thanks', 'row.ask', 'row.wrong', 'bridge.thanks'])
       expect(variants(de[k]).length, k).toBeGreaterThanOrEqual(3);
   });
 
@@ -60,5 +60,17 @@ describe('spoken variants', () => {
     setVariantPicker(() => 1);
     expect(t('end.thanks')).toBe(de['end.thanks'][1]);
     setVariantPicker((n) => Math.floor(Math.random() * n));
+  });
+});
+
+describe('place wording', () => {
+  it('a place says a task line in its own words when it has them', async () => {
+    const { placeLine } = await import('../src/core/places.js');
+    const { setLanguage } = await import('../src/core/i18n.js');
+    const { languages } = await import('../src/data/lang/index.js');
+    setLanguage(languages.de);
+    expect(placeLine('gate', 'count.request')).toBe('gate.count.request');
+    expect(placeLine('bridge', 'count.request')).toBe('count.request');
+    expect(placeLine('gate', { key: 'count.want', params: { n: 1 } })).toEqual({ key: 'gate.count.want', params: { n: 1 } });
   });
 });

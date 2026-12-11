@@ -14,7 +14,7 @@ Piko the Lamb is a browser game that helps children aged 3 to 6 build a deeper u
 
 Piko the lamb cheerfully wanders off, and the child brings him back to his parents. Every round is short, with a new path network and a new region.
 
-**Helpers who ask for help:** every task has a character who asks the child for help. At a gate a hungry guard wants fruit; at a broken bridge the beaver asks the child to put the missing planks back; at a seesaw bridge the beaver asks for as many things on the near side as lie on the far side, so the bridge lies level. Every helper stands on the child's side and greets the child as soon as they arrive. All spoken lines have several equivalent variants, one is picked at random, so a round sounds a little different every day.
+**Helpers who ask for help:** every place has a character who asks the child for help. At a gate the guard sells a ticket; at a broken bridge the beaver needs help to mend it. What the helper asks for is the math task (bring five apples, continue the pattern, make the seesaw level), and every task can be asked at every place. Every helper stands on the child's side and greets the child as soon as they arrive. All spoken lines have several equivalent variants, one is picked at random, so a round sounds a little different every day.
 
 **The child's own character:** the child plays a small character that wears their profile picture (the chosen animal or the photo) as its head. The child taps a place, the character walks there, and Piko follows behind it, on the map and in the scenes. A guest plays the fox.
 
@@ -46,12 +46,21 @@ The game switches between two views.
 
 1. **Map view:** the whole map of the mission is visible, with Piko, the paths, the places and the goal (his parents). The child always sees where Piko has to go. On the map the child only taps the next place, and Piko walks there. Gates and bridges show whether they are still closed or broken. The child and Piko stop in front of a closed gate. A broken bridge opens its scene from either bank, and a tap on the bridge itself works too (rule 25).
 2. **Scene view:** when Piko reaches a place with a task (a gate with a guard, a broken bridge), a separate, detailed scene opens. It shows a beautiful landscape with sky, hills, flowers, butterflies and birds, and the task is played there with large, simple elements:
-   - At a gate, the child and Piko walk in and the guard greets them and asks in a few words what the ticket costs, for example "The ticket costs three apples.", with the amount also shown as dots. The child drags apples from the tree onto the tray. Once the amount is right, the guard says thank you and hands over a ticket. The child walks to the box on the gate post, the ticket goes into its slot, the lamp turns green, and only then does the gate open.
-   - At a broken bridge, the beaver on the child's side greets them and asks for the missing planks. The child drags the plank that continues the pattern (colours or numbers) into each gap.
-   - At a seesaw bridge, the far basket holds a few things that stay where they are. The child puts the same things, in the same number, into the near basket until the beam lies level. A higher level mixes two kinds in different numbers.
+   - A scene is put together from two templates: the **place** (section 4a) and the **task**. The place draws the structure and the helper, the task is played in the free part of the scene in front of it.
+   - At a gate, the child and Piko walk in and the guard asks in a few words, for example "The ticket costs three apples.", with the amount also shown as dots. Once the task is solved, the guard says thank you and hands over a ticket. The child walks to the box on the gate post, the ticket goes into its slot, the lamp turns green, and only then does the gate open.
+   - At a bridge, the beaver on the child's side greets them and asks. Every bridge looks the same: its middle planks are missing. Once the task is solved, the beaver says thank you, the missing planks fly in, and the child and Piko walk over the bridge.
+   - The tasks: bring apples from the tree onto the tray (count, complete, digit and amount); drag the plank that continues a pattern of colours or numbers into each gap of a row; put the same things, in the same number, into the child's basket of a seesaw as lie in the basket over there, until it lies level (a higher level mixes two kinds in different numbers).
 3. **Back to the map:** once the task is solved, with or without help, only the helper says thank you and Piko hops twice. The child and Piko walk through the open gate or over the bridge until both have left the picture, and the map comes back with the way open. There they go through the gate; after a bridge they already stand on the far bank, because they crossed it in the scene. Then they continue to where the child wanted to go (rule 24).
 
 If the child needs help level 4 (avoid) and another way exists, a signpost in the scene points back to the map, where the start of the other way is highlighted.
+
+## 4a. Places and tasks are templates
+
+A scene is a **place** plus a **task**, and they are independent: a seesaw bridge and a pattern bridge differ only in their task, and the same pattern can be asked at a gate.
+
+- **Place template** (`src/data/places/<id>.json` and `src/places/<id>/`): where it stands in the graph (a station node or a bridge edge), the helper, the greeting, the thank-you, the structure in the scene and on the map, the reward and the way out. So far: `gate` (ticket, box, gate opens) and `bridge` (the planks fly in, walk over it).
+- **Task** (`src/tasks/<id>/`): only the math. It draws its props in the free part of the scene the place gives it, and speaks through the place's helper. Its lines are neutral ("I need five apples"); a place can phrase a line its own way ("The ticket costs five apples").
+- The generator picks the place from the mission template (station or bridge) and the task from the skill the child should practise; any task fits any place.
 
 ## 5. Graphics and offline use
 
@@ -177,12 +186,14 @@ names start with the rule number); the other rules are checked by playing.
 
 1. **A character asks.** Every node and edge has a character, a guard or a helper such as the
    beaver. The character wants something or asks for help, and the task comes from that
-   situation. *(Test: every task type names its `helper`, and every region has that character.)*
+   situation. The character belongs to the place, the task is only the math, and every task can
+   be played at every place. *(Test: every place template names its `helper` and puts it in the
+   scene, every region has that character, and the task views draw no structure or helper.)*
 2. **Every task trains a skill from skills.md,** with levels, prerequisites and a minimum age.
    *(Test: every task type's skills exist in `skills.json` with `maxLevel`, `needs` and
    `fromAge`, and every level generates a task.)*
-3. **What the child needs lies visibly nearby,** like the apple tree next to the guard.
-   *(Test: task types with `needsSource` only attach to stations, and every region has a source.)*
+3. **What the child needs lies visibly nearby,** like the apple tree next to the tray, at every
+   place. *(Test: every region has a source, and the counting view grows it in the scene.)*
 
 **Feedback**
 
@@ -192,8 +203,8 @@ names start with the rule number); the other rules are checked by playing.
 5. **No "wrong", no points, no stars.** The situation itself is the reward.
 6. **After solving, the character only says "thank you" and the way opens.** At a gate the
    thank-you comes with the ticket ("Thank you! Here is your ticket."). Piko says nothing
-   and hops twice. *(Test: the success path speaks only the task type's `thanks` line, and the
-   scene says nothing when a task is solved.)*
+   and hops twice. *(Test: the task says nothing when it is solved, the place speaks only its
+   `thanks` line, and the scene says nothing.)*
 
 **Language**
 
@@ -263,8 +274,8 @@ names start with the rule number); the other rules are checked by playing.
     the gate or over the bridge until both have left the picture; on the map they stop in front of
     a closed gate and walk through it once it is open; after a mended bridge the map shows them
     on the other bank right away (they crossed it in the scene, so it is not shown twice).
-    This holds for every new kind of node and edge. *(Test: every task view's `exitPath` ends past
-    the right edge, and a bridge's path goes over the bridge; the map stops in front of a closed
+    This holds for every new kind of node and edge. *(Test: every place view's `exitPath` ends past
+    the right edge, and the bridge's path goes over the bridge; the map stops in front of a closed
     gate and calls `passThrough` after a solved task.)*
 
 **Bridges**
@@ -280,8 +291,8 @@ names start with the rule number); the other rules are checked by playing.
     hand that comes out of the helper while it speaks and points at the things the line is about
     ("here", "over there", the tray, the gaps, the basket), one after another. Pointing starts
     with the line, not before. Every new helper line that talks about things in the scene names
-    them. *(Test: every task view gives its helper a pointer, and every helper line except the
-    greeting and the thank-you is said with something to point at.)*
+    them. *(Test: every place gives its helper a pointer, and every line a task has the helper say
+    is said with something to point at.)*
 
 27. **A number is always shown with its dots.** Wherever a digit appears (the guard's sign, the
     numbered places on the tray, the numbered planks), the matching dots are shown with it, in
