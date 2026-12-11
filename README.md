@@ -42,7 +42,8 @@ browser cannot run the unbuilt source.
 ## How to play (prototype)
 
 - Tap your picture on the landing page to start a round.
-- The map shows the whole way to Piko's parents. Tap a place and Piko walks there.
+- You play your own character, with your profile picture as its head. The map shows the
+  whole way to Piko's parents. Tap a place and your character walks there; Piko follows.
 - At a gate or a broken bridge, a scene opens. The guard asks for some apples or berries
   (and shows the amount as dots): drag them from the tree onto the tray. Without slots on the
   tray, the guard takes it when you pause, or when you tap the guard.
