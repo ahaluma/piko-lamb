@@ -24,12 +24,15 @@ export function numberWord(n) {
   return t(`number.${n}`);
 }
 
-/** Speaks a key (or a list of keys as one utterance). Never throws. */
+/**
+ * Speaks a key, or a list of keys as one utterance. An entry can be { key, params }.
+ * Never throws.
+ */
 export function speak(keys, { rate = 0.9, pitch = 1.3, interrupt = true } = {}) {
-  const list = Array.isArray(keys) ? keys : [keys];
-  if (list.length === 1 && audio[list[0]]) {
+  const list = (Array.isArray(keys) ? keys : [keys]).map((k) => (typeof k === 'string' ? { key: k } : k));
+  if (list.length === 1 && !list[0].params && audio[list[0].key]) {
     try {
-      new Audio(audio[list[0]]).play();
+      new Audio(audio[list[0].key]).play();
     } catch {
       // ignore
     }
@@ -39,7 +42,7 @@ export function speak(keys, { rate = 0.9, pitch = 1.3, interrupt = true } = {}) 
     const synth = globalThis.speechSynthesis;
     if (!synth) return;
     if (interrupt) synth.cancel();
-    const u = new SpeechSynthesisUtterance(list.map((k) => t(k)).join(' '));
+    const u = new SpeechSynthesisUtterance(list.map((k) => t(k.key, k.params)).join(' '));
     u.lang = voiceLang;
     u.rate = rate;
     u.pitch = pitch;

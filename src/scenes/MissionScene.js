@@ -1,23 +1,23 @@
 import Phaser from 'phaser';
 import { app } from '../app.js';
 import { Graph } from '../core/graph.js';
-import { HelpLadder, HELP } from '../core/help.js';
-import { recordTask, completeMission } from '../core/learner.js';
-import { getTaskType } from '../core/tasks.js';
+import { completeMission } from '../core/learner.js';
 import { createRng } from '../core/random.js';
 import { speak } from '../core/i18n.js';
 import { sfx } from '../core/sfx.js';
 import { ensureFullscreen } from '../view/screen.js';
 import { toScreen, toGrid, TILE_W, TILE_H } from '../view/iso.js';
-import { drawSheep, drawSource, drawSignpost, heart, ring, wiggle } from '../view/draw.js';
+import { drawSheep, drawSource, drawSignpost, drawGuard, drawToken, heart, ring, wiggle } from '../view/draw.js';
 
 const WALK_SPEED = 0.2; // px per ms
-const MIN_TASK_ZOOM = 1.3;
-const MAX_TASK_ZOOM = 2.6;
-const CAMERA_SMOOTH_MS = 280;
 const IDLE_HINT_MS = 9000;
 
-/** One round: Piko wandered off, the child brings him back to his parents. */
+/**
+ * The map view of a round: Piko wandered off, the child brings him back to his parents.
+ * The whole map is visible, so the child sees where the parents are. The child taps the
+ * next place and Piko walks there. At a gate or a broken bridge the scene view opens
+ * (EncounterScene); after the task the map comes back with the way open.
+ */
 export class MissionScene extends Phaser.Scene {
   constructor() {
     super('Mission');
@@ -31,22 +31,17 @@ export class MissionScene extends Phaser.Scene {
     this.pikoAt = this.mission.state.pikoAt;
     this.target = null;
     this.walking = false;
-    this.activeView = null;
-    this.ladder = null;
+    this.inEncounter = false;
     this.idle = 0;
     this.finished = false;
 
     this.computeRivers();
-    this.createTaskViews();
     this.drawWorld();
+    this.createMarkers();
     this.createPiko();
-    this.finishFocus = null;
-    this.updateCamera(0, true);
+    this.fitCamera();
 
-    this.input.on('pointerdown', () => {
-      this.idle = 0;
-      this.ladder?.activity();
-    });
+    this.input.on('pointerdown', () => (this.idle = 0));
     // If the child left fullscreen (for example with a system gesture), the next tap brings it back.
     this.input.on('pointerup', () => {
       if (!this.scale.isFullscreen) ensureFullscreen(this);
@@ -126,7 +121,7 @@ export class MissionScene extends Phaser.Scene {
     this.drawNodes();
   }
 
-  /** A river crosses every bridge. Computed first, so task views can keep their props out of the water. */
+  /** A river crosses every bridge. */
   computeRivers() {
     this.rivers = [];
     for (const e of this.mission.edges.filter((e) => e.type === 'bridge')) {
@@ -162,19 +157,6 @@ export class MissionScene extends Phaser.Scene {
     });
   }
 
-  /** Dry land and not on top of another place. */
-  isFree(p, ignore = []) {
-    if (!this.isDry(p)) return false;
-    return this.mission.nodes.every((n) => {
-      if (ignore.includes(n.id)) return true;
-      const q = this.pos(n.id);
-      if (Math.hypot(q.x - p.x, q.y - p.y) <= 80) return false;
-      // A station also has a guard and a sign to its right.
-      if (n.type === 'station' && Math.hypot(q.x + 100 - p.x, q.y - 40 - p.y) <= 150) return false;
-      return true;
-    });
-  }
-
   /** Random decoration that keeps clear of paths, nodes and rivers. */
   decorate(rng, minX, maxX, minY, maxY) {
     const segDist = (px, py, a, b) => {
@@ -194,8 +176,8 @@ export class MissionScene extends Phaser.Scene {
       const nearNode = this.mission.nodes.some((n) => Math.hypot(n.x - x, n.y - y) < clear + 0.8);
       const inRiver = !this.isDry(toScreen(x, y), 0.4);
       const p = toScreen(x, y);
-      const reserved = [...this.views.values()].some((v) => v.reservedSpots().some((r) => Math.hypot(r.x - p.x, r.y - p.y) < 90));
-      if (nearEdge || nearNode || inRiver || reserved) continue;
+      const nearStation = this.mission.nodes.some((n) => n.type === 'station' && Math.hypot(this.pos(n.id).x + 50 - p.x, this.pos(n.id).y - p.y) < 110);
+      if (nearEdge || nearNode || inRiver || nearStation) continue;
       placed++;
       const color = rng.pick(deco.colors);
       const g = this.add.graphics({ x: p.x, y: p.y }).setDepth(p.y);
@@ -268,36 +250,70 @@ export class MissionScene extends Phaser.Scene {
     }
   }
 
-  createTaskViews() {
-    this.views = new Map();
+  /** Map markers for tasks: a closed gate with its guard, or a bridge with missing planks. */
+  createMarkers() {
+    this.markers = new Map();
     for (const task of Object.values(this.mission.tasks)) {
       const node = this.mission.nodes.find((n) => n.taskId === task.id);
       const edge = this.mission.edges.find((e) => e.taskId === task.id);
-      const View = getTaskType(task.type).View;
-      const view = new View(this, {
-        task,
-        node,
-        edge,
-        mission: this.mission,
-        region: this.region,
-        pos: (id) => this.pos(id),
-        isFree: (p, ignore = []) => this.isFree(p, ignore),
-        piko: this.pikoApi(),
-        progress: this.mission.state.progress[task.id],
-        onActivity: () => {
-          this.idle = 0;
-          this.ladder?.activity();
-        },
-        onMistake: () => this.ladder?.mistake(),
-        onProgress: (p) => {
-          this.mission.state.progress[task.id] = p;
-          this.save();
-        },
-        onSolved: (result) => this.onTaskSolved(task, result),
-      });
-      if (this.solved.has(task.id)) view.showSolved();
-      this.views.set(task.id, view);
+      if (node) this.markers.set(task.id, this.gateMarker(node));
+      else if (edge) this.markers.set(task.id, this.bridgeMarker(edge, task));
+      if (this.solved.has(task.id)) this.markers.get(task.id).open(false);
     }
+  }
+
+  gateMarker(node) {
+    const p = this.pos(node.id);
+    const c = this.add.container(p.x, p.y).setDepth(p.y - 2);
+    const g = this.add.graphics();
+    g.fillStyle(0x8d6e63, 1);
+    g.fillRoundedRect(-44, -70, 10, 74, 4);
+    g.fillRoundedRect(34, -70, 10, 74, 4);
+    const bar = this.add.graphics({ x: -39, y: -44 });
+    bar.fillStyle(0xef5350, 1);
+    bar.fillRoundedRect(0, -6, 80, 12, 5);
+    bar.fillStyle(0xffffff, 1);
+    for (let i = 0; i < 3; i++) bar.fillRect(12 + i * 24, -6, 9, 12);
+    c.add([g, bar]);
+    const def = this.region.guards.find((x) => x.id === node.guard) ?? this.region.guards[0];
+    const guard = drawGuard(this, p.x + 66, p.y + 4, def).setScale(0.8).setDepth(p.y + 4);
+    return {
+      open: (animate = true) => {
+        if (animate) {
+          this.tweens.add({ targets: bar, angle: -80, duration: 600, ease: 'Back.easeOut' });
+          this.tweens.add({ targets: guard, y: guard.y - 16, duration: 160, yoyo: true, repeat: 2 });
+        } else bar.setAngle(-80);
+      },
+    };
+  }
+
+  bridgeMarker(edge, task) {
+    const a = this.pos(edge.from);
+    const b = this.pos(edge.to);
+    const seq = task.params.sequence;
+    const gaps = new Set(task.params.gaps);
+    const tokens = task.params.tokens;
+    const holes = [];
+    seq.forEach((tok, i) => {
+      const t = 0.12 + (0.76 * i) / (seq.length - 1);
+      const x = a.x + (b.x - a.x) * t;
+      const y = a.y + (b.y - a.y) * t;
+      if (gaps.has(i)) {
+        holes.push({ x, y, tok, mark: this.add.rectangle(x, y, 22, 22, 0x1a237e, 0.25).setStrokeStyle(2, 0xffffff, 0.8).setDepth(y) });
+      } else drawToken(this, x, y, tokens[tok], 22).setDepth(y);
+    });
+    return {
+      open: (animate = true) => {
+        holes.forEach((h, i) => {
+          h.mark.destroy();
+          const plank = drawToken(this, h.x, h.y, tokens[h.tok], 22).setDepth(h.y);
+          if (animate) {
+            plank.setScale(0);
+            this.tweens.add({ targets: plank, scale: 1, duration: 300, delay: i * 120, ease: 'Back.easeOut' });
+          }
+        });
+      },
+    };
   }
 
   // ---------- Piko ----------
@@ -307,19 +323,15 @@ export class MissionScene extends Phaser.Scene {
     this.piko = drawSheep(this, p.x, p.y + 4, { scale: 0.95 }).setDepth(p.y + 4);
   }
 
-  pikoApi() {
-    return {
-      say: (key) => {
-        speak(key);
-        this.tweens.add({ targets: this.piko, y: this.piko.y - 14, duration: 140, yoyo: true });
-      },
-    };
+  pikoSay(key) {
+    speak(key);
+    this.tweens.add({ targets: this.piko, y: this.piko.y - 14, duration: 140, yoyo: true });
   }
 
   // ---------- movement ----------
 
   onPlaceTap(id) {
-    if (this.finished) return;
+    if (this.finished || this.inEncounter) return;
     sfx.tap();
     if (id === this.pikoAt && !this.walking) {
       this.arrive(null);
@@ -344,7 +356,6 @@ export class MissionScene extends Phaser.Scene {
       return;
     }
     const next = walk[1];
-    if (this.activeView && !this.activeView.zone().includes(next)) this.deactivateTask();
     this.walking = true;
     const from = this.pos(this.pikoAt);
     const to = this.pos(next);
@@ -369,9 +380,8 @@ export class MissionScene extends Phaser.Scene {
           this.finish();
           return;
         }
-        // Stop at an unsolved station on the way, so its task gets attention.
-        const station = this.unsolvedStationAt(next);
-        if (station && !station.zone().includes(this.target) && !this.isZoneOfActive(next)) {
+        // An unsolved gate on the way always opens its scene.
+        if (this.unsolvedTaskAt(next)) {
           this.walking = false;
           this.arrive(null);
           return;
@@ -381,93 +391,86 @@ export class MissionScene extends Phaser.Scene {
     });
   }
 
-  isZoneOfActive(id) {
-    return this.activeView && this.activeView.zone().includes(id);
+  unsolvedTaskAt(nodeId) {
+    const node = this.graph.node(nodeId);
+    return node.taskId && !this.solved.has(node.taskId) ? node.taskId : null;
   }
 
-  unsolvedStationAt(id) {
-    for (const [taskId, view] of this.views) {
-      if (this.solved.has(taskId) || !view.ctx.node) continue;
-      if (view.ctx.node.id === id) return view;
-    }
-    return null;
-  }
-
-  /** Piko stopped. Activate the task here, or the one blocking the way. */
+  /** Piko stopped. If a gate is here, or a task blocks the way, the scene view opens. */
   arrive(blockedBy) {
     if (this.finished) return;
     if (this.pikoAt === this.mission.goal) {
       this.finish();
       return;
     }
-    let view = null;
-    for (const [taskId, v] of this.views) {
-      if (!this.solved.has(taskId) && v.ctx.node && v.zone().includes(this.pikoAt)) view = v;
-    }
-    if (!view && blockedBy?.taskId && !this.solved.has(blockedBy.taskId)) view = this.views.get(blockedBy.taskId);
-    if (!view && blockedBy) {
-      const gate = blockedBy.requires.find((t) => !this.solved.has(t));
-      if (gate) view = this.views.get(gate);
-    }
-    if (view) this.activateTask(view);
+    let taskId = this.unsolvedTaskAt(this.pikoAt);
+    if (!taskId && blockedBy) taskId = blockedBy.requires.find((t) => !this.solved.has(t)) ?? null;
+    if (taskId) this.openEncounter(taskId);
   }
 
-  // ---------- tasks and help ----------
+  // ---------- scene view ----------
 
-  activateTask(view) {
-    if (this.activeView === view) {
-      view.help(HELP.HINT);
-      return;
-    }
-    if (this.activeView) this.deactivateTask();
-    this.activeView = view;
-    this.maxHelp = 0;
-    this.ladder = new HelpLadder({
-      onLevel: (level) => {
-        this.maxHelp = Math.max(this.maxHelp, level);
-        if (level < HELP.AVOID) view.help(level);
-        else this.suggestDetour(view);
-      },
+  openEncounter(taskId) {
+    if (this.inEncounter) return;
+    this.inEncounter = true;
+    const task = this.mission.tasks[taskId];
+    const node = this.mission.nodes.find((n) => n.taskId === taskId);
+    const edge = this.mission.edges.find((e) => e.taskId === taskId);
+    // A little "something is here" moment on the map, then the scene opens.
+    this.pikoSay('piko.hmm');
+    this.cameras.main.fadeOut(450, 255, 255, 255);
+    this.cameras.main.once('camerafadeoutcomplete', () => {
+      this.scene.sleep();
+      this.scene.launch('Encounter', {
+        task,
+        node,
+        edge,
+        region: this.region,
+        progress: this.mission.state.progress[taskId],
+        hasDetour: !!this.detourAround(taskId),
+        onProgress: (p) => {
+          this.mission.state.progress[taskId] = p;
+          this.save();
+        },
+        onClose: (result) => this.closeEncounter(taskId, result),
+      });
+      this.scene.bringToTop('Hud');
     });
-    view.activate(this.pikoAt);
   }
 
-  deactivateTask() {
-    const view = this.activeView;
-    if (!view) return;
-    if (!view.solved && this.maxHelp >= HELP.SIMPLIFY) {
-      recordTask(app.learner, app.skills, { skill: view.task.skill, taskType: view.task.type, difficulty: view.task.difficulty, solved: false, mistakes: view.mistakes, maxHelp: this.maxHelp });
-      app.saveLearner();
+  closeEncounter(taskId, { solved }) {
+    this.scene.stop('Encounter');
+    this.scene.wake();
+    this.inEncounter = false;
+    this.cameras.main.fadeIn(450, 255, 255, 255);
+    if (solved) {
+      this.solved.add(taskId);
+      this.mission.state.solved = [...this.solved];
+      this.save();
+      this.time.delayedCall(450, () => {
+        this.markers.get(taskId)?.open(true);
+        sfx.chime();
+      });
+      // Carry on to where the child wanted to go.
+      this.time.delayedCall(1200, () => {
+        if (this.target && this.target !== this.pikoAt) this.step();
+      });
+    } else {
+      // The child chose another way (help level 4): show where it starts.
+      this.target = null;
+      const alt = this.detourAround(taskId);
+      if (alt) this.time.delayedCall(500, () => {
+        const p = this.pos(alt);
+        ring(this, p.x, p.y, { color: 0xffffff, repeat: 3 });
+        this.pikoSay('piko.thisWay');
+      });
     }
-    view.deactivate();
-    this.activeView = null;
-    this.ladder = null;
   }
 
-  /** Help level 4: another route exists, so Piko suggests it. The task comes back later, easier. */
-  suggestDetour(view) {
-    const alt = this.graph.findPath(this.pikoAt, this.mission.goal, { solved: this.solved, avoidTask: view.task.id });
-    if (!alt || alt.length < 2) {
-      view.help(HELP.DEMONSTRATE);
-      return;
-    }
-    const p = this.pos(alt[1]);
-    ring(this, p.x, p.y, { color: 0xffffff, repeat: 3 });
-    this.pikoApi().say('piko.thisWay');
-    this.piko.scaleX = Math.abs(this.piko.scaleX) * (p.x >= this.piko.x ? 1 : -1);
-  }
-
-  onTaskSolved(task, { mistakes }) {
-    this.solved.add(task.id);
-    this.mission.state.solved = [...this.solved];
-    recordTask(app.learner, app.skills, { skill: task.skill, taskType: task.type, difficulty: task.difficulty, solved: true, mistakes, maxHelp: this.maxHelp ?? 0 });
-    app.saveLearner();
-    this.save();
-    this.activeView = null;
-    this.ladder = null;
-    this.pikoApi().say('piko.yay');
-    // Continue to where the child wanted to go.
-    if (this.target && this.target !== this.pikoAt) this.time.delayedCall(700, () => !this.walking && this.step());
+  /** First node of a route to the goal that does not need this task, or null. */
+  detourAround(taskId) {
+    const alt = this.graph.findPath(this.pikoAt, this.mission.goal, { solved: this.solved, avoidTask: taskId });
+    return alt && alt.length > 1 ? alt[1] : null;
   }
 
   // ---------- end of the round ----------
@@ -476,14 +479,14 @@ export class MissionScene extends Phaser.Scene {
     if (this.finished) return;
     this.finished = true;
     this.walking = false;
-    if (this.activeView) this.deactivateTask();
     completeMission(app.learner);
     app.saveLearner();
     app.clearMission();
     sfx.fanfare();
     speak(['piko.parents', 'piko.yay']);
     const g = this.pos(this.mission.goal);
-    this.finishFocus = { x: g.x, y: g.y - 50, zoom: 2 };
+    this.cameras.main.pan(g.x, g.y - 50, 900, 'Sine.easeInOut');
+    this.cameras.main.zoomTo(Math.min(2, this.cameras.main.zoom * 2), 900, 'Sine.easeInOut');
     [...this.parents, this.piko].forEach((s, i) => this.tweens.add({ targets: s, y: s.y - 30, duration: 220, delay: i * 90, yoyo: true, repeat: 5 }));
     for (let i = 0; i < 9; i++) {
       const h = heart(this, g.x + (i - 4) * 22, g.y - 90).setDepth(9999);
@@ -494,10 +497,7 @@ export class MissionScene extends Phaser.Scene {
 
   goHome() {
     if (!this.finished) this.save();
-    if (this.activeView) {
-      this.activeView.deactivate();
-      this.activeView = null;
-    }
+    if (this.scene.isActive('Encounter')) this.scene.stop('Encounter');
     globalThis.speechSynthesis?.cancel();
     this.scene.stop('Hud');
     this.scene.start('Start');
@@ -509,52 +509,24 @@ export class MissionScene extends Phaser.Scene {
 
   // ---------- camera ----------
 
-  /**
-   * The camera stays close so everything is big enough for small fingers:
-   * - walking: it follows Piko and keeps the next place on his way in view
-   * - a task is active: it zooms in until the task's interactive parts fill the screen
-   */
-  cameraGoal() {
+  /** The whole map is visible, so the child always sees where the parents are. */
+  fitCamera() {
+    const pts = this.mission.nodes.map((n) => this.pos(n.id));
+    const minX = Math.min(...pts.map((p) => p.x)) - 90;
+    const maxX = Math.max(...pts.map((p) => p.x)) + 110;
+    const minY = Math.min(...pts.map((p) => p.y)) - 170;
+    const maxY = Math.max(...pts.map((p) => p.y)) + 70;
     const { width: W, height: H } = this.scale;
-    if (this.finishFocus) return this.finishFocus;
-    const v = this.activeView;
-    if (v && !v.solved) {
-      const b = v.focusBounds();
-      const zoom = Math.max(MIN_TASK_ZOOM, Math.min(MAX_TASK_ZOOM, W / (b.w + 60), H / (b.h + 100)));
-      return { x: b.x + b.w / 2, y: b.y + b.h / 2, zoom };
-    }
-    const p = { x: this.piko.x, y: this.piko.y - 30 };
-    const route = this.graph.findPath(this.pikoAt, this.target ?? this.mission.goal, { solved: this.solved });
-    const nextId = route?.[1];
-    if (!nextId) return { x: p.x, y: p.y, zoom: 1.6 };
-    const n = this.pos(nextId);
-    const dx = Math.abs(n.x - p.x);
-    const dy = Math.abs(n.y - p.y);
-    const zoom = Math.max(1.0, Math.min(1.7, W / (dx + 520), H / (dy + 420)));
-    return { x: p.x + (n.x - p.x) * 0.45, y: p.y + (n.y - p.y) * 0.45, zoom };
-  }
-
-  updateCamera(delta, instant = false) {
     const cam = this.cameras.main;
-    const goal = this.cameraGoal();
-    const k = instant ? 1 : 1 - Math.exp(-delta / CAMERA_SMOOTH_MS);
-    const cx = cam.midPoint.x + (goal.x - cam.midPoint.x) * k;
-    const cy = cam.midPoint.y + (goal.y - cam.midPoint.y) * k;
-    cam.setZoom(cam.zoom + (goal.zoom - cam.zoom) * k);
-    cam.centerOn(cx, cy);
+    cam.setZoom(Math.min(1.4, W / (maxX - minX + 60), H / (maxY - minY + 60)));
+    cam.centerOn((minX + maxX) / 2, (minY + maxY) / 2);
   }
 
   // ---------- loop ----------
 
   update(_time, delta) {
-    this.updateCamera(delta);
-    if (this.finished || this.walking) return;
-    const v = this.activeView;
-    if (v) {
-      if (!v.busy && !v.solved) this.ladder?.tick(delta);
-      return;
-    }
-    // No task here: after a while, show where to go next.
+    if (this.finished || this.walking || this.inEncounter) return;
+    // After a while without a tap, show where to go next.
     this.idle += delta;
     if (this.idle > IDLE_HINT_MS) {
       this.idle = 0;

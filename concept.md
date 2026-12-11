@@ -32,7 +32,25 @@ Piko is also the child's friend and helper. He:
 - **Simple start screen.** There is no growing home map, just a simple start screen.
 - **The child can go "home" at any time,** and progress is kept. Resetting progress is only possible in the parent area.
 
-## 4. Controls
+## 4. Two views: map and scene
+
+The game switches between two views.
+
+1. **Map view:** the whole map of the mission is visible, with Piko, the paths, the places and the goal (his parents). The child always sees where Piko has to go. On the map the child only taps the next place, and Piko walks there. Gates and bridges show whether they are still closed or broken.
+2. **Scene view:** when Piko reaches a place with a task (a gate with a guard, a broken bridge), a separate, detailed scene opens. It shows a beautiful landscape with sky, hills, flowers, butterflies and birds, and the task is played there with large, simple elements:
+   - At a gate, Piko walks in and the guard speaks in child-friendly language, for example "Hello! Can you bring me 5 apples? Then you may pass!" Then the apple tree appears, and the child drags apples onto the tray.
+   - At a broken bridge, Piko says the bridge is broken and asks for help. Then the planks appear, and the child repairs the bridge.
+3. **Back to the map:** once the task is solved, with or without help, the guard says thank you (or the bridge holds), Piko walks out of the scene, and the map comes back with the way now open. Piko continues to where the child wanted to go.
+
+If the child needs help level 4 (avoid) and another way exists, a signpost in the scene points back to the map, where the start of the other way is highlighted.
+
+## 5. Graphics and offline use
+
+- The look is bright, friendly and detailed in the scene view, and clear and simple in the map view.
+- Graphics come from free asset packs with a CC0 license (for example Kenney), or are drawn in code. All graphics are stored in the repository and bundled with the game. Nothing is loaded from the internet, so the game stays fully playable offline.
+- Every third-party asset and its license is listed in `ASSETS.md`.
+
+## 6. Controls
 
 - **Only two gestures:** tap and drag. No swiping, no long press, no multi-finger gestures for the child.
 - **Tap to move:** the child taps a place and Piko walks there by himself. No steering needed.
@@ -42,13 +60,13 @@ Piko is also the child's friend and helper. He:
 - **No menus for the child,** only a Home button.
 - **Protected parent area,** for example opened with a two-finger long press.
 
-## 5. Language and text
+## 7. Language and text
 
 - The child never sees written text.
-- Only minimal language is used, and it is spoken: short phrases such as number words and small exclamations from Piko.
+- Only minimal language is used, and it is spoken: short, child-friendly sentences such as the guard's request, number words and small exclamations from Piko.
 - All spoken and written strings live in language files. German is the first language; more languages can be added without code changes.
 
-## 6. Help levels
+## 8. Help levels
 
 Help is given in stages and works without text:
 
@@ -59,7 +77,7 @@ Help is given in stages and works without text:
 
 A mistake is never punished; its outcome is simply visible (for example, the train doesn't fit). In the background the game records where the child needed help and adapts the next tasks.
 
-## 7. World model
+## 9. World model
 
 From the outside in:
 
@@ -119,14 +137,14 @@ New skills are added as new task types.
 
 The learner model belongs to the child, not to the world. It drives the generator and is updated after every task.
 
-## 8. Extensibility (required by design)
+## 10. Extensibility (required by design)
 
 - **Multiple missions:** we start with Piko's mission, but missions are interchangeable templates.
 - **Arbitrary task types:** we start with early math for young children. New kinds, such as arithmetic problems or other subjects, are added as new task types without changing the core.
 - **Multiple languages:** we start with German. All texts and voice recordings live in language files.
 - **Data, not code:** missions, tasks and skills are described as data, not hard-coded.
 
-## 9. Plan
+## 11. Plan
 
 1. Learner model, skills, catalog of task patterns, and generator rules.
 2. Prototype of one mission with 2 to 3 task types.
