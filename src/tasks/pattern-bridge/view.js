@@ -25,7 +25,9 @@ export class PatternBridgeView extends TaskView {
     const x0 = W * 0.26;
     const x1 = W * 0.74;
     this.spots = this.params.sequence.map((_, i) => ({ x: x0 + ((x1 - x0) * i) / (L - 1), y: this.bridgeY }));
-    this.pileCenter = { x: W * 0.17, y: H * 0.92 };
+    // The planks wait right above the bridge, away from the screen edge (a drag that starts at
+    // the bottom edge can move the whole page on a phone).
+    this.pileCenter = { x: W * 0.5, y: this.bridgeY - 150 };
 
     this.buildBridge(x0, x1);
     // The bridge keeper (a beaver) waits on the child's side of the river, next to the bridge.
