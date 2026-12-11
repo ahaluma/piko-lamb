@@ -7,6 +7,8 @@ import { speak } from '../core/i18n.js';
 import { sfx } from '../core/sfx.js';
 import { drawLandscape } from '../view/landscape.js';
 import { drawSheep, makeHit, pulse } from '../view/draw.js';
+import { drawHero } from '../view/hero.js';
+import { Follower } from '../view/follow.js';
 import { ensureFullscreen } from '../view/screen.js';
 
 const PIKO_SCALE = 1.8;
@@ -47,7 +49,10 @@ export class EncounterScene extends Phaser.Scene {
     this.events.once('shutdown', () => this.scale.off('resize', onResize));
 
     const land = drawLandscape(this, d.region, { river: !!d.edge });
-    this.piko = drawSheep(this, -100, H * 0.8, { scale: PIKO_SCALE }).setDepth(H * 0.8);
+    // The child's character walks in first, Piko follows behind it.
+    this.hero = drawHero(this, -100, H * 0.8, { scale: PIKO_SCALE, color: app.hero?.color }).setDepth(H * 0.8);
+    this.piko = drawSheep(this, -100, H * 0.8, { scale: PIKO_SCALE * 0.9 });
+    this.follower = new Follower(this.hero, this.piko, { gap: 95 });
 
     const View = getTaskType(d.task.type).View;
     this.view = new View(this, {
@@ -86,7 +91,8 @@ export class EncounterScene extends Phaser.Scene {
 
   async run() {
     const spot = this.view.pikoSpot();
-    this.piko.y = spot.y;
+    this.hero.y = spot.y;
+    this.follower.reset({ x: -1, y: 0 });
     await this.walkPiko(spot);
     await this.view.intro();
     if (this.closed) return;
@@ -96,23 +102,25 @@ export class EncounterScene extends Phaser.Scene {
 
   pikoSay(key) {
     speak(key);
-    this.tweens.add({ targets: this.piko, y: this.piko.y - 24, duration: 150, yoyo: true });
+    this.tweens.add({ targets: this.piko.body, y: -24, duration: 150, yoyo: true });
   }
 
+  /** The child's character walks to `to`; Piko follows on his own. */
   walkPiko(to) {
+    const hero = this.hero;
     return new Promise((resolve) => {
-      const dist = Math.hypot(to.x - this.piko.x, to.y - this.piko.y);
+      const dist = Math.hypot(to.x - hero.x, to.y - hero.y);
       const duration = dist / WALK_SPEED;
-      this.piko.scaleX = Math.abs(this.piko.scaleX) * (to.x >= this.piko.x ? 1 : -1);
-      this.tweens.add({ targets: this.piko.body, y: -8, duration: 150, yoyo: true, repeat: Math.max(1, Math.round(duration / 300)) });
+      hero.scaleX = Math.abs(hero.scaleX) * (to.x >= hero.x ? 1 : -1);
+      this.tweens.add({ targets: hero.body, y: -8, duration: 150, yoyo: true, repeat: Math.max(1, Math.round(duration / 300)) });
       this.tweens.add({
-        targets: this.piko,
+        targets: hero,
         x: to.x,
         y: to.y,
         duration,
-        onUpdate: () => this.piko.setDepth(this.piko.y),
+        onUpdate: () => hero.setDepth(hero.y),
         onComplete: () => {
-          this.piko.body.y = 0;
+          hero.body.y = 0;
           resolve();
         },
       });
@@ -173,6 +181,7 @@ export class EncounterScene extends Phaser.Scene {
   }
 
   update(_time, delta) {
+    this.follower?.update(delta);
     if (this.ready && !this.view.busy && !this.view.solved) this.ladder.tick(delta);
   }
 }

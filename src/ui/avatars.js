@@ -8,6 +8,9 @@ const FACES = {
   bear: { fur: '#a1887f', face: '#d7ccc8', ear: '#a1887f', inner: '#8d6e63' },
 };
 
+/** Shirt color of the child's character, matching the animal. */
+export const BODY_COLORS = { sheep: 0x90caf9, monkey: 0xffb74d, fox: 0x66bb6a, rabbit: 0xf48fb1, hedgehog: 0x4fc3f7, bear: 0xef5350 };
+
 export function animalSvg(id, bg = '#b3e5fc') {
   const f = FACES[id] ?? FACES.sheep;
   let ears;

@@ -6,6 +6,8 @@ import { createRng } from '../core/random.js';
 import { speak } from '../core/i18n.js';
 import { sfx } from '../core/sfx.js';
 import { ensureFullscreen } from '../view/screen.js';
+import { drawHero, HERO_FACE } from '../view/hero.js';
+import { Follower } from '../view/follow.js';
 import { toScreen, toGrid, TILE_W, TILE_H } from '../view/iso.js';
 import { drawSheep, drawSource, drawSignpost, drawGuard, drawToken, heart, ring, wiggle, pulse, tapHand } from '../view/draw.js';
 
@@ -21,6 +23,14 @@ const IDLE_HINT_MS = 9000;
 export class MissionScene extends Phaser.Scene {
   constructor() {
     super('Mission');
+  }
+
+  /** The child's character wears their profile picture: load it as a texture (new on every start). */
+  preload() {
+    if (!app.hero?.fresh) return;
+    app.hero.fresh = false;
+    if (this.textures.exists(HERO_FACE)) this.textures.remove(HERO_FACE);
+    if (app.hero.face) this.load.image(HERO_FACE, app.hero.face);
   }
 
   create() {
@@ -399,14 +409,20 @@ export class MissionScene extends Phaser.Scene {
 
   // ---------- Piko ----------
 
+  /** The child's character stands on the place; Piko stands behind and follows it everywhere. */
   createPiko() {
     const p = this.pos(this.pikoAt);
-    this.piko = drawSheep(this, p.x, p.y + 4, { scale: 0.95 }).setDepth(p.y + 4);
+    this.hero = drawHero(this, p.x, p.y + 4, { scale: 0.95, color: app.hero?.color }).setDepth(p.y + 4);
+    this.piko = drawSheep(this, p.x, p.y + 4, { scale: 0.85 });
+    const next = this.nextPlace();
+    const behind = next ? { x: p.x - next.x, y: p.y - next.y } : { x: -1, y: 0.5 };
+    this.follower = new Follower(this.hero, this.piko, { gap: 58, behind });
+    if (next) this.hero.scaleX = Math.abs(this.hero.scaleX) * (next.x >= p.x ? 1 : -1);
   }
 
   pikoSay(key) {
     speak(key);
-    this.tweens.add({ targets: this.piko, y: this.piko.y - 14, duration: 140, yoyo: true });
+    this.tweens.add({ targets: this.piko.body, y: -14, duration: 140, yoyo: true });
   }
 
   // ---------- movement ----------
@@ -443,16 +459,16 @@ export class MissionScene extends Phaser.Scene {
     const to = this.pos(next);
     const dist = Math.hypot(to.x - from.x, to.y - from.y);
     const facing = to.x >= from.x ? 1 : -1;
-    this.piko.scaleX = Math.abs(this.piko.scaleX) * facing;
-    const body = this.piko.body;
+    this.hero.scaleX = Math.abs(this.hero.scaleX) * facing;
+    const body = this.hero.body;
     this.tweens.add({ targets: body, y: -6, duration: 140, yoyo: true, repeat: Math.max(1, Math.round(dist / WALK_SPEED / 280)) });
     sfx.step();
     this.tweens.add({
-      targets: this.piko,
+      targets: this.hero,
       x: to.x,
       y: to.y + 4,
       duration: dist / WALK_SPEED,
-      onUpdate: () => this.piko.setDepth(this.piko.y),
+      onUpdate: () => this.hero.setDepth(this.hero.y),
       onComplete: () => {
         body.y = 0;
         this.pikoAt = next;
@@ -571,9 +587,9 @@ export class MissionScene extends Phaser.Scene {
     const g = this.pos(this.mission.goal);
     this.cameras.main.pan(g.x, g.y - 50, 900, 'Sine.easeInOut');
     this.cameras.main.zoomTo(Math.min(2, this.cameras.main.zoom * 2), 900, 'Sine.easeInOut');
-    const family = [...this.parents, this.piko];
+    const family = [...this.parents, this.piko, this.hero];
     const jump = (targets, repeat = 3) =>
-      targets.forEach((t, i) => this.tweens.add({ targets: t, y: t.y - 30, duration: 220, delay: i * 90, yoyo: true, repeat }));
+      targets.forEach((t, i) => this.tweens.add({ targets: t.body, y: -30, duration: 220, delay: i * 90, yoyo: true, repeat }));
     const hearts = (n = 9) => {
       for (let i = 0; i < n; i++) {
         const h = heart(this, g.x + (i - (n - 1) / 2) * 22, g.y - 90).setDepth(9999);
@@ -595,7 +611,7 @@ export class MissionScene extends Phaser.Scene {
         },
         (done) => {
           speak('end.pikoThanks', { interrupt: false, onEnd: done });
-          jump([this.piko], 2);
+          jump([this.piko, this.hero], 2);
         },
         (done) => {
           speak('end.bye', { interrupt: false, onEnd: done });
@@ -652,6 +668,7 @@ export class MissionScene extends Phaser.Scene {
   }
 
   update(_time, delta) {
+    this.follower?.update(delta);
     if (this.finished || this.walking || this.inEncounter) return;
     if (app.timeUp()) {
       this.sleepyEnd();
@@ -665,7 +682,7 @@ export class MissionScene extends Phaser.Scene {
       if (path && path.length > 1) {
         const p = this.pos(path[1]);
         ring(this, p.x, p.y);
-        wiggle(this, this.piko, { angle: 5 });
+        wiggle(this, this.hero, { angle: 5 });
       }
     }
   }

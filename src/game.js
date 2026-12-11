@@ -6,6 +6,7 @@ import { HudScene } from './scenes/HudScene.js';
 import { enterGameScreen, leaveGameScreen } from './view/screen.js';
 import { unlockAudio } from './core/sfx.js';
 import { speak } from './core/i18n.js';
+import { heroFaceDataUrl, heroColor } from './view/hero.js';
 
 let game = null;
 const container = () => document.getElementById('game');
@@ -25,6 +26,16 @@ export function startGame(profile, { guest = false, onExit }) {
   };
   document.body.classList.replace('mode-page', 'mode-game');
   container().hidden = false;
+  // The child's own character wears their profile picture as its head; a guest is a fox.
+  const avatar = guest || !profile ? { type: 'animal', id: 'fox' } : profile.avatar;
+  app.hero = { color: heroColor(avatar), face: null, fresh: true };
+  heroFaceDataUrl(avatar).then((face) => {
+    app.hero.face = face;
+    launch();
+  });
+}
+
+function launch() {
   if (!game) {
     game = new Phaser.Game({
       type: Phaser.AUTO,
