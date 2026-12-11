@@ -61,7 +61,8 @@ async function makeBridgeMission() {
 
 // ---------- page helpers ----------
 
-const PROFILE = { id: 'x', name: 'Mia', age: 5, gender: 'girl', avatar: { type: 'animal', id: 'fox' }, countsTo: 5, dailyMinutes: 60, lang: 'de', createdAt: 1 };
+// Age 4: a first round has one obstacle (older children start bigger, see startByAge).
+const PROFILE = { id: 'x', name: 'Mia', age: 4, gender: 'girl', avatar: { type: 'animal', id: 'fox' }, countsTo: 5, dailyMinutes: 60, lang: 'de', createdAt: 1 };
 
 async function openGame(browser, url, { viewport = { width: 1280, height: 720 }, mission = null, phone = false } = {}) {
   const page = await browser.newPage({ viewport, ...(phone ? { hasTouch: true, isMobile: true } : {}) });

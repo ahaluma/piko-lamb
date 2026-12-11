@@ -72,7 +72,8 @@ The path network is generated for every round from the learner model (`src/core/
 It is built from segments: a *station* (a guard on the way) or a *choice* (a short route with a
 task at the child's level, or a long detour with an easier task and at least two places more).
 The `growth` table in the mission template says which segments a round has: one station at the
-start, a choice after 2 rounds, then more segments after 4, 7 and 10 rounds. A child who needed a
+start, a choice after 2 rounds, then more segments after 4, 7 and 10 rounds. Older children start
+bigger (`startByAge`: 5 years two obstacles, from 6 three; up to 4 one). A child who needed a
 lot of help recently gets one step smaller. Every round is checked: the short route has fewer
 places, nothing overlaps, and rivers only cross their own bridge.
 

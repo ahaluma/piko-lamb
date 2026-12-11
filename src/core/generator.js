@@ -27,7 +27,7 @@ export function generateMission({ template, regions, learner, taskTypes, skills,
   const rng = createRng(seed);
   const regionId = rng.pick(template.regions);
   const region = regions[regionId];
-  const stage = pickStage(template, learner);
+  const stage = pickStage(template, learner, age);
   const plan = rng.pick(stage.options);
 
   for (let attempt = 0; attempt < 60; attempt++) {
@@ -41,14 +41,30 @@ export function generateMission({ template, regions, learner, taskTypes, skills,
   return small;
 }
 
-/** The newest unlocked growth stage, one smaller when the child struggled recently. */
-export function pickStage(template, learner) {
+/**
+ * The newest unlocked growth stage, one smaller when the child struggled recently.
+ * Older children start bigger: `template.startByAge` maps an age to the number of obstacles
+ * (stations or choices) a round has at least, e.g. { "5": 2, "6": 3 }; younger children start
+ * with one. From there the round grows with the finished rounds as usual.
+ */
+export function pickStage(template, learner, age) {
   const stages = [...template.growth].sort((a, b) => a.minMissions - b.minMissions);
   let i = stages.filter((s) => s.minMissions <= learner.missionsCompleted).length - 1;
+  const atLeast = startSize(template, age);
+  const first = stages.findIndex((s) => s.options.every((o) => o.length >= atLeast));
+  if (first > i) i = first;
   const recent = learner.history.slice(-3);
   const struggled = recent.length >= 2 && recent.filter((r) => !r.solved || r.maxHelp >= 2).length >= 2;
   if (struggled) i -= 1;
   return stages[Math.max(0, i)];
+}
+
+/** How many obstacles a round has at least for a child of this age (1 when the age is unknown). */
+export function startSize(template, age) {
+  if (age == null) return 1;
+  let size = 1;
+  for (const [from, n] of Object.entries(template.startByAge ?? {})) if (age >= Number(from)) size = Math.max(size, n);
+  return size;
 }
 
 function build({ plan, template, region, regionId, learner, taskTypes, skills, rng, seed, age }) {

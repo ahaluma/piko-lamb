@@ -51,6 +51,19 @@ describe('mission generator', () => {
     expect(pickStage(template, l).minMissions).toBe(2);
   });
 
+  it('starts bigger for older children: up to 4 one obstacle, 5 two, from 6 three', () => {
+    const fresh = learnerAt(0);
+    const obstacles = (age) => pickStage(template, fresh, age).options.map((o) => o.length);
+    expect(obstacles(undefined)).toEqual([1]);
+    expect(obstacles(3)).toEqual([1]);
+    expect(obstacles(4)).toEqual([1]);
+    expect(obstacles(5).every((n) => n === 2)).toBe(true);
+    expect(obstacles(6).every((n) => n === 3)).toBe(true);
+    expect(obstacles(8).every((n) => n === 3)).toBe(true);
+    // Growth with the rounds still goes on from there.
+    expect(pickStage(template, learnerAt(10), 5).minMissions).toBe(10);
+  });
+
   it('every generated round is valid: fewer places on the short route, nothing overlaps', () => {
     for (const missions of [0, 2, 4, 7, 10, 20])
       many((seed) => {
