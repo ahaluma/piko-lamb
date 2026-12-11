@@ -64,6 +64,7 @@ export class EncounterScene extends Phaser.Scene {
       land,
       progress: d.progress,
       piko: { say: (k) => this.pikoSay(k) },
+      hero: this.hero,
       onActivity: () => this.ladder.activity(),
       onMistake: () => this.ladder.mistake(),
       onProgress: (p) => {
@@ -166,7 +167,10 @@ export class EncounterScene extends Phaser.Scene {
     this.tweens.add({ targets: this.piko.body, y: -24, duration: 150, yoyo: true, repeat: 1 });
     // Both go through the opened gate (or over the bridge) and out of the picture, Piko too.
     const path = this.view.exitPath();
-    for (const p of path) await this.walkPiko(p);
+    for (const [i, p] of path.entries()) {
+      await this.walkPiko(p);
+      await this.view.atExitPoint?.(i); // e.g. the ticket goes into the box, then the gate opens
+    }
     const last = path[path.length - 1];
     await this.walkPiko({ x: last.x + 140, y: last.y });
     this.close({ solved: true });

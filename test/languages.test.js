@@ -56,12 +56,12 @@ describe('language details', () => {
   it('English and Nepali say amounts naturally', () => {
     setVariantPicker(() => 0);
     setLanguage(languages.en);
-    expect(t('guard.want', { n: { key: 'number.5' }, items: { key: 'item.apple.many' } })).toBe('five apples, please.');
-    expect(t('guard.wantOne', { item: { key: 'item.berry.one' } })).toBe('one berry, please.');
+    expect(t('guard.want', { n: { key: 'number.5' }, items: { key: 'item.apple.many' } })).toBe('The ticket costs five apples.');
+    expect(t('guard.wantOne', { item: { key: 'item.berry.one' } })).toBe('The ticket costs one berry.');
     setVariantPicker(() => 0);
     setLanguage(languages.ne);
-    expect(t('guard.want', { n: { key: 'number.5' }, items: { key: 'item.apple.many' } })).toBe('पाँचवटा स्याउ देऊ न।');
-    expect(t('guard.wantOne', { item: { key: 'item.apple.one' } })).toBe('एउटा स्याउ देऊ न।');
+    expect(t('guard.want', { n: { key: 'number.5' }, items: { key: 'item.apple.many' } })).toBe('टिकटको मोल पाँचवटा स्याउ।');
+    expect(t('guard.wantOne', { item: { key: 'item.apple.one' } })).toBe('टिकटको मोल एउटा स्याउ।');
   });
 
   it('writes Nepali digits in Devanagari, the others in Latin digits', () => {
