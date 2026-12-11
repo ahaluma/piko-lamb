@@ -34,28 +34,28 @@
     "A few more! I need {n} {items}."
   ],
   "guard.thanks": [
-    "Thank you!",
-    "Thanks!",
-    "Thank you so much!"
+    "Thank you! Here is your ticket.",
+    "Thanks! Here's your ticket.",
+    "Thank you so much! Your ticket."
   ],
   "item.apple.one": "one apple",
   "item.apple.many": "apples",
   "item.berry.one": "one berry",
   "item.berry.many": "berries",
   "guard.request": [
-    "Bring me {n} {items}!",
-    "I'd like {n} {items}.",
-    "Can I have {n} {items}, please?"
+    "The ticket costs {n} {items}.",
+    "A ticket is {n} {items}.",
+    "Help me out! A ticket costs {n} {items}."
   ],
   "guard.want": [
-    "{n} {items}, please.",
-    "I'd like {n} {items}.",
-    "I need {n} {items}."
+    "The ticket costs {n} {items}.",
+    "{n} {items} for a ticket, please.",
+    "A ticket is {n} {items}."
   ],
   "guard.wantOne": [
-    "{item}, please.",
-    "I'd like {item}.",
-    "I need {item}."
+    "The ticket costs {item}.",
+    "{item} for a ticket, please.",
+    "A ticket is {item}."
   ],
   "guard.lessOne": [
     "Too many! Just {item}.",
@@ -63,9 +63,9 @@
     "Too many! I only want {item}."
   ],
   "guard.requestOne": [
-    "Bring me {item}!",
-    "I'd like {item}.",
-    "Can I have {item}, please?"
+    "The ticket costs {item}.",
+    "A ticket is {item}.",
+    "Help me out! A ticket costs {item}."
   ],
   "guard.less": [
     "Too many! Just {n} {items}.",
@@ -207,9 +207,9 @@
     "Thank you so much!"
   ],
   "guard.requestComplete": [
-    "I'd like {n} {items}. Bring the rest!",
-    "{n} {items}, please. Some are already here.",
-    "Bring me the rest. I need {n} {items}."
+    "The ticket costs {n} {items}. Bring the rest!",
+    "A ticket is {n} {items}. Some are here.",
+    "Bring the rest! The ticket costs {n} {items}."
   ],
   "guard.completeRest": [
     "Now the rest!",
@@ -217,9 +217,9 @@
     "And now the others!"
   ],
   "guard.requestNumeral": [
-    "Look at my number! That many {items}, please.",
-    "Bring me as many {items} as my number shows.",
-    "That many {items}, please. Look at my number!"
+    "See my number? The ticket costs that many {items}.",
+    "A ticket costs as many {items} as my number.",
+    "Bring as many {items} as my number shows."
   ],
   "bridge.hintNumbers": [
     "Count along! Which number is missing?",

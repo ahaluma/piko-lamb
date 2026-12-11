@@ -54,9 +54,10 @@ browser cannot run the unbuilt source.
   whole way to Piko's parents. Tap a place and your character walks there; Piko follows.
 - At a gate or a bridge, a scene opens and the helper (on your side) greets you and asks.
   A bridge opens from either bank, or when you tap the bridge itself.
-- **Gate:** the guard asks for some apples or berries (and shows the amount as dots, or as a
+- **Gate:** the ticket costs some apples or berries (the guard shows the amount as dots, or as a
   digit): drag them from the tree onto the tray. Without slots on the tray, the guard takes it
-  when you pause, or when you tap the guard. Some trays already hold a few.
+  when you pause, or when you tap the guard. Some trays already hold a few. The guard hands you a
+  ticket; you put it into the box on the gate post, the lamp turns green and the gate opens.
 - **Broken bridge:** drag the plank that continues the pattern (colours or numbers) into each gap.
 - **Seesaw bridge:** put as many things of the same kind into the near basket as lie in the
   far one, until the bridge is level. Harder: two kinds in different numbers.
