@@ -1,19 +1,36 @@
-// Offline support: every file the game loads is cached on first use and served from the cache afterwards.
-const CACHE = 'piko-v2';
+// Offline support and reliable updates.
+// - Page, manifest and other unversioned files: always ask the server first, bypassing the
+//   browser's HTTP cache (GitHub Pages lets browsers keep files for 10 minutes), and fall back
+//   to the cache when offline.
+// - Files under assets/ have a content hash in their name and never change: cache first.
+const CACHE = 'piko-v3';
 
 self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', (e) =>
+  e.waitUntil(
+    (async () => {
+      for (const key of await caches.keys()) if (key !== CACHE) await caches.delete(key);
+      await self.clients.claim();
+    })(),
+  ),
+);
 
 self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET' || !e.request.url.startsWith(self.location.origin)) return;
+  const req = e.request;
+  if (req.method !== 'GET' || !req.url.startsWith(self.location.origin)) return;
+  const hashed = new URL(req.url).pathname.includes('/assets/');
   e.respondWith(
     caches.open(CACHE).then(async (cache) => {
+      if (hashed) {
+        const hit = await cache.match(req);
+        if (hit) return hit;
+      }
       try {
-        const res = await fetch(e.request);
-        if (res.ok) cache.put(e.request, res.clone());
+        const res = await fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' });
+        if (res.ok) cache.put(req, res.clone());
         return res;
       } catch {
-        const hit = await cache.match(e.request);
+        const hit = await cache.match(req, { ignoreSearch: req.mode === 'navigate' });
         if (hit) return hit;
         throw new Error('offline and not cached');
       }

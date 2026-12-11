@@ -121,6 +121,8 @@
   "parent.tech.voice": "Stimme: Piko spricht mit der Sprachausgabe des Geräts. Fehlt eine deutsche Stimme, in den Einstellungen unter Sprache bzw. Bedienungshilfen → Gesprochene Inhalte eine deutsche Stimme laden.",
   "parent.tech.screen": "Bildschirm: Die Startseite und der Elternbereich sind für Hochformat gemacht, das Spiel läuft im Querformat. Auf Android wechselt das Spiel selbst in Vollbild und Querformat.",
   "parent.tech.lock": "Tipp: Mit „Bildschirm anheften“ (Android) oder „Geführter Zugriff“ (iPhone/iPad) bleibt das Kind in Piko.",
+  "parent.tech.update": "Updates: Neue Versionen lädt Piko von selbst, sobald Internet da ist. Die Startseite lädt dann einmal neu; ein laufendes Spiel wird nicht unterbrochen.",
+  "parent.version": "Version: {v}",
   "parent.tech.devices": "Geeignet für aktuelle Android-Geräte (Chrome) und iPhone/iPad (Safari, ab iOS 16).",
   "parent.privacyTitle": "Datenschutz"
 }

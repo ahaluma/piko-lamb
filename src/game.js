@@ -23,6 +23,7 @@ export function startGame(profile, { guest = false, onExit }) {
   app.onExit = () => {
     stopGame();
     onExit();
+    window.dispatchEvent(new Event('piko:exit'));
   };
   document.body.classList.replace('mode-page', 'mode-game');
   container().hidden = false;
