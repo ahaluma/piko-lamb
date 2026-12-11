@@ -64,11 +64,14 @@ export class CountCollectView extends TaskView {
   }
 
   reservedSpots() {
-    return [this.trayPos, { x: this.trayPos.x - 70, y: this.trayPos.y }, { x: this.trayPos.x + 70, y: this.trayPos.y }, { x: this.S.x + 160, y: this.S.y - 20 }];
+    return [this.trayPos, { x: this.trayPos.x - 70, y: this.trayPos.y }, { x: this.trayPos.x + 70, y: this.trayPos.y }, { x: this.sign.x, y: this.sign.y + 40 }];
   }
 
-  focusPoint() {
-    return { x: (this.S.x + this.T.x + this.trayPos.x) / 3 + 20, y: (this.S.y + this.T.y + this.trayPos.y) / 3 - 30 };
+  focusBounds() {
+    const treeTop = this.ctx.region.source.kind === 'tree' ? 175 : 95;
+    const xs = [this.S.x - 60, this.S.x + 120, this.sign.x - 45, this.sign.x + 45, this.T.x - 90, this.T.x + 90, this.trayPos.x - this.trayW / 2, this.trayPos.x + this.trayW / 2];
+    const ys = [this.S.y - 110, this.sign.y - 45, this.T.y - treeTop, this.T.y + 15, this.trayPos.y + 40];
+    return rect(xs, ys);
   }
 
   // ---------- building ----------
@@ -93,8 +96,14 @@ export class CountCollectView extends TaskView {
 
   buildSign() {
     const { scene } = this;
-    const x = this.S.x + 160;
-    const y = this.S.y - 60;
+    // Beside the guard on dry land; above the guard's head if both sides are taken.
+    const own = [this.ctx.node.id, this.sourceNode.id];
+    const spots = [[160, -60], [-160, -60], [78, -170]];
+    const clearOfSource = (x, y) => Math.hypot(x - this.T.x, y - (this.T.y - 60)) > 150;
+    const [dx, dy] =
+      spots.find(([sx, sy]) => this.ctx.isFree({ x: this.S.x + sx, y: this.S.y + sy + 44 }, own) && clearOfSource(this.S.x + sx, this.S.y + sy)) ?? spots[2];
+    const x = this.S.x + dx;
+    const y = this.S.y + dy;
     this.sign = scene.add.container(x, y).setDepth(this.S.y + 7);
     const g = scene.add.graphics();
     g.fillStyle(0x8d6e63, 1);
@@ -385,4 +394,10 @@ export class CountCollectView extends TaskView {
       ring(this.scene, this.trayPos.x, this.trayPos.y + 10);
     }
   }
+}
+
+function rect(xs, ys) {
+  const x = Math.min(...xs);
+  const y = Math.min(...ys);
+  return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
 }

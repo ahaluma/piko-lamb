@@ -39,10 +39,14 @@ export class PatternBridgeView extends TaskView {
     return [this.ctx.edge.from, this.ctx.edge.to];
   }
 
-  focusPoint() {
-    const mid = lerp(this.A, this.B, 0.5);
-    const pile = this.pileCenter ?? mid;
-    return { x: (mid.x * 2 + pile.x) / 3, y: (mid.y * 2 + pile.y) / 3 - 10 };
+  focusBounds() {
+    const c = this.pileCenter ?? lerp(this.A, this.B, 0.5);
+    const half = (this.choices.length * (PILE + 26)) / 2;
+    const xs = [this.A.x, this.B.x, c.x - half, c.x + half];
+    const ys = [this.A.y - 70, this.B.y - 70, this.A.y + 40, this.B.y + 40, c.y - 50, c.y + 50];
+    const x = Math.min(...xs);
+    const y = Math.min(...ys);
+    return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
   }
 
   openGaps() {
@@ -51,6 +55,7 @@ export class PatternBridgeView extends TaskView {
 
   // ---------- pile of planks ----------
 
+  /** The pile goes beside the near end of the bridge, on dry land and away from other places. */
   pileCenterFor(fromNodeId) {
     const near = fromNodeId === this.ctx.edge.to ? this.B : this.A;
     const far = near === this.A ? this.B : this.A;
@@ -58,7 +63,18 @@ export class PatternBridgeView extends TaskView {
     const dir = { x: (far.x - near.x) / len, y: (far.y - near.y) / len };
     let perp = { x: -dir.y, y: dir.x };
     if (perp.y < 0) perp = { x: -perp.x, y: -perp.y };
-    return { x: near.x + perp.x * 120 + dir.x * 70, y: near.y + perp.y * 120 + dir.y * 70 };
+    const half = ((this.choices.length - 1) * (PILE + 26)) / 2;
+    const candidates = [];
+    for (const side of [1, -1]) {
+      for (const dist of [120, 170]) {
+        for (const along of [70, -40]) {
+          candidates.push({ x: near.x + perp.x * dist * side + dir.x * along, y: near.y + perp.y * dist * side + dir.y * along });
+        }
+      }
+    }
+    const own = [this.ctx.edge.from, this.ctx.edge.to];
+    const fits = (c) => [-half, 0, half].every((dx) => this.ctx.isFree({ x: c.x + dx, y: c.y }, own));
+    return candidates.find(fits) ?? candidates[0];
   }
 
   reservedSpots() {

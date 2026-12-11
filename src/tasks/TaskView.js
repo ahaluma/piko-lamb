@@ -49,9 +49,9 @@ export class TaskView {
     return [];
   }
 
-  /** Where the camera should look while the task is active. */
-  focusPoint() {
-    return { x: 0, y: 0 };
+  /** World rectangle {x, y, w, h} of everything the child needs while the task is active. The camera zooms to it. */
+  focusBounds() {
+    return { x: 0, y: 0, w: 400, h: 300 };
   }
 
   /** Shows the solved state without animation (when a saved mission is resumed). */
