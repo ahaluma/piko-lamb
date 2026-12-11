@@ -17,7 +17,8 @@ const game = new Phaser.Game({
   width: 1280,
   height: 720,
   backgroundColor: '#9ccc65',
-  scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+  // EXPAND keeps 1280x720 as the minimum and fills wider or taller screens without black bars.
+  scale: { mode: Phaser.Scale.EXPAND, autoCenter: Phaser.Scale.CENTER_BOTH },
   input: { activePointers: 3 },
   render: { antialias: true },
   scene: [StartScene, MissionScene, HudScene],

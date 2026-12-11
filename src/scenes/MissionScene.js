@@ -7,11 +7,14 @@ import { getTaskType } from '../core/tasks.js';
 import { createRng } from '../core/random.js';
 import { speak } from '../core/i18n.js';
 import { sfx } from '../core/sfx.js';
+import { ensureFullscreen } from '../view/screen.js';
 import { toScreen, toGrid, TILE_W, TILE_H } from '../view/iso.js';
 import { drawSheep, drawSource, drawSignpost, heart, ring, wiggle } from '../view/draw.js';
 
 const WALK_SPEED = 0.2; // px per ms
-const FOCUS_ZOOM = 1.5;
+const MIN_TASK_ZOOM = 1.3;
+const MAX_TASK_ZOOM = 2.6;
+const CAMERA_SMOOTH_MS = 280;
 const IDLE_HINT_MS = 9000;
 
 /** One round: Piko wandered off, the child brings him back to his parents. */
@@ -37,11 +40,16 @@ export class MissionScene extends Phaser.Scene {
     this.createTaskViews();
     this.drawWorld();
     this.createPiko();
-    this.fitCamera(true);
+    this.finishFocus = null;
+    this.updateCamera(0, true);
 
     this.input.on('pointerdown', () => {
       this.idle = 0;
       this.ladder?.activity();
+    });
+    // If the child left fullscreen (for example with a system gesture), the next tap brings it back.
+    this.input.on('pointerup', () => {
+      if (!this.scale.isFullscreen) ensureFullscreen(this);
     });
 
     this.scene.launch('Hud');
@@ -157,7 +165,14 @@ export class MissionScene extends Phaser.Scene {
   /** Dry land and not on top of another place. */
   isFree(p, ignore = []) {
     if (!this.isDry(p)) return false;
-    return this.mission.nodes.every((n) => ignore.includes(n.id) || Math.hypot(this.pos(n.id).x - p.x, this.pos(n.id).y - p.y) > 80);
+    return this.mission.nodes.every((n) => {
+      if (ignore.includes(n.id)) return true;
+      const q = this.pos(n.id);
+      if (Math.hypot(q.x - p.x, q.y - p.y) <= 80) return false;
+      // A station also has a guard and a sign to its right.
+      if (n.type === 'station' && Math.hypot(q.x + 100 - p.x, q.y - 40 - p.y) <= 150) return false;
+      return true;
+    });
   }
 
   /** Random decoration that keeps clear of paths, nodes and rivers. */
@@ -415,9 +430,6 @@ export class MissionScene extends Phaser.Scene {
       },
     });
     view.activate(this.pikoAt);
-    const f = view.focusPoint();
-    this.cameras.main.pan(f.x, f.y, 700, 'Sine.easeInOut');
-    this.cameras.main.zoomTo(FOCUS_ZOOM * this.baseZoom, 700, 'Sine.easeInOut');
   }
 
   deactivateTask() {
@@ -430,7 +442,6 @@ export class MissionScene extends Phaser.Scene {
     view.deactivate();
     this.activeView = null;
     this.ladder = null;
-    this.fitCamera(false);
   }
 
   /** Help level 4: another route exists, so Piko suggests it. The task comes back later, easier. */
@@ -454,7 +465,6 @@ export class MissionScene extends Phaser.Scene {
     this.save();
     this.activeView = null;
     this.ladder = null;
-    this.fitCamera(false);
     this.pikoApi().say('piko.yay');
     // Continue to where the child wanted to go.
     if (this.target && this.target !== this.pikoAt) this.time.delayedCall(700, () => !this.walking && this.step());
@@ -473,8 +483,7 @@ export class MissionScene extends Phaser.Scene {
     sfx.fanfare();
     speak(['piko.parents', 'piko.yay']);
     const g = this.pos(this.mission.goal);
-    this.cameras.main.pan(g.x, g.y - 40, 900, 'Sine.easeInOut');
-    this.cameras.main.zoomTo(1.6 * this.baseZoom, 900);
+    this.finishFocus = { x: g.x, y: g.y - 50, zoom: 2 };
     [...this.parents, this.piko].forEach((s, i) => this.tweens.add({ targets: s, y: s.y - 30, duration: 220, delay: i * 90, yoyo: true, repeat: 5 }));
     for (let i = 0; i < 9; i++) {
       const h = heart(this, g.x + (i - 4) * 22, g.y - 90).setDepth(9999);
@@ -500,30 +509,45 @@ export class MissionScene extends Phaser.Scene {
 
   // ---------- camera ----------
 
-  fitCamera(instant) {
-    const pts = this.mission.nodes.map((n) => this.pos(n.id));
-    const minX = Math.min(...pts.map((p) => p.x));
-    const maxX = Math.max(...pts.map((p) => p.x));
-    const minY = Math.min(...pts.map((p) => p.y)) - 140;
-    const maxY = Math.max(...pts.map((p) => p.y)) + 60;
+  /**
+   * The camera stays close so everything is big enough for small fingers:
+   * - walking: it follows Piko and keeps the next place on his way in view
+   * - a task is active: it zooms in until the task's interactive parts fill the screen
+   */
+  cameraGoal() {
     const { width: W, height: H } = this.scale;
-    const zoom = Math.min(1.3, W / (maxX - minX + 320), H / (maxY - minY + 160));
-    this.baseZoom = zoom;
-    const cx = (minX + maxX) / 2;
-    const cy = (minY + maxY) / 2;
-    const cam = this.cameras.main;
-    if (instant) {
-      cam.setZoom(zoom);
-      cam.centerOn(cx, cy);
-    } else {
-      cam.pan(cx, cy, 700, 'Sine.easeInOut');
-      cam.zoomTo(zoom, 700, 'Sine.easeInOut');
+    if (this.finishFocus) return this.finishFocus;
+    const v = this.activeView;
+    if (v && !v.solved) {
+      const b = v.focusBounds();
+      const zoom = Math.max(MIN_TASK_ZOOM, Math.min(MAX_TASK_ZOOM, W / (b.w + 60), H / (b.h + 100)));
+      return { x: b.x + b.w / 2, y: b.y + b.h / 2, zoom };
     }
+    const p = { x: this.piko.x, y: this.piko.y - 30 };
+    const route = this.graph.findPath(this.pikoAt, this.target ?? this.mission.goal, { solved: this.solved });
+    const nextId = route?.[1];
+    if (!nextId) return { x: p.x, y: p.y, zoom: 1.6 };
+    const n = this.pos(nextId);
+    const dx = Math.abs(n.x - p.x);
+    const dy = Math.abs(n.y - p.y);
+    const zoom = Math.max(1.0, Math.min(1.7, W / (dx + 520), H / (dy + 420)));
+    return { x: p.x + (n.x - p.x) * 0.45, y: p.y + (n.y - p.y) * 0.45, zoom };
+  }
+
+  updateCamera(delta, instant = false) {
+    const cam = this.cameras.main;
+    const goal = this.cameraGoal();
+    const k = instant ? 1 : 1 - Math.exp(-delta / CAMERA_SMOOTH_MS);
+    const cx = cam.midPoint.x + (goal.x - cam.midPoint.x) * k;
+    const cy = cam.midPoint.y + (goal.y - cam.midPoint.y) * k;
+    cam.setZoom(cam.zoom + (goal.zoom - cam.zoom) * k);
+    cam.centerOn(cx, cy);
   }
 
   // ---------- loop ----------
 
   update(_time, delta) {
+    this.updateCamera(delta);
     if (this.finished || this.walking) return;
     const v = this.activeView;
     if (v) {

@@ -3,6 +3,7 @@ import { app } from '../app.js';
 import { drawSheep, makeHit } from '../view/draw.js';
 import { speak, t } from '../core/i18n.js';
 import { sfx } from '../core/sfx.js';
+import { ensureFullscreen, lockLandscape } from '../view/screen.js';
 
 const PARENT_HOLD_MS = 2000;
 
@@ -48,6 +49,7 @@ export class StartScene extends Phaser.Scene {
 
     const start = () => {
       if (this.overlay || this.parentTimer) return;
+      ensureFullscreen(this);
       sfx.pop();
       speak('piko.hello');
       this.scene.start('Mission');
@@ -55,6 +57,14 @@ export class StartScene extends Phaser.Scene {
     play.on('pointerup', start);
     this.piko.on('pointerup', start);
 
+    this.scale.on('enterfullscreen', lockLandscape);
+    // Screen size changed (rotation, fullscreen): lay the start screen out again.
+    const relayout = () => !this.overlay && this.scene.restart();
+    this.scale.on('resize', relayout);
+    this.events.once('shutdown', () => {
+      this.scale.off('resize', relayout);
+      this.scale.off('enterfullscreen', lockLandscape);
+    });
     this.setupParentGesture();
   }
 
