@@ -110,8 +110,10 @@ function playNext() {
     clearTimeout(item.watchdog);
     item.onEnd.forEach(safeCall);
     if (current === item) {
-      current = null;
-      setTimeout(playNext, GAP_MS);
+      // `current` stays set during the short pause, so a new line waits for it too.
+      setTimeout(() => {
+        if (current === item) playNext();
+      }, GAP_MS);
     }
   };
   // About 80 ms per character at normal rate, plus a margin.

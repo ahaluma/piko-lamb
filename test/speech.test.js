@@ -95,3 +95,22 @@ describe('speech queue', () => {
     expect(ends).toEqual(['a', 'b']);
   });
 });
+
+describe('speech queue, line added in the pause', () => {
+  it('does not start two lines when a new one comes during the pause between lines', () => {
+    vi.useFakeTimers();
+    setLanguage({ a: 'eins', b: 'zwei', c: 'drei' });
+    const synth = fakeSynth();
+    speak('a');
+    speak('b');
+    synth.end(); // "eins" ends, short pause before "zwei"
+    speak('c'); // comes in during the pause
+    vi.advanceTimersByTime(200);
+    expect(synth.started).toEqual(['eins', 'zwei']);
+    synth.end();
+    vi.advanceTimersByTime(200);
+    expect(synth.started).toEqual(['eins', 'zwei', 'drei']);
+    stopSpeech();
+    vi.useRealTimers();
+  });
+});
