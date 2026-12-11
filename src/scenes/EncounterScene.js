@@ -163,7 +163,11 @@ export class EncounterScene extends Phaser.Scene {
     this.ready = false;
     // Piko only hops for joy; the helper's thank-you is the only line now.
     this.tweens.add({ targets: this.piko.body, y: -24, duration: 150, yoyo: true, repeat: 1 });
-    await this.walkPiko(this.view.exitSpot());
+    // Both go through the opened gate (or over the bridge) and out of the picture, Piko too.
+    const path = this.view.exitPath();
+    for (const p of path) await this.walkPiko(p);
+    const last = path[path.length - 1];
+    await this.walkPiko({ x: last.x + 140, y: last.y });
     this.close({ solved: true });
   }
 

@@ -15,7 +15,8 @@
  * }
  *
  * Flow: the scene walks Piko to pikoSpot(), awaits intro(), calls activate(),
- * calls help(level) for levels 1 to 3, and after onSolved walks Piko to exitSpot().
+ * calls help(level) for levels 1 to 3, and after onSolved walks the child and Piko along exitPath(),
+ * through the opened gate or over the bridge and out of the picture.
  */
 export class TaskView {
   constructor(scene, ctx) {
@@ -39,6 +40,14 @@ export class TaskView {
   /** Where Piko walks to when the task is solved. */
   exitSpot() {
     return { x: this.W + 120, y: this.H * 0.8 };
+  }
+
+  /**
+   * The way out once the task is solved: the points the child's character walks through, ending
+   * at exitSpot(). It must lead through the opened gate or over the mended bridge (rule 24).
+   */
+  exitPath() {
+    return [this.exitSpot()];
   }
 
   /** Introduces the task (speech, props appearing). Returns a promise. */

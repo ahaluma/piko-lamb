@@ -252,6 +252,14 @@ names start with the rule number); the other rules are checked by playing.
     ahead to his parents, hopping, and the child's character follows. *(Test: `freePath` finds
     the way home only when every way is open and no place on it has an unsolved task.)*
 
+24. **Through the opened way.** When a gate opens or a bridge is mended, the child's character and
+    Piko go through it together, in the scene view and on the map: in the scene they walk through
+    the gate or over the bridge until both have left the picture; on the map they stop in front of
+    a closed gate, walk through it once it is open, and cross a mended bridge to the other bank.
+    This holds for every new kind of node and edge. *(Test: every task view's `exitPath` ends past
+    the right edge, and a bridge's path goes over the bridge; the map stops in front of a closed
+    gate and calls `passThrough` after a solved task.)*
+
 ## 11. Extensibility (required by design)
 
 - **Multiple missions:** we start with Piko's mission, but missions are interchangeable templates.

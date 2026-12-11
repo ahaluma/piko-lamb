@@ -221,3 +221,30 @@ describe('way home', () => {
     expect((code.match(/this\.startHomeRun\(\)/g) ?? []).length).toBeGreaterThanOrEqual(2);
   });
 });
+
+describe('through the opened way', () => {
+  it('24: every task view leads out through the gate or over the bridge, and Piko leaves too', () => {
+    const base = src('src/tasks/TaskView.js');
+    expect(methodBody(base, 'exitPath')).toMatch(/exitSpot\(\)/);
+    for (const path of VIEWS) {
+      const code = src(path);
+      const exit = methodBody(code, 'exitSpot');
+      // Either its own exit past the right edge, or it inherits one (number bridge from pattern bridge).
+      if (exit) expect(exit, path).toMatch(/this\.W \+ \d+/);
+    }
+    // The seesaw lies in the river: the way out goes up onto the beam and across it.
+    expect(methodBody(src('src/tasks/balance-bridge/view.js'), 'exitPath')).toMatch(/pivot[\s\S]*half/);
+    const enc = methodBody(src('src/scenes/EncounterScene.js'), 'onSolved');
+    expect(enc).toMatch(/exitPath\(\)/);
+    expect(enc).toMatch(/last\.x \+ \d+/); // a step further, so Piko (behind) also leaves
+  });
+
+  it('24: on the map they stop in front of a closed gate and go through once it opens', () => {
+    const code = src('src/scenes/MissionScene.js');
+    expect(methodBody(code, 'step')).toMatch(/unsolvedTaskAt\(next\)\) to = this\.besideNode/);
+    expect(methodBody(code, 'closeEncounter')).toMatch(/passThrough\(taskId/);
+    const pass = methodBody(code, 'passThrough');
+    expect(pass).toMatch(/edge\.from === this\.pikoAt/); // a bridge is crossed
+    expect(pass).toMatch(/besideNode\(this\.pikoAt/); // a gate is walked through
+  });
+});
