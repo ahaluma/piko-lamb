@@ -1,3 +1,5 @@
+import { speak } from '../core/i18n.js';
+
 /**
  * Base class for the scene view of a task (shown in EncounterScene).
  *
@@ -30,6 +32,14 @@ export class TaskView {
     this.busy = false;
     this.solved = false;
     this.mistakes = 0;
+  }
+
+  /**
+   * The helper speaks. `point`: what the line talks about (points, objects, or a function that
+   * returns them); the helper's pointer shows it while the line is spoken (rule 26).
+   */
+  helperSay(key, { point, ...opts } = {}) {
+    speak(key, point && this.pointer ? { ...opts, onStart: () => this.pointer.show(point) } : opts);
   }
 
   /** Where Piko stands during the task. */

@@ -267,6 +267,15 @@ names start with the rule number); the other rules are checked by playing.
     for every kind of bridge, now and later. *(Test: a tap on the near bank, on the far bank and on
     the bridge opens the scene; the map knows every bridge from its edge, not from its kind.)*
 
+**Pointing**
+
+26. **The helper points at what it talks about.** Every guard and helper has a pointer: a big
+    hand that comes out of the helper while it speaks and points at the things the line is about
+    ("here", "over there", the tray, the gaps, the basket), one after another. Pointing starts
+    with the line, not before. Every new helper line that talks about things in the scene names
+    them. *(Test: every task view gives its helper a pointer, and every helper line except the
+    greeting and the thank-you is said with something to point at.)*
+
 ## 11. Extensibility (required by design)
 
 - **Multiple missions:** we start with Piko's mission, but missions are interchangeable templates.

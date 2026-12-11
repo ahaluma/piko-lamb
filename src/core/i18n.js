@@ -99,11 +99,12 @@ let current = null;
 /**
  * Speaks a key, or a list of keys as one line. An entry can be { key, params }.
  * The line is queued behind whatever is being said. onEnd is called when the line ended
- * (or right away when there is no speech). Never throws.
+ * (or right away when there is no speech). onStart is called when the line starts (for pointing
+ * at things while they are named). Never throws.
  * `flush`: lines that are still waiting are dropped (their onEnd is called), so this line
  * comes right after the one being spoken. The line being spoken is never cut off.
  */
-export function speak(keys, { rate = 0.9, pitch = 1.3, onEnd, flush = false } = {}) {
+export function speak(keys, { rate = 0.9, pitch = 1.3, onEnd, onStart, flush = false } = {}) {
   const list = (Array.isArray(keys) ? keys : [keys]).map((k) => (typeof k === 'string' ? { key: k } : k));
   const text = list.map((k) => t(k.key, k.params)).join(' ');
   const file = list.length === 1 && !list[0].params ? audio[list[0].key] : null;
@@ -111,9 +112,10 @@ export function speak(keys, { rate = 0.9, pitch = 1.3, onEnd, flush = false } = 
   const waiting = queue.find((q) => q.text === text);
   if (waiting) {
     if (onEnd) waiting.onEnd.push(onEnd);
+    if (onStart) waiting.onStart.push(onStart);
     return;
   }
-  queue.push({ text, file, rate, pitch, lang: voiceLang, onEnd: onEnd ? [onEnd] : [] });
+  queue.push({ text, file, rate, pitch, lang: voiceLang, onEnd: onEnd ? [onEnd] : [], onStart: onStart ? [onStart] : [] });
   if (!current) playNext();
 }
 
@@ -151,6 +153,7 @@ function playNext() {
   const item = queue.shift();
   current = item ?? null;
   if (!item) return;
+  item.onStart.forEach(safeCall);
   const finish = () => {
     if (item.done) return;
     item.done = true;

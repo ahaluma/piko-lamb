@@ -3,8 +3,8 @@ import { patternBridge } from './logic.js';
 
 const LINES = { ask: 'bridge.ask', hint: 'bridge.hint', wrong: 'bridge.wrong', thanks: 'bridge.thanks' };
 import { drawToken, drawGuard, makeHit, wiggle, pulse, ring } from '../../view/draw.js';
-import { speak } from '../../core/i18n.js';
 import { sfx } from '../../core/sfx.js';
+import { Pointer } from '../../view/pointer.js';
 
 const PLANK = 62;
 const PILE = 88;
@@ -32,11 +32,12 @@ export class PatternBridgeView extends TaskView {
     const keeper = ctx.region.bridgeKeeper;
     if (keeper) {
       this.keeper = drawGuard(scene, W * 0.2, this.bridgeY - 50, keeper).setScale(1.6).setDepth(this.bridgeY - 50);
+      this.pointer = new Pointer(scene, this.keeper);
       makeHit(this.keeper, 60, { offsetY: -45 });
       this.keeper.on('pointerdown', () => {
         if (!this.active || this.busy || this.solved) return;
         this.ctx.onActivity();
-        this.keeperSay(this.lines.hint);
+        this.keeperSay(this.lines.hint, { point: () => this.pointGaps(1) });
         this.rhythm(this.params.unit.length * 2);
       });
     }
@@ -55,8 +56,8 @@ export class PatternBridgeView extends TaskView {
   }
 
   /** The keeper speaks and hops; without a keeper Piko says it. */
-  keeperSay(key, opts) {
-    speak(key, opts);
+  keeperSay(key, opts = {}) {
+    this.helperSay(key, opts);
     if (this.keeper) this.scene.tweens.add({ targets: this.keeper, y: this.keeper.y - 20, duration: 150, yoyo: true, repeat: 1 });
   }
 
@@ -79,6 +80,16 @@ export class PatternBridgeView extends TaskView {
     for (const x of [x0 - 50, x1 + 40]) {
       g.fillRoundedRect(x, y - PLANK / 2 - 50, 12, PLANK + 76, 6);
     }
+  }
+
+  /** What the pointer shows: the open gaps. */
+  pointGaps(max) {
+    return this.openGaps().slice(0, max).map((g) => ({ ...this.spots[g], r: PLANK / 2 }));
+  }
+
+  /** What the pointer shows: the planks to choose from. */
+  pointPile() {
+    return [{ ...this.pileCenter, r: PILE / 2 }];
   }
 
   openGaps() {
@@ -140,7 +151,7 @@ export class PatternBridgeView extends TaskView {
     } else {
       // Doesn't fit: it wobbles in the gap and falls back. Visible, not punished.
       this.mistake();
-      this.keeperSay(this.lines.wrong);
+      this.keeperSay(this.lines.wrong, { point: () => this.pointPile() });
       sfx.boing();
       const p = this.spots[gap];
       this.scene.tweens.add({
@@ -214,7 +225,7 @@ export class PatternBridgeView extends TaskView {
     // On arrival the helper turns to the child, greets and asks right away.
     if (this.keeper) wiggle(this.scene, this.keeper, { angle: 6, repeat: 3 });
     this.keeperSay('helper.hello');
-    this.keeperSay(this.lines.ask);
+    this.keeperSay(this.lines.ask, { point: () => this.pointGaps(2) });
     await this.wait(3200);
     this.buildPile();
     await this.wait(500);
@@ -246,7 +257,7 @@ export class PatternBridgeView extends TaskView {
   help(level) {
     if (this.solved || this.busy) return;
     if (level === 1) {
-      this.keeperSay(this.lines.hint);
+      this.keeperSay(this.lines.hint, { point: () => this.pointGaps(1) });
       this.rhythm(this.params.unit.length * 2);
     } else if (level === 2) {
       // Simplify: fewer choices (at most one plank that doesn't fit).
