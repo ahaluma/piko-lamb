@@ -10,6 +10,7 @@ import { hasVoice } from '../core/i18n.js';
 import { languages } from '../data/lang/index.js';
 import { skillProgress, aloneShare } from '../core/progress.js';
 import { isIos, isInstalled, canPrompt, promptInstall, onInstallChange } from './install.js';
+import { displayMode } from '../view/screen.js';
 
 /**
  * Parent page (portrait): profiles, learning report, "play yourself", install, technical notes.
@@ -90,7 +91,7 @@ function renderList() {
       h('section', {}, h('h2', {}, t('parent.profiles')), cards, h('button', { class: 'btn primary wide', onclick: () => renderParents({ name: 'edit', profile: null }) }, '+ ', t('parent.add'))),
       h('section', { class: 'card' }, h('h2', {}, t('parent.tryTitle')), h('p', {}, t('parent.tryText')), h('button', { class: 'btn primary', onclick: () => startGame(null, { guest: true, onExit: () => renderParents() }) }, '▶ ', t('parent.tryButton'))),
       installSection(),
-      h('section', { class: 'card' }, h('h2', {}, t('parent.techTitle')), h('ul', { class: 'notes' }, ['offline', 'update', 'privacy', 'sound', 'voice', 'screen', 'lock', 'devices'].map((k) => h('li', {}, t(`parent.tech.${k}`)))), h('p', { class: 'muted version' }, t('parent.version', { v: typeof __BUILD__ === 'string' ? __BUILD__ : 'dev' }))),
+      h('section', { class: 'card' }, h('h2', {}, t('parent.techTitle')), h('ul', { class: 'notes' }, ['offline', 'update', 'privacy', 'sound', 'voice', 'screen', 'lock', 'devices'].map((k) => h('li', {}, t(`parent.tech.${k}`)))), h('p', { class: 'muted version' }, t('parent.version', { v: `${typeof __BUILD__ === 'string' ? __BUILD__ : 'dev'} · ${displayMode()} · ${globalThis.screen?.orientation?.type ?? '-'}` }))),
     ),
   );
 }

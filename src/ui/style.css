@@ -131,6 +131,8 @@ section > .card + .card { margin-top: 10px; }
 @media (prefers-reduced-motion: reduce) { #rotate .phone { animation: none; } }
 /* The game wants landscape on phones and tablets. */
 @media (orientation: portrait) and (max-width: 1024px) { body.mode-game #rotate { display: flex; } }
+/* The installed app turns itself to landscape: no picture there, ever. */
+body.app #rotate { display: none !important; }
 /*
  * The pages are made for portrait, but a phone that is still sideways after a game gets a
  * compact layout instead of a "turn the phone" picture: the child lands on the start page.

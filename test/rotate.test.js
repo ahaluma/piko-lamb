@@ -28,7 +28,13 @@ describe('turn the phone', () => {
     expect(JSON.parse(src('public/manifest.webmanifest')).orientation).toBe('landscape');
     const code = src('src/view/screen.js');
     expect(code).not.toMatch(/lock\('portrait'/);
-    expect(code).toMatch(/visibilitychange[\s\S]*lock\('landscape'\)/);
+    expect(code).toMatch(/const again = \(\) => lock\('landscape'\);\s*document\.addEventListener\('visibilitychange'[^\n]*again\(\)/);
     expect(src('src/main.js')).toMatch(/keepAppLandscape\(\)/);
+  });
+
+  it('the installed app never shows the turn picture and never pauses for it', () => {
+    expect(src('src/ui/style.css')).toMatch(/body\.app #rotate \{ display: none !important; \}/);
+    expect(src('src/view/rotate.js')).toMatch(/!document\.body\.classList\.contains\('app'\)/);
+    expect(src('src/view/screen.js')).toMatch(/if \(!isInstalledApp\(\)\) return;\s*\/\/[^\n]*\n\s*document\.body\.classList\.add\('app'\)/);
   });
 });
