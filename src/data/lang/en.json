@@ -15,22 +15,9 @@
   "number.9": "nine",
   "number.10": "ten",
   "piko.hello": [
-    "Hello!",
-    "Hello, there you are!",
-    "How nice that you are here!"
+    "Hi!",
+    "There you are!"
   ],
-  "piko.yay": [
-    "Yay!",
-    "Hooray!",
-    "Great!",
-    "Super!"
-  ],
-  "piko.oops": [
-    "Oh dear!",
-    "Oh no!",
-    "Oh my!"
-  ],
-  "piko.hmm": "Oh!",
   "piko.thisWay": [
     "This way?",
     "Over here?",
@@ -41,109 +28,77 @@
     "Let's do it together!",
     "Come on, we can do it together!"
   ],
-  "piko.parents": [
-    "Mummy! Daddy!",
-    "Mummy! Daddy! There you are!"
-  ],
   "guard.more": [
-    "That's not enough yet. I would like {n} {items}.",
-    "Some are still missing. I would like {n} {items}.",
-    "Not enough yet! {n} {items}, please."
+    "More, please! I'd like {n} {items}.",
+    "Not enough yet. {n} {items}, please.",
+    "A few more! I need {n} {items}."
   ],
   "guard.thanks": [
-    "Yummy! Thank you! Now you may pass.",
-    "Thank you! That tastes good. You may pass!",
-    "Just right! Thank you! Come on, go through."
+    "Thank you!",
+    "Thanks!",
+    "Thank you so much!"
   ],
   "item.apple.one": "one apple",
   "item.apple.many": "apples",
   "item.berry.one": "one berry",
   "item.berry.many": "berries",
   "guard.request": [
-    "Hello! I'm hungry. Bring me {n} {items}, then you may pass!",
-    "Hello! I would like {n} {items}. Then you may pass!",
-    "Only those who bring me {n} {items} may pass!",
-    "I'm so very hungry! Will you give me {n} {items}? Then you may pass."
+    "Bring me {n} {items}!",
+    "I'd like {n} {items}.",
+    "Can I have {n} {items}, please?"
   ],
   "guard.want": [
-    "I would like {n} {items}.",
     "{n} {items}, please.",
+    "I'd like {n} {items}.",
     "I need {n} {items}."
   ],
   "guard.wantOne": [
-    "I would like {item}.",
     "{item}, please.",
+    "I'd like {item}.",
     "I need {item}."
   ],
   "guard.lessOne": [
-    "Oh, that's too many! I only want {item}.",
-    "Oh, that's too much! Just {item}, please.",
-    "That's too much! I only want {item}."
+    "Too many! Just {item}.",
+    "That's too many. Only {item}, please.",
+    "Too many! I only want {item}."
   ],
   "guard.requestOne": [
-    "Hello! I'm hungry. Bring me {item}, then you may pass!",
-    "Hello! I would like {item}. Then you may pass!",
-    "Only those who bring me {item} may pass!",
-    "I'm so very hungry! Will you give me {item}? Then you may pass."
+    "Bring me {item}!",
+    "I'd like {item}.",
+    "Can I have {item}, please?"
   ],
   "guard.less": [
-    "Oh, that's too many! I only want {n} {items}.",
-    "Oh, that's too much! Just {n} {items}, please.",
-    "That's more than {n}! I only want {n} {items}."
+    "Too many! Just {n} {items}.",
+    "That's too many. Only {n} {items}, please.",
+    "Too many! I only want {n} {items}."
   ],
-  "piko.bye": "Bye-bye!",
   "piko.helloName": [
-    "Hello {name}!",
-    "Hello {name}, how nice that you are here!",
-    "Hello {name}! Piko is so happy to see you."
+    "Hi {name}!",
+    "Hello, {name}!",
+    "There you are, {name}!"
   ],
   "intro.lost": [
     "Oh no! Piko is lost.",
-    "Oh dear! Piko doesn't know the way home any more.",
-    "Oh no! Piko walked too far and can't find the way home."
+    "Poor Piko can't find home!",
+    "Piko got lost!"
   ],
   "intro.parents": [
-    "There are Mummy and Daddy. Bring Piko to them!",
-    "Look, Mummy and Daddy are waiting there. Bring Piko to them!",
-    "Mummy and Daddy are over there. Help Piko get to them!"
+    "Take Piko to Mum and Dad!",
+    "Help Piko get to Mum and Dad!",
+    "Mum and Dad are waiting. Take Piko there!"
   ],
   "intro.tap": [
-    "Tap here. Then you walk off, and Piko comes along!",
-    "Tap on this place. Then you go, and Piko follows you!",
-    "Tap here, and off we go. Piko comes along!"
-  ],
-  "intro.again": [
-    "Piko wants to go to Mummy and Daddy. Will you help?",
-    "You're back! Shall we bring Piko further home?",
-    "Let's go on! Piko wants to get to Mummy and Daddy."
-  ],
-  "end.parentsThanksName": [
-    "Thank you, {name}! You brought Piko home.",
-    "Thank you so much, {name}! Now Piko is back with us.",
-    "Thank you, {name}! How lovely that Piko is back."
-  ],
-  "end.parentsThanks": [
-    "Thank you! You brought Piko home.",
-    "Thank you so much! Now Piko is back with us.",
-    "Thank you! How lovely that Piko is back."
-  ],
-  "end.pikoThanks": [
-    "Thank you!",
-    "Thank you very much!",
-    "Thank you for helping me!"
-  ],
-  "end.bye": [
-    "Bye-bye! See you soon!",
-    "Bye-bye! See you next time!",
-    "Goodbye! See you soon!"
+    "Tap here!",
+    "Tap this spot!",
+    "Tap here to go!"
   ],
   "piko.sleepy": [
-    "Piko is tired. See you tomorrow!",
-    "Piko is yawning. Time to sleep now. See you tomorrow!"
+    "Piko is sleepy. See you tomorrow!",
+    "Piko needs a nap. See you tomorrow!"
   ],
   "piko.sleeping": [
-    "Piko is already asleep. We'll play again tomorrow!",
-    "Quiet, Piko is asleep. We'll go on tomorrow!"
+    "Piko is asleep. See you tomorrow!",
+    "Piko is sleeping. We'll play tomorrow!"
   ],
   "ui.title": "Piko",
   "ui.tagline": "Piko the little lamb is lost. Help Piko get home!",
@@ -226,49 +181,49 @@
   "parent.tech.devices": "Works on current Android devices (Chrome) and iPhone/iPad (Safari, iOS 16 or later).",
   "parent.privacyTitle": "Privacy",
   "bridge.ask": [
-    "Hello! I'm the beaver. Some planks are missing from my bridge. Will you help me?",
-    "Oh dear, my bridge has holes! Will you put the right planks in?",
-    "Hello! I build bridges. A few planks are missing here. Will you help me fix it?"
+    "Can you help? Some planks are missing.",
+    "My bridge has holes. Can you help?",
+    "Planks are missing here. Will you help?"
   ],
   "bridge.hint": [
-    "Watch how the planks hop. Which one comes next?",
-    "One after another. Which plank fits in the hole?",
-    "Look at the planks. What comes next?"
+    "Which plank comes next?",
+    "What comes next?",
+    "Which one fits the hole?"
   ],
   "bridge.wrong": [
-    "That doesn't fit here. Try another one!",
-    "Oh, that's not the right plank. Try again!",
-    "That plank doesn't fit. Which one goes here?"
+    "That doesn't fit. Try another!",
+    "Try a different plank!",
+    "Not that one. Try again!"
   ],
   "bridge.thanks": [
-    "Thank you! Now the bridge is whole again. You may cross!",
-    "Well done! The bridge is strong. Go ahead and cross!",
-    "Thank you so much! Now you can get to the other side."
+    "Thank you!",
+    "Thanks!",
+    "Thank you so much!"
   ],
   "guard.requestComplete": [
-    "Hello! I would like {n} {items}. Some are already on the tray. Will you bring me the rest?",
-    "Hello! I need {n} {items}. Look, some are already here. Will you fetch the rest?",
-    "I'm hungry! I would like {n} {items}. Some are already on the tray. Bring me the others!"
+    "I'd like {n} {items}. Bring the rest!",
+    "{n} {items}, please. Some are already here.",
+    "Bring me the rest. I need {n} {items}."
   ],
   "guard.completeRest": [
-    "How many are still missing?",
-    "And now the rest!",
-    "Now bring the others."
+    "Now the rest!",
+    "Bring the rest!",
+    "And now the others!"
   ],
   "guard.requestNumeral": [
-    "Hello! Look at my number. That's how many {items} I would like!",
-    "Hello! Can you see the number? That's how many {items} I need.",
-    "I'm hungry! Bring me as many {items} as the number shows."
+    "Look at my number! That many {items}, please.",
+    "Bring me as many {items} as my number shows.",
+    "That many {items}, please. Look at my number!"
   ],
   "bridge.hintNumbers": [
     "Count along! Which number is missing?",
-    "Let's count together. Which plank comes now?",
-    "Count the planks. Which number goes in the hole?"
+    "Which number is missing?",
+    "Count with me! What comes next?"
   ],
   "bridge.wrongNumbers": [
-    "That's a different number. Count again!",
-    "This number doesn't fit here. Try another plank!",
-    "Oh, that's not the right number. Try again!"
+    "That doesn't fit. Count again!",
+    "Try a different number!",
+    "Not that number. Count along!"
   ],
   "parent.skill.complete": "Completing",
   "parent.skill.numeral-set": "Digit and amount",
@@ -277,5 +232,10 @@
   "parent.field.langHint": "Piko talks to the child in this language.",
   "parent.voiceMissing": "No voice for {lang} was found on this device. Please download a voice for {lang} in the settings, otherwise Piko stays silent.",
   "ui.language": "Language",
-  "parent.error.lang": "Please choose a language."
+  "parent.error.lang": "Please choose a language.",
+  "end.thanks": [
+    "Thank you!",
+    "Thanks so much!",
+    "Thank you, thank you!"
+  ]
 }

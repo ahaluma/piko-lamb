@@ -10,6 +10,7 @@ import { patternBridge } from '../src/tasks/pattern-bridge/logic.js';
 import { numberBridge } from '../src/tasks/number-bridge/logic.js';
 import { createRng } from '../src/core/random.js';
 import { Graph } from '../src/core/graph.js';
+import { introLines, END_LINES, TUTORIAL_ROUNDS } from '../src/core/story.js';
 import { generateMission } from '../src/core/generator.js';
 import { createLearner } from '../src/core/learner.js';
 import { languages } from '../src/data/lang/index.js';
@@ -149,5 +150,51 @@ describe('rules for nodes and edges', () => {
     for (const file of [...VIEWS, 'src/scenes/EncounterScene.js', 'src/scenes/HudScene.js']) {
       for (const m of src(file).matchAll(/makeHit\([^,]+,\s*(\d+)/g)) expect(Number(m[1]), file).toBeGreaterThanOrEqual(44);
     }
+  });
+});
+
+describe('few words', () => {
+  const spokenKeys = (lang) => Object.keys(lang).filter((k) => /^(piko|guard|intro|end|bridge)\./.test(k));
+
+  it('19: every spoken line is short (at most 9 words), in every language', () => {
+    for (const [code, lang] of Object.entries(languages)) {
+      for (const key of spokenKeys(lang)) {
+        for (const s of variants(lang[key])) expect(s.split(/\s+/).length, `${code} ${key}: ${s}`).toBeLessThanOrEqual(9);
+      }
+    }
+  });
+
+  it('20: every math request names the amount and the item, or points at the digit', () => {
+    const numberWord = { de: /Zahl/, en: /number/, ne: /अङ्क/ };
+    for (const [code, lang] of Object.entries(languages)) {
+      for (const type of TASK_TYPES.filter((t) => t.helper === 'guard')) {
+        for (const key of [...type.lines.ask, ...type.lines.other].filter((k) => /request|want|more|less/.test(k))) {
+          for (const s of variants(lang[key])) {
+            const ok = /\{item\}/.test(s) || (/\{items\}/.test(s) && (/\{n\}/.test(s) || numberWord[code].test(s)));
+            expect(ok, `${code} ${key}: ${s}`).toBe(true);
+          }
+        }
+      }
+    }
+  });
+
+  it('21: the controls are explained only in the first 2 rounds; later starts are short', () => {
+    expect(TUTORIAL_ROUNDS).toBe(2);
+    expect(introLines({ missionsCompleted: 0 })).toContain('intro.tap');
+    expect(introLines({ missionsCompleted: 1 })).toContain('intro.tap');
+    expect(introLines({ missionsCompleted: 2 })).toEqual(['intro.parents']);
+    expect(introLines({ missionsCompleted: 9 })).toEqual(['intro.parents']);
+    expect(introLines({ missionsCompleted: 0, resumed: true })).toEqual([]);
+    const intro = methodBody(src('src/scenes/MissionScene.js'), 'intro');
+    expect(intro).toMatch(/introLines\(/);
+    expect(intro).not.toMatch(/'intro\.\w+'(?!\))/); // no line outside the plan
+  });
+
+  it('22: the end only says thank you, once', () => {
+    expect(END_LINES).toEqual(['end.thanks']);
+    const finish = methodBody(src('src/scenes/MissionScene.js'), 'finish');
+    const calls = finish.match(/\b(speak|pikoSay|say)\(/g) ?? [];
+    expect(calls).toHaveLength(1);
+    expect(finish).toMatch(/speak\(END_LINES/);
   });
 });

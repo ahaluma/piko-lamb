@@ -54,14 +54,14 @@ describe('language details', () => {
   afterAll(() => setLanguage(de));
 
   it('English and Nepali say amounts naturally', () => {
-    setVariantPicker(() => 1);
+    setVariantPicker(() => 0);
     setLanguage(languages.en);
     expect(t('guard.want', { n: { key: 'number.5' }, items: { key: 'item.apple.many' } })).toBe('five apples, please.');
     expect(t('guard.wantOne', { item: { key: 'item.berry.one' } })).toBe('one berry, please.');
     setVariantPicker(() => 0);
     setLanguage(languages.ne);
-    expect(t('guard.want', { n: { key: 'number.5' }, items: { key: 'item.apple.many' } })).toBe('मलाई पाँचवटा स्याउ चाहियो।');
-    expect(t('guard.wantOne', { item: { key: 'item.apple.one' } })).toBe('मलाई एउटा स्याउ चाहियो।');
+    expect(t('guard.want', { n: { key: 'number.5' }, items: { key: 'item.apple.many' } })).toBe('पाँचवटा स्याउ देऊ न।');
+    expect(t('guard.wantOne', { item: { key: 'item.apple.one' } })).toBe('एउटा स्याउ देऊ न।');
   });
 
   it('writes Nepali digits in Devanagari, the others in Latin digits', () => {

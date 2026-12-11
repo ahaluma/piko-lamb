@@ -5,6 +5,7 @@ import { RIVER } from '../core/generator.js';
 import { completeMission } from '../core/learner.js';
 import { createRng } from '../core/random.js';
 import { speak, stopSpeech } from '../core/i18n.js';
+import { introLines, END_LINES } from '../core/story.js';
 import { sfx } from '../core/sfx.js';
 import { ensureFullscreen } from '../view/screen.js';
 import { drawHero, HERO_FACE } from '../view/hero.js';
@@ -71,19 +72,21 @@ export class MissionScene extends Phaser.Scene {
   // ---------- intro ----------
 
   /**
-   * At the start of a new round Piko tells the story in a few short spoken sentences and a
-   * hand shows where to tap. A resumed round gets one short reminder. A tap ends the intro.
+   * Start of a round, in few words (see core/story.js): the story and the controls only in the
+   * first rounds of a child, later one short line, and a resumed round without words. The
+   * pictures show the rest: Piko looks around, the parents glow, a hand shows where to tap.
+   * A tap ends the intro.
    */
   intro() {
     if (this.finished || this.inEncounter || this.walking) return;
     const next = this.nextPlace();
-    const steps = this.mission.state.introDone
-      ? [(done) => this.introParents('intro.again', done), (done) => this.introTap(null, done, next)]
-      : [
-          (done) => this.introLost(done),
-          (done) => this.introParents('intro.parents', done),
-          (done) => this.introTap('intro.tap', done, next),
-        ];
+    const lines = introLines({ missionsCompleted: app.learner.missionsCompleted, resumed: !!this.mission.state.introDone });
+    const steps = lines.map((key) => {
+      if (key === 'intro.lost') return (done) => this.introLost(done);
+      if (key === 'intro.tap') return (done) => this.introTap(key, done, next);
+      return (done) => this.introParents(key, done);
+    });
+    if (!lines.length) steps.push((done) => this.introParents(null, done));
     steps.push((done) => {
       this.idle = 0; // the idle hint starts counting after the intro
       done();
@@ -125,7 +128,8 @@ export class MissionScene extends Phaser.Scene {
   }
 
   introParents(key, onEnd) {
-    speak(key, { onEnd });
+    if (key) speak(key, { onEnd });
+    else this.time.delayedCall(1200, onEnd);
     const g = this.pos(this.mission.goal);
     ring(this, g.x, g.y, { color: 0xffffff, repeat: 3 });
     this.parents.forEach((p) => pulse(this, p, { scale: 1.12, repeat: 2 }));
@@ -528,7 +532,7 @@ export class MissionScene extends Phaser.Scene {
     const node = this.mission.nodes.find((n) => n.taskId === taskId);
     const edge = this.mission.edges.find((e) => e.taskId === taskId);
     // A little "something is here" moment on the map, then the scene opens.
-    this.pikoSay('piko.hmm');
+    this.tweens.add({ targets: this.piko.body, y: -14, duration: 140, yoyo: true }); // a little hop instead of a word
     this.cameras.main.fadeOut(450, 255, 255, 255);
     this.cameras.main.once('camerafadeoutcomplete', () => {
       this.scene.sleep();
@@ -609,33 +613,31 @@ export class MissionScene extends Phaser.Scene {
         this.tweens.add({ targets: h, y: h.y - 120 - (i % 3) * 30, alpha: 0, delay: i * 150, duration: 1400, onComplete: () => h.destroy() });
       }
     };
-    const name = app.guest ? '' : app.profile?.name;
+    // Reunited: everybody hops for joy, hearts fly, and the parents only say thank you.
     this.sequence(
       [
         (done) => {
-          speak(['piko.parents', 'piko.yay'], { onEnd: done });
           jump(family, 5);
           hearts();
+          this.time.delayedCall(1600, done);
         },
         (done) => {
-          speak(name ? { key: 'end.parentsThanksName', params: { name } } : 'end.parentsThanks', { onEnd: done });
+          speak(END_LINES, { onEnd: done });
           this.parents.forEach((p) => pulse(this, p, { scale: 1.1, repeat: 2 }));
+          jump([this.piko, this.hero], 3);
           hearts(5);
         },
         (done) => {
-          speak('end.pikoThanks', { onEnd: done });
-          jump([this.piko, this.hero], 2);
-        },
-        (done) => {
-          speak('end.bye', { onEnd: done });
-          family.forEach((t, i) => this.tweens.add({ targets: t, angle: { from: -10, to: 10 }, duration: 260, delay: i * 80, yoyo: true, repeat: 4, onComplete: () => (t.angle = 0) }));
+          family.forEach((t, i) => this.tweens.add({ targets: t, angle: { from: -10, to: 10 }, duration: 260, delay: i * 80, yoyo: true, repeat: 3, onComplete: () => (t.angle = 0) }));
+          jump(family, 2);
+          this.time.delayedCall(1800, done);
         },
         () => {
           this.cameras.main.fadeOut(700, 255, 255, 255);
           this.time.delayedCall(800, () => this.goHome());
         },
       ],
-      { gap: 300 },
+      { gap: 200 },
     );
   }
 
