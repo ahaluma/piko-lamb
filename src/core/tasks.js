@@ -1,0 +1,36 @@
+/**
+ * Task type registry. The core only knows this interface, so new task types
+ * (arithmetic, other subjects, ...) are added without touching the core.
+ *
+ * A task type is:
+ * {
+ *   id: string,
+ *   skills: string[],              skills it trains
+ *   attachTo: ('station'|'bridge'|'crossing')[],  where in the graph it can live
+ *   generate({ difficulty, rng, region }) -> params   pure, serialisable
+ *   View: class (see src/tasks/README.md)       optional, the Phaser presentation
+ * }
+ */
+const registry = new Map();
+
+export function registerTaskType(def) {
+  for (const key of ['id', 'skills', 'attachTo', 'generate']) {
+    if (!def[key]) throw new Error(`Task type is missing "${key}"`);
+  }
+  registry.set(def.id, def);
+}
+
+export function getTaskType(id) {
+  const t = registry.get(id);
+  if (!t) throw new Error(`Unknown task type "${id}"`);
+  return t;
+}
+
+export function allTaskTypes() {
+  return [...registry.values()];
+}
+
+/** All task types that train `skill` and can be attached to `place`. */
+export function taskTypesFor(types, skill, place) {
+  return types.filter((t) => t.skills.includes(skill) && t.attachTo.includes(place));
+}

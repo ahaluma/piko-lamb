@@ -1,0 +1,54 @@
+/**
+ * Language layer. The child never sees written text: child-facing strings are only spoken.
+ * Written text is used in the parent area only.
+ *
+ * Every string lives in a language file (src/data/lang/<code>.json). Recorded audio can
+ * be added later per key in `audio`; until then the browser's speech synthesis is used.
+ */
+let dict = {};
+let voiceLang = 'de-DE';
+let audio = {};
+
+export function setLanguage(data, audioFiles = {}) {
+  dict = data;
+  voiceLang = data.meta?.voice ?? 'de-DE';
+  audio = audioFiles;
+}
+
+export function t(key, params = {}) {
+  const s = dict[key] ?? key;
+  return s.replace(/\{(\w+)\}/g, (_, k) => String(params[k] ?? ''));
+}
+
+export function numberWord(n) {
+  return t(`number.${n}`);
+}
+
+/** Speaks a key (or a list of keys as one utterance). Never throws. */
+export function speak(keys, { rate = 0.9, pitch = 1.3, interrupt = true } = {}) {
+  const list = Array.isArray(keys) ? keys : [keys];
+  if (list.length === 1 && audio[list[0]]) {
+    try {
+      new Audio(audio[list[0]]).play();
+    } catch {
+      // ignore
+    }
+    return;
+  }
+  try {
+    const synth = globalThis.speechSynthesis;
+    if (!synth) return;
+    if (interrupt) synth.cancel();
+    const u = new SpeechSynthesisUtterance(list.map((k) => t(k)).join(' '));
+    u.lang = voiceLang;
+    u.rate = rate;
+    u.pitch = pitch;
+    synth.speak(u);
+  } catch {
+    // no speech available
+  }
+}
+
+export function speakNumber(n, opts) {
+  speak(`number.${n}`, opts);
+}

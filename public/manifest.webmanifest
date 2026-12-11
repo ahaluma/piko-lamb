@@ -1,0 +1,9 @@
+{
+  "name": "Piko",
+  "short_name": "Piko",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#9ccc65",
+  "theme_color": "#9ccc65"
+}

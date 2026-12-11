@@ -1,0 +1,71 @@
+{
+  "id": "piko-lost",
+  "regions": ["meadow", "forest"],
+  "start": { "actor": "piko" },
+  "goal": { "actor": "parents" },
+  "layouts": [
+    {
+      "id": "one-station",
+      "minMissions": 0,
+      "nodes": [
+        { "id": "start", "type": "start", "pos": [0, 0] },
+        { "id": "s1", "type": "station", "pos": [3, 0], "task": { "skill": "count" } },
+        { "id": "src1", "type": "source", "pos": [3, -2], "belongsTo": "s1" },
+        { "id": "goal", "type": "goal", "pos": [6, 0] }
+      ],
+      "edges": [
+        { "from": "start", "to": "s1", "type": "path" },
+        { "from": "s1", "to": "src1", "type": "path" },
+        { "from": "s1", "to": "goal", "type": "path", "gatedBy": "s1" }
+      ]
+    },
+    {
+      "id": "bridge-or-detour",
+      "minMissions": 2,
+      "nodes": [
+        { "id": "start", "type": "start", "pos": [0, 0] },
+        { "id": "c1", "type": "crossing", "pos": [2, 0] },
+        { "id": "n1", "type": "junction", "pos": [5.5, 0] },
+        { "id": "s1", "type": "station", "pos": [3, 2.4], "task": { "skill": "count", "difficultyOffset": -1 } },
+        { "id": "src1", "type": "source", "pos": [1.4, 3.4], "belongsTo": "s1" },
+        { "id": "n2", "type": "junction", "pos": [6.2, 2.4] },
+        { "id": "goal", "type": "goal", "pos": [7.8, 0.8] }
+      ],
+      "edges": [
+        { "from": "start", "to": "c1", "type": "path" },
+        { "from": "c1", "to": "n1", "type": "bridge", "task": { "skill": "pattern" } },
+        { "from": "n1", "to": "goal", "type": "path" },
+        { "from": "c1", "to": "s1", "type": "path" },
+        { "from": "s1", "to": "src1", "type": "path" },
+        { "from": "s1", "to": "n2", "type": "path", "gatedBy": "s1" },
+        { "from": "n2", "to": "goal", "type": "path" }
+      ]
+    },
+    {
+      "id": "station-then-choice",
+      "minMissions": 4,
+      "nodes": [
+        { "id": "start", "type": "start", "pos": [0, 0] },
+        { "id": "s1", "type": "station", "pos": [2.6, 0], "task": { "skill": "count" } },
+        { "id": "src1", "type": "source", "pos": [2.6, -2.3], "belongsTo": "s1" },
+        { "id": "c1", "type": "crossing", "pos": [5, 0] },
+        { "id": "n1", "type": "junction", "pos": [8.5, 0] },
+        { "id": "s2", "type": "station", "pos": [6.4, 3.2], "task": { "skill": "count", "difficultyOffset": -1 } },
+        { "id": "src2", "type": "source", "pos": [5.2, 5.2], "belongsTo": "s2" },
+        { "id": "n2", "type": "junction", "pos": [9.6, 3.2] },
+        { "id": "goal", "type": "goal", "pos": [10.8, 1] }
+      ],
+      "edges": [
+        { "from": "start", "to": "s1", "type": "path" },
+        { "from": "s1", "to": "src1", "type": "path" },
+        { "from": "s1", "to": "c1", "type": "path", "gatedBy": "s1" },
+        { "from": "c1", "to": "n1", "type": "bridge", "task": { "skill": "pattern" } },
+        { "from": "n1", "to": "goal", "type": "path" },
+        { "from": "c1", "to": "s2", "type": "path" },
+        { "from": "s2", "to": "src2", "type": "path" },
+        { "from": "s2", "to": "n2", "type": "path", "gatedBy": "s2" },
+        { "from": "n2", "to": "goal", "type": "path" }
+      ]
+    }
+  ]
+}

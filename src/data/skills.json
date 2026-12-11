@@ -1,0 +1,4 @@
+{
+  "count": { "maxLevel": 3, "nameKey": "parent.skill.count" },
+  "pattern": { "maxLevel": 3, "nameKey": "parent.skill.pattern" }
+}
