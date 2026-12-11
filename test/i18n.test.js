@@ -12,12 +12,12 @@ describe('German guard sentences', () => {
   });
 
   it('use the right number word and plural', () => {
-    expect(line('guard.request', 'guard.requestOne', 'apple', 1)).toBe('Hallo! Ich habe Hunger. Bring mir einen Apfel, dann darfst du durch!');
-    expect(line('guard.request', 'guard.requestOne', 'apple', 5)).toBe('Hallo! Ich habe Hunger. Bring mir fünf Äpfel, dann darfst du durch!');
-    expect(line('guard.request', 'guard.requestOne', 'berry', 1)).toBe('Hallo! Ich habe Hunger. Bring mir eine Beere, dann darfst du durch!');
-    expect(line('guard.less', 'guard.lessOne', 'berry', 3)).toBe('Oh, das sind zu viele! Ich möchte nur drei Beeren.');
-    expect(line('guard.less', 'guard.lessOne', 'apple', 1)).toBe('Oh, das sind zu viele! Ich möchte nur einen Apfel.');
-    expect(line('guard.more', 'guard.want', 'apple', 4)).toBe('Das sind noch zu wenig. Ich möchte vier Äpfel.');
+    expect(line('guard.request', 'guard.requestOne', 'apple', 1)).toBe('Bring mir einen Apfel!');
+    expect(line('guard.request', 'guard.requestOne', 'apple', 5)).toBe('Bring mir fünf Äpfel!');
+    expect(line('guard.request', 'guard.requestOne', 'berry', 1)).toBe('Bring mir eine Beere!');
+    expect(line('guard.less', 'guard.lessOne', 'berry', 3)).toBe('Zu viele! Nur drei Beeren.');
+    expect(line('guard.less', 'guard.lessOne', 'apple', 1)).toBe('Zu viele! Nur einen Apfel.');
+    expect(line('guard.more', 'guard.want', 'apple', 4)).toBe('Noch mehr! Ich möchte vier Äpfel.');
   });
 
   it('never leaves a raw key or placeholder in a spoken guard line', () => {
@@ -52,13 +52,13 @@ describe('spoken variants', () => {
   });
 
   it('varies the start, the end and the guard', () => {
-    for (const k of ['intro.lost', 'intro.parents', 'intro.tap', 'end.parentsThanksName', 'end.bye', 'guard.request', 'guard.less', 'guard.more', 'guard.thanks', 'bridge.ask', 'bridge.wrong', 'bridge.thanks'])
+    for (const k of ['intro.lost', 'intro.parents', 'intro.tap', 'end.thanks', 'guard.request', 'guard.less', 'guard.more', 'guard.thanks', 'bridge.ask', 'bridge.wrong', 'bridge.thanks'])
       expect(variants(de[k]).length, k).toBeGreaterThanOrEqual(3);
   });
 
   it('picks the variant chosen by the picker', () => {
     setVariantPicker(() => 1);
-    expect(t('end.bye')).toBe(de['end.bye'][1]);
+    expect(t('end.thanks')).toBe(de['end.thanks'][1]);
     setVariantPicker((n) => Math.floor(Math.random() * n));
   });
 });

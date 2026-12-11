@@ -165,7 +165,7 @@ Parents create one profile per child on the parent page: name, age, gender, pict
 ## 10. Rules for nodes and edges
 
 Every new place on the map (a node such as a station, or an edge such as a bridge) follows
-these rules. Where a rule can be checked by a machine, `test/rules.test.js` checks it (the test
+these rules, also for everything built later. Where a rule can be checked by a machine, `test/rules.test.js` checks it (the test
 names start with the rule number); the other rules are checked by playing.
 
 **Setup**
@@ -228,6 +228,22 @@ names start with the rule number); the other rules are checked by playing.
 18. **Only tap and drag.** Targets are big, and a scene view of its own opens at the place.
     *(Test: draggable and tappable objects get a hit area of at least 44 px radius in the task
     views.)*
+
+**Few words** (these rules also apply to everything built later)
+
+19. **As few words as possible; pictures and symbols carry the meaning.** Every spoken line is
+    short: at most 9 words. Where a picture can say it (dots, a digit, a glowing target, a hand
+    that taps), the picture says it and the line is left out. *(Test: word count of every line in
+    every language.)*
+20. **A math question is unambiguous in simple words plus picture.** The request names the amount
+    and the thing ("Bring me five apples"), or points at the digit on the sign, and the picture
+    shows the same amount (dots, the digit, numbered places). *(Test: every request line contains
+    the amount and the item, or the word for "number".)*
+21. **A short start.** A greeting, then one short line. The story and the controls ("tap here")
+    are explained only in the first 2 rounds of a child; a resumed round starts without words.
+    *(Test: `core/story.js`.)*
+22. **The reunion at the end is shown, not told.** The family hops for joy and hearts fly; only a
+    thank-you is said. *(Test: the end speaks only `end.thanks`, once.)*
 
 ## 11. Extensibility (required by design)
 
