@@ -49,6 +49,7 @@ export class MissionScene extends Phaser.Scene {
     this.finished = false;
     this.homeRun = false; // the scene object is reused for the next round
     this.wantBridge = null; // a bridge the child tapped (or a place next to it)
+    this.crossed = null; // a bridge they already crossed in the scene
 
     // The camera is kept when the scene starts again (next round): clear the fade and zoom.
     this.cameras.main.resetFX();
@@ -652,7 +653,9 @@ export class MissionScene extends Phaser.Scene {
         this.markers.get(taskId)?.open(true);
         sfx.chime();
       });
-      // Through the opened gate or over the bridge, then on to where the child wanted to go.
+      // A bridge: they already crossed it in the scene, so the map shows them on the far bank.
+      this.landAcross(taskId);
+      // Through the opened gate, then on to where the child wanted to go.
       this.time.delayedCall(1200, () =>
         this.passThrough(taskId, () => {
           if (this.startHomeRun()) return;
@@ -694,6 +697,11 @@ export class MissionScene extends Phaser.Scene {
       const next = path && path.length > 1 ? path[1] : null;
       if (next) to = this.besideNode(this.pikoAt, this.pos(next), GATE_STEP);
       else to = this.pos(this.pikoAt);
+    } else if (edge && this.crossed === taskId) {
+      // Already on the far bank (landAcross).
+      this.crossed = null;
+      if (this.pikoAt === this.mission.goal) return this.finish();
+      return done();
     } else if (edge && (edge.from === this.pikoAt || edge.to === this.pikoAt)) {
       reach = edge.from === this.pikoAt ? edge.to : edge.from;
       to = this.pos(reach);
@@ -722,6 +730,26 @@ export class MissionScene extends Phaser.Scene {
         done();
       },
     });
+  }
+
+  /**
+   * After a mended bridge the child and Piko are already on the other bank, as in the scene:
+   * the map does not show them in front of the bridge again.
+   */
+  landAcross(taskId) {
+    const edge = this.mission.edges.find((e) => e.taskId === taskId);
+    if (!edge || (edge.from !== this.pikoAt && edge.to !== this.pikoAt)) return;
+    const near = this.pos(this.pikoAt);
+    const reach = edge.from === this.pikoAt ? edge.to : edge.from;
+    const far = this.pos(reach);
+    this.hero.setPosition(far.x, far.y + 4).setDepth(far.y + 4);
+    this.hero.scaleX = Math.abs(this.hero.scaleX) * (far.x >= near.x ? 1 : -1);
+    // Piko stands right behind, on the side of the bridge they came over.
+    this.follower.reset({ x: near.x - far.x, y: near.y - far.y });
+    this.pikoAt = reach;
+    this.mission.state.pikoAt = reach;
+    this.crossed = taskId;
+    if (this.target === reach) this.target = null;
   }
 
   /** First node of a route to the goal that does not need this task, or null. */
