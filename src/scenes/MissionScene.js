@@ -47,6 +47,7 @@ export class MissionScene extends Phaser.Scene {
     this.inEncounter = false;
     this.idle = 0;
     this.finished = false;
+    this.homeRun = false; // the scene object is reused for the next round
 
     this.computeRivers();
     this.drawWorld();
