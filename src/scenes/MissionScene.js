@@ -52,6 +52,10 @@ export class MissionScene extends Phaser.Scene {
     this.homeRun = false; // the scene object is reused for the next round
     this.wantBridge = null; // a bridge the child tapped (or a place next to it)
 
+    // The camera is kept when the scene starts again (next round): clear the fade and zoom.
+    this.cameras.main.resetFX();
+    this.cameras.main.fadeIn(450, 255, 255, 255);
+
     this.computeRivers();
     this.drawWorld();
     this.createMarkers();
@@ -798,12 +802,25 @@ export class MissionScene extends Phaser.Scene {
           this.time.delayedCall(1800, done);
         },
         () => {
-          this.cameras.main.fadeOut(700, 255, 255, 255);
-          this.time.delayedCall(800, () => this.goHome());
+          // The daily limit is only checked here, at the end of a round: Piko gets sleepy.
+          // Otherwise the map stays, and a big "next" button starts a new round.
+          if (app.timeUp()) return this.sleepyEnd();
+          // The whole map again, with the family at home, and the button.
+          const v = this.baseView;
+          this.cameras.main.pan(v.x, v.y, 800, 'Sine.easeInOut');
+          this.cameras.main.zoomTo(v.zoom, 800, 'Sine.easeInOut');
+          this.time.delayedCall(800, () => this.scene.get('Hud').showNext(() => this.nextRound()));
         },
       ],
       { gap: 200 },
     );
+  }
+
+  /** A new round on a new map, without going back to the start page. */
+  nextRound() {
+    stopSpeech();
+    this.cameras.main.fadeOut(450, 255, 255, 255);
+    this.cameras.main.once('camerafadeoutcomplete', () => this.scene.restart());
   }
 
   goHome() {
@@ -830,7 +847,7 @@ export class MissionScene extends Phaser.Scene {
 
   // ---------- loop ----------
 
-  /** The daily play time is used up: Piko gets sleepy and the game ends. The round is kept for tomorrow. */
+  /** At the end of a round the daily play time is used up: Piko gets sleepy and the game ends. */
   sleepyEnd() {
     this.finished = true;
     this.stopIntro?.();
@@ -844,11 +861,8 @@ export class MissionScene extends Phaser.Scene {
 
   update(_time, delta) {
     this.follower?.update(delta);
+    // The daily limit is not checked during a round, only at its end (see finish()).
     if (this.finished || this.walking || this.inEncounter) return;
-    if (app.timeUp()) {
-      this.sleepyEnd();
-      return;
-    }
     // After a while without a tap, show where to go next.
     this.idle += delta;
     if (this.idle > IDLE_HINT_MS) {

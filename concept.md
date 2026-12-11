@@ -20,7 +20,7 @@ Piko the lamb cheerfully wanders off, and the child brings him back to his paren
 
 **Start of a round:** a short greeting and one short line ("Take Piko to Mum and Dad!"), while the parents light up. Only in the first two rounds a hand shows where to tap. A round that was stopped early is not kept: the next round starts with a new map, only the learning progress stays. Any tap ends the intro (rules 19 to 21).
 
-**End of a round:** once nothing stands between the child and the parents, the last stretch is walked by itself and Piko runs ahead to his parents, hopping. The family hops for joy and hearts fly; only a thank-you is said, then the game returns to the start page (rules 22 and 23).
+**End of a round:** once nothing stands between the child and the parents, the last stretch is walked by itself and Piko runs ahead to his parents, hopping. The family hops for joy and hearts fly; only a thank-you is said. The map stays, and a big round "next" button (an arrow) starts a new round on a new map. Only if the daily play time is used up does Piko get sleepy and the game returns to the start page (rules 22 and 23).
 
 Piko is also the child's friend and helper. He:
 
@@ -161,7 +161,7 @@ The learner model belongs to the child, not to the world. It drives the generato
 
 ### Child profiles and play time
 
-Parents create one profile per child on the parent page: name, age, gender, picture (an animal or a photo), how far the child counts safely, and play minutes per day. "Counts safely up to" sets the starting level of the counting skill. Each profile has its own learner model, saved mission and play time. When the daily minutes are used up, Piko gets sleepy after the current task and the game ends; the child's picture shows a moon until the next day. All profile data stays on the device. Parents can also play a guest round that saves nothing.
+Parents create one profile per child on the parent page: name, age, gender, picture (an animal or a photo), how far the child counts safely, and play minutes per day. "Counts safely up to" sets the starting level of the counting skill. Each profile has its own learner model and play time; a round is not saved. The daily minutes are only checked at the end of a round: when they are used up, Piko gets sleepy and the game ends; otherwise the map stays and a big "next" button (an arrow) starts a new round; the child's picture shows a moon until the next day. All profile data stays on the device. Parents can also play a guest round that saves nothing.
 
 ### Pages
 

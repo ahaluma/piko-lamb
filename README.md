@@ -35,9 +35,10 @@ browser cannot run the unbuilt source.
   profiles (name, age, gender, picture: an animal or a photo, counts safely up to, play minutes
   per day), a learning report per child, "play yourself" (a guest round that saves nothing),
   install as app, and technical notes.
-- **Play time:** counted per child and day while the game is visible. When it is used up, Piko
-  gets sleepy after the current task and the game goes back to the landing page; the child's
-  picture shows a moon until the next day.
+- **Play time:** counted per child and day while the game is visible. It is only checked at the
+  end of a round: when it is used up, Piko gets sleepy and the game goes back to the landing
+  page, and the child's picture shows a moon until the next day. Otherwise the map stays and a
+  big "next" button starts a new round. A round that is stopped early is not saved.
 - **Privacy:** profiles, photos and reports stay in the browser's localStorage on this device.
   There is no account and no server.
 - **Android and iOS:** Android/Chrome gets fullscreen and landscape lock in the game and an

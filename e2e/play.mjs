@@ -157,7 +157,7 @@ async function finish(page, errors) {
 
 // ---------- scenarios ----------
 
-/** A first round to the end, back to the start page, and a second round that still reacts. */
+/** A first round to the end, the next button, and a second round that still reacts. */
 async function roundAndReplay(browser, url) {
   const { page, errors } = await openGame(browser, url);
   const gate = await mission(page, (m) => m.pos(m.mission.nodes.find((n) => n.taskId).id));
@@ -169,11 +169,24 @@ async function roundAndReplay(browser, url) {
   });
   for (let i = 0; i < info.n; i++) await drag(page, info.items[i], info.tray);
   await waitFor(page, () => globalThis.__piko.game.scene.getScene('Mission').finished, 'the round ends at the parents', 30000);
-  await page.waitForSelector('.player', { state: 'visible', timeout: 20000 });
+  // The map stays; a big "next" button starts a new round.
+  await waitFor(page, () => !!globalThis.__piko.game.scene.getScene('Hud').next?.active, 'the next button shows', 20000);
+  check(await page.evaluate(() => document.body.classList.contains('mode-game')), 'the game stays after the round');
   const said = await page.evaluate(() => window.__said);
   check(said.filter((s) => /Dank/.test(s)).length >= 1, 'a thank-you was said');
+  const btn = await page.evaluate(() => {
+    const b = globalThis.__piko.game.scene.getScene('Hud').next;
+    const k = globalThis.__piko.game.canvas.getBoundingClientRect().width / globalThis.__piko.game.scale.width;
+    return { x: b.x * k, y: b.y * k };
+  });
+  await page.waitForTimeout(500);
+  await page.mouse.click(btn.x, btn.y);
+  await waitFor(page, () => {
+    const m = globalThis.__piko.game.scene.getScene('Mission');
+    return !m.finished && m.pikoAt === 'start' && !m.mission.state.solved.length && m.hero?.active;
+  }, 'a new round starts', 5000);
+  await page.waitForTimeout(800);
   // Second round: the map must react to a tap (it froze once).
-  await startRound(page);
   const next = await mission(page, (m) => m.pos(m.mission.nodes.find((n) => n.taskId).id));
   await tapMap(page, { x: next.x, y: next.y - 20 });
   await waitFor(page, () => {
