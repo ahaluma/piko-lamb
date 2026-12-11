@@ -9,7 +9,8 @@ import { createLearner } from './learner.js';
 import { languageCodes, defaultLanguage } from '../data/lang/index.js';
 
 export const GENDERS = ['girl', 'boy', 'diverse', 'none'];
-export const ANIMALS = ['sheep', 'monkey', 'fox', 'rabbit', 'hedgehog', 'bear'];
+// The first six are drawn in code; the others are pictures from Kenney's Animal Pack (CC0).
+export const ANIMALS = ['sheep', 'monkey', 'fox', 'rabbit', 'hedgehog', 'bear', 'panda', 'pig', 'penguin', 'elephant', 'giraffe', 'hippo', 'parrot', 'snake'];
 export const LIMITS = { age: [2, 8], countsTo: [0, 20], dailyMinutes: [5, 120] };
 
 export function newProfile(id = randomId(), lang = defaultLanguage) {

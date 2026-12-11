@@ -1,8 +1,10 @@
 import Phaser from 'phaser';
+import { keys } from './art.js';
 
 /**
  * Detailed, living background for the scene view: sky, sun, drifting clouds, hills,
- * a meadow with flowers, butterflies and birds. Drawn in code; region data sets the colors.
+ * a meadow with flowers, butterflies and birds. Clouds, trees, bushes, grass and flowers are
+ * Kenney pictures (see art.js); sky, sun, hills and meadow are drawn, region data sets the colors.
  * Returns { groundY } and, with a river, { river: { x1, x2 } }.
  */
 export function drawLandscape(scene, region, { river = false } = {}) {
@@ -32,11 +34,13 @@ export function drawLandscape(scene, region, { river = false } = {}) {
   scene.tweens.add({ targets: rays, angle: 360, duration: 40000, repeat: -1 });
 
   // Clouds
-  for (let i = 0; i < 4; i++) {
-    const c = scene.add.graphics({ x: (W / 4) * i + Phaser.Math.Between(0, 120), y: H * (0.08 + (i % 2) * 0.1) }).setDepth(-90);
-    c.fillStyle(0xffffff, 0.95);
-    const s = 0.7 + (i % 3) * 0.2;
-    for (const [cx, cy, r] of [[0, 0, 30], [30, -12, 36], [64, 0, 28], [32, 10, 30]]) c.fillCircle(cx * s, cy * s, r * s);
+  const clouds = keys('background-elements', 'cloud');
+  for (let i = 0; i < 5; i++) {
+    const c = scene.add
+      .image((W / 5) * i + Phaser.Math.Between(0, 120), H * (0.08 + (i % 2) * 0.1), Phaser.Utils.Array.GetRandom(clouds))
+      .setScale(0.55 + (i % 3) * 0.15)
+      .setAlpha(0.95)
+      .setDepth(-90);
     scene.tweens.add({ targets: c, x: c.x + W + 200, duration: 90000 + i * 15000, repeat: -1, onRepeat: () => (c.x = -200) });
   }
 
@@ -47,23 +51,32 @@ export function drawLandscape(scene, region, { river = false } = {}) {
   hills.fillStyle(forest ? 0x3e6b37 : 0x9ccc65, 1);
   for (let i = -1; i < 4; i++) hills.fillEllipse(i * W * 0.36 + 220, groundY + 60, W * 0.5, 220);
   if (forest) {
+    // A dark wall of pines on the far hills
+    const pines = keys('foliage-pack', 'pine-');
     for (let i = 0; i < 26; i++) {
       const x = (i / 26) * W + Phaser.Math.Between(-10, 10);
-      const y = groundY - 10 + Phaser.Math.Between(-30, 10);
-      const h = Phaser.Math.Between(70, 120);
-      hills.fillStyle(i % 2 ? 0x2e5d2a : 0x356b31, 1);
-      hills.fillTriangle(x - h * 0.3, y, x + h * 0.3, y, x, y - h);
+      const y = groundY - 6 + Phaser.Math.Between(-30, 10);
+      scene.add
+        .image(x, y, Phaser.Utils.Array.GetRandom(pines))
+        .setOrigin(0.5, 1)
+        .setScale(Phaser.Math.FloatBetween(0.2, 0.3))
+        .setTint(i % 2 ? 0x6f9a68 : 0x7fa877)
+        .setDepth(-79);
     }
   } else {
     // Little trees on the far hills
+    const trees = keys('foliage-pack', 'tree-');
     for (let i = 0; i < 9; i++) {
       const x = (i / 9) * W + 60;
-      const y = groundY - 20 + (i % 3) * 8;
-      hills.fillStyle(0x6d4c41, 1);
-      hills.fillRect(x - 3, y - 18, 6, 18);
-      hills.fillStyle(0x7cb342, 1);
-      hills.fillCircle(x, y - 26, 16);
+      const y = groundY - 14 + (i % 3) * 8;
+      scene.add.image(x, y, Phaser.Utils.Array.GetRandom(trees)).setOrigin(0.5, 1).setScale(0.16 + (i % 3) * 0.02).setDepth(-79);
     }
+  }
+  // A few bushes along the far edge of the meadow
+  const bushes = keys('foliage-pack', 'bush-');
+  for (let i = 0; i < 3; i++) {
+    const x = W * (0.12 + i * 0.36) + Phaser.Math.Between(-40, 40);
+    scene.add.image(x, groundY + 14, Phaser.Utils.Array.GetRandom(bushes)).setOrigin(0.5, 1).setScale(0.45).setDepth(-69);
   }
 
   // Meadow
@@ -94,21 +107,19 @@ export function drawLandscape(scene, region, { river = false } = {}) {
   }
 
   // Grass tufts and flowers
-  const deco = scene.add.graphics().setDepth(-60);
-  for (let i = 0; i < 70; i++) {
+  const grass = keys('foliage-pack', 'grass-');
+  const flowers = keys('foliage-pack', 'flower-');
+  for (let i = 0; i < 60; i++) {
     const x = Phaser.Math.Between(0, W);
     const y = Phaser.Math.Between(groundY + 10, H);
     if (riverInfo && x > riverInfo.x1 - 40 && x < riverInfo.x2 + 40) continue;
-    deco.fillStyle(0x558b2f, 0.8);
-    deco.fillTriangle(x - 6, y, x - 2, y - 14, x, y);
-    deco.fillTriangle(x, y, x + 3, y - 18, x + 6, y);
-    if (i % 3 === 0) {
-      const color = [0xffeb3b, 0xffffff, 0xf48fb1, 0xce93d8][i % 4];
-      deco.fillStyle(color, 1);
-      for (let k = 0; k < 5; k++) deco.fillCircle(x + Math.cos(k * 1.256) * 5, y - 22 + Math.sin(k * 1.256) * 5, 4);
-      deco.fillStyle(0xffa000, 1);
-      deco.fillCircle(x, y - 22, 3);
-    }
+    const flower = i % 3 === 0;
+    const near = (y - groundY) / (H - groundY); // things nearer the front are a little bigger
+    scene.add
+      .image(x, y, Phaser.Utils.Array.GetRandom(flower ? flowers : grass))
+      .setOrigin(0.5, 1)
+      .setScale((flower ? 0.26 : 0.3) * (0.7 + near * 0.5))
+      .setDepth(-60);
   }
 
   for (let i = 0; i < 3; i++) butterfly(scene, W, H, groundY, [0xff8a65, 0xba68c8, 0x4fc3f7][i]);

@@ -1,4 +1,4 @@
-import { animalSvg, BODY_COLORS } from '../ui/avatars.js';
+import { animalSvg, animalPictureUrl, BODY_COLORS } from '../ui/avatars.js';
 import { shadow } from './draw.js';
 
 export const HERO_FACE = 'hero-face';
@@ -21,7 +21,14 @@ export function heroFaceDataUrl(avatar, size = 160) {
       ctx.clip();
       ctx.fillStyle = '#b3e5fc';
       ctx.fillRect(0, 0, size, size);
-      if (img.complete && img.naturalWidth) ctx.drawImage(img, 0, 0, size, size);
+      if (img.complete && img.naturalWidth) {
+        if (pic) {
+          // A Kenney head: keep its shape, centred in the circle.
+          const h = size * 0.86;
+          const w = (h * img.naturalWidth) / img.naturalHeight;
+          ctx.drawImage(img, (size - w) / 2, size * 0.1, w, h);
+        } else ctx.drawImage(img, 0, 0, size, size);
+      }
       ctx.restore();
       ctx.lineWidth = 8;
       ctx.strokeStyle = '#ffffff';
@@ -34,9 +41,11 @@ export function heroFaceDataUrl(avatar, size = 160) {
         resolve(null); // canvas not readable on this browser: plain head instead
       }
     };
+    const pic = avatar?.type === 'animal' ? animalPictureUrl(avatar.id) : null;
     img.onload = done;
     img.onerror = done;
     if (avatar?.type === 'photo' && typeof avatar.data === 'string' && avatar.data.startsWith('data:image/')) img.src = avatar.data;
+    else if (pic) img.src = pic;
     else img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(animalSvg(avatar?.id ?? 'fox').replace('<svg ', `<svg width="${size}" height="${size}" `));
   });
 }
