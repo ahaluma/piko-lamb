@@ -35,6 +35,17 @@ export class EncounterScene extends Phaser.Scene {
     this.maxHelp = 0;
     this.cameras.main.fadeIn(450, 255, 255, 255);
 
+    // The scene is laid out for one screen size. If the device is turned, build it again
+    // (progress inside the task is kept through onProgress).
+    let resizeTimer = null;
+    const onResize = () => {
+      if (this.closed) return;
+      resizeTimer?.remove();
+      resizeTimer = this.time.delayedCall(250, () => this.scene.restart(this.d));
+    };
+    this.scale.on('resize', onResize);
+    this.events.once('shutdown', () => this.scale.off('resize', onResize));
+
     const land = drawLandscape(this, d.region, { river: !!d.edge });
     this.piko = drawSheep(this, -100, H * 0.8, { scale: PIKO_SCALE }).setDepth(H * 0.8);
 
@@ -49,7 +60,10 @@ export class EncounterScene extends Phaser.Scene {
       piko: { say: (k) => this.pikoSay(k) },
       onActivity: () => this.ladder.activity(),
       onMistake: () => this.ladder.mistake(),
-      onProgress: d.onProgress,
+      onProgress: (p) => {
+        d.progress = p;
+        d.onProgress?.(p);
+      },
       onSolved: (r) => this.onSolved(r),
     });
 
@@ -64,7 +78,7 @@ export class EncounterScene extends Phaser.Scene {
 
     this.input.on('pointerdown', () => this.ladder.activity());
     this.input.on('pointerup', () => {
-      if (!this.scale.isFullscreen) ensureFullscreen(this);
+      ensureFullscreen();
     });
 
     this.run();

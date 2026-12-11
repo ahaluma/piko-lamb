@@ -1,0 +1,82 @@
+import { app } from '../app.js';
+import { t, speak } from '../core/i18n.js';
+import { unlockAudio } from '../core/sfx.js';
+import { startGame } from '../game.js';
+import { h, mount, showPage } from './dom.js';
+import { avatarHtml, animalSvg } from './avatars.js';
+import { isIos, isInstalled, canPrompt, promptInstall, onInstallChange } from './install.js';
+
+/**
+ * Landing page (portrait). A child starts by tapping their own picture. That tap is the
+ * user gesture browsers require before sound and speech may play, and before fullscreen.
+ */
+export function renderLanding() {
+  showPage('landing');
+  const profiles = app.profiles();
+
+  const hero = h('div', { class: 'hero', html: pikoSvg() });
+  const title = h('h1', {}, t('ui.title'));
+  const tagline = h('p', { class: 'tagline' }, t('ui.tagline'));
+
+  let players;
+  if (profiles.length === 0) {
+    players = h('p', { class: 'empty' }, t('ui.noProfiles'));
+  } else {
+    players = h(
+      'div',
+      { class: 'players' },
+      profiles.map((p) => {
+        const sleeping = app.timeUpFor(p);
+        return h(
+          'button',
+          {
+            class: `player${sleeping ? ' sleeping' : ''}`,
+            'aria-label': p.name,
+            onclick: () => {
+              if (app.timeUpFor(p)) {
+                unlockAudio();
+                speak('piko.sleeping');
+                return;
+              }
+              startGame(p, { onExit: renderLanding });
+            },
+          },
+          h('span', { class: 'avatar', html: avatarHtml(p.avatar) }),
+          sleeping ? h('span', { class: 'moon', html: moonSvg(), title: t('ui.sleeping') }) : null,
+          h('span', { class: 'name' }, p.name),
+        );
+      }),
+    );
+  }
+
+  const install = h('div', { class: 'install-slot' });
+  const renderInstall = () => {
+    install.replaceChildren();
+    if (isInstalled()) return;
+    if (canPrompt()) install.append(h('button', { class: 'btn secondary', onclick: () => promptInstall() }, t('ui.install')));
+    else if (isIos()) install.append(h('p', { class: 'hint' }, t('ui.installIos')));
+  };
+  renderInstall();
+  onInstallChange(renderInstall);
+
+  const parents = h('button', { class: 'btn link', onclick: () => (location.hash = '#eltern') }, t('ui.forParents'));
+
+  mount(
+    'landing',
+    h('main', { class: 'column' }, hero, title, tagline, profiles.length ? h('h2', { class: 'who' }, t('ui.whoPlays')) : null, players, install, parents),
+  );
+}
+
+function moonSvg() {
+  return '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#3f51b5"/><path d="M24 9a12 12 0 1 0 8 19A10 10 0 1 1 24 9z" fill="#fff59d"/><text x="9" y="16" font-size="9" fill="#fff" font-family="sans-serif">z</text></svg>';
+}
+
+/** Piko on a hill, the same lamb as in the game. */
+function pikoSvg() {
+  const sheep = animalSvg('sheep', 'transparent');
+  return `<svg viewBox="0 0 200 140" aria-hidden="true">
+    <path d="M0 140 Q0 104 100 100 Q200 104 200 140 Z" fill="#7cb342"/>
+    <circle cx="160" cy="30" r="16" fill="#fff176"/>
+    <g transform="translate(55 20) scale(0.9)">${sheep.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>
+  </svg>`;
+}

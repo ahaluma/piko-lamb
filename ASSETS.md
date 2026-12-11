@@ -6,6 +6,7 @@ so the game works offline.
 | Asset | Source | License |
 | --- | --- | --- |
 | All graphics (characters, landscape, props) | Drawn in code: `src/view/draw.js`, `src/view/landscape.js` | Same as this repository |
+| Profile animals, app icons (`public/icons/`) | Drawn in code: `src/ui/avatars.js` (icons rendered from it) | Same as this repository |
 | Sound effects | Synthesised in code: `src/core/sfx.js` | Same as this repository |
 | Voice | The browser's speech synthesis, text from `src/data/lang/` | n/a |
 

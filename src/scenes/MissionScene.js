@@ -40,11 +40,15 @@ export class MissionScene extends Phaser.Scene {
     this.createMarkers();
     this.createPiko();
     this.fitCamera();
+    // Turning the device (or resizing the window) changes the game size: fit the whole map again.
+    const onResize = () => this.fitCamera();
+    this.scale.on('resize', onResize);
+    this.events.once('shutdown', () => this.scale.off('resize', onResize));
 
     this.input.on('pointerdown', () => (this.idle = 0));
     // If the child left fullscreen (for example with a system gesture), the next tap brings it back.
     this.input.on('pointerup', () => {
-      if (!this.scale.isFullscreen) ensureFullscreen(this);
+      ensureFullscreen();
     });
 
     this.scene.launch('Hud');
@@ -481,6 +485,7 @@ export class MissionScene extends Phaser.Scene {
     this.walking = false;
     completeMission(app.learner);
     app.saveLearner();
+    this.mission.state.done = true;
     app.clearMission();
     sfx.fanfare();
     speak(['piko.parents', 'piko.yay']);
@@ -496,15 +501,15 @@ export class MissionScene extends Phaser.Scene {
   }
 
   goHome() {
-    if (!this.finished) this.save();
+    this.save();
     if (this.scene.isActive('Encounter')) this.scene.stop('Encounter');
     globalThis.speechSynthesis?.cancel();
-    this.scene.stop('Hud');
-    this.scene.start('Start');
+    app.onExit();
   }
 
   save() {
-    if (!this.finished) app.saveMission(this.mission);
+    if (this.mission.state.done) return;
+    app.saveMission(this.mission);
   }
 
   // ---------- camera ----------
@@ -524,8 +529,23 @@ export class MissionScene extends Phaser.Scene {
 
   // ---------- loop ----------
 
+  /** The daily play time is used up: Piko gets sleepy and the game ends. The round is kept for tomorrow. */
+  sleepyEnd() {
+    this.finished = true;
+    this.target = null;
+    this.pikoSay('piko.sleepy');
+    this.tweens.add({ targets: this.piko, scaleY: this.piko.scaleY * 0.8, duration: 600, yoyo: true, repeat: 1 });
+    const z = this.add.text(this.piko.x + 20, this.piko.y - 70, 'z z z', { fontFamily: 'sans-serif', fontSize: '28px', color: '#ffffff', stroke: '#5c6bc0', strokeThickness: 5 }).setDepth(9999);
+    this.tweens.add({ targets: z, y: z.y - 40, alpha: 0.3, duration: 1500, yoyo: true, repeat: 1 });
+    this.time.delayedCall(4500, () => this.goHome());
+  }
+
   update(_time, delta) {
     if (this.finished || this.walking || this.inEncounter) return;
+    if (app.timeUp()) {
+      this.sleepyEnd();
+      return;
+    }
     // After a while without a tap, show where to go next.
     this.idle += delta;
     if (this.idle > IDLE_HINT_MS) {

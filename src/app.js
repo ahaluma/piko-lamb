@@ -4,31 +4,97 @@ import meadow from './data/regions/meadow.json';
 import forest from './data/regions/forest.json';
 import { allTaskTypes } from './core/tasks.js';
 import { generateMission } from './core/generator.js';
-import { migrateLearner, createLearner } from './core/learner.js';
+import { migrateLearner } from './core/learner.js';
+import { initialLearner, newProfile } from './core/profiles.js';
+import { addSeconds, isTimeUp } from './core/playtime.js';
 import { randomSeed } from './core/random.js';
-import { load, save, remove } from './core/storage.js';
+import { load, save, remove, device, useMemoryStorage } from './core/storage.js';
 
 /**
- * App state shared by the scenes: content data, the learner model and the saved mission.
+ * App state: content data, the child profiles, and for the child who is playing
+ * the learner model, the saved mission and the play time.
  * Content (missions, regions, skills, task levels, languages) is data under src/data.
+ * Per-child data is stored under keys with the profile id.
  */
 export const app = {
   skills,
   template,
   regions: { meadow, forest },
+  profile: null,
+  guest: false,
   learner: null,
+  playtime: null,
+  onExit: () => {},
 
-  init() {
-    this.learner = migrateLearner(load('learner'), skills);
+  // ---------- profiles (always on the device) ----------
+
+  profiles() {
+    return device.load('profiles', []);
+  },
+
+  saveProfile(profile) {
+    const list = this.profiles();
+    const i = list.findIndex((p) => p.id === profile.id);
+    if (i >= 0) list[i] = profile;
+    else list.push(profile);
+    return device.save('profiles', list);
+  },
+
+  deleteProfile(id) {
+    device.save('profiles', this.profiles().filter((p) => p.id !== id));
+    for (const k of ['learner', 'mission', 'playtime']) device.remove(`${k}.${id}`);
+  },
+
+  resetProgress(id) {
+    device.remove(`learner.${id}`);
+    device.remove(`mission.${id}`);
+  },
+
+  /** Learner model and play time of a profile, for the parent report. */
+  reportFor(profile) {
+    const stored = device.load(`learner.${profile.id}`);
+    return {
+      learner: stored ? migrateLearner(stored, skills) : initialLearner(skills, profile),
+      playtime: device.load(`playtime.${profile.id}`, { days: {} }),
+    };
+  },
+
+  timeUpFor(profile) {
+    return isTimeUp(device.load(`playtime.${profile.id}`), profile.dailyMinutes);
+  },
+
+  // ---------- the child who plays ----------
+
+  /** Selects who plays. A guest (a parent trying the game) leaves no data on the device. */
+  useProfile(profile, { guest = false } = {}) {
+    this.guest = guest;
+    useMemoryStorage(guest);
+    this.profile = profile ?? newProfile('guest');
+    const stored = load(this.key('learner'));
+    this.learner = stored ? migrateLearner(stored, skills) : initialLearner(skills, this.profile);
+    this.playtime = load(this.key('playtime'), { days: {} });
+  },
+
+  key(name) {
+    return `${name}.${this.profile.id}`;
   },
 
   saveLearner() {
-    save('learner', this.learner);
+    save(this.key('learner'), this.learner);
+  },
+
+  addPlaySeconds(seconds) {
+    this.playtime = addSeconds(this.playtime, seconds);
+    save(this.key('playtime'), this.playtime);
+  },
+
+  timeUp() {
+    return !this.guest && isTimeUp(this.playtime, this.profile.dailyMinutes);
   },
 
   /** The child can leave at any time; the running mission is kept and resumed. */
   currentMission() {
-    const saved = load('mission');
+    const saved = load(this.key('mission'));
     if (saved && saved.templateId === template.id) return saved;
     const mission = generateMission({
       template,
@@ -43,17 +109,10 @@ export const app = {
   },
 
   saveMission(mission) {
-    save('mission', mission);
+    save(this.key('mission'), mission);
   },
 
   clearMission() {
-    remove('mission');
-  },
-
-  /** Only reachable from the parent area. */
-  resetAll() {
-    this.learner = createLearner(skills);
-    this.saveLearner();
-    this.clearMission();
+    remove(this.key('mission'));
   },
 };

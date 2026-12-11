@@ -35,3 +35,21 @@ export const sfx = {
   chime: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, { at: i * 0.09, dur: 0.25 })),
   fanfare: () => [523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(f, { at: i * 0.12, dur: 0.3, type: 'triangle' })),
 };
+
+/**
+ * Browsers block sound until the user taps. Call this from a tap handler:
+ * it starts the audio context with a silent sound (needed on iPhone).
+ */
+export function unlockAudio() {
+  const c = audioCtx();
+  if (!c) return;
+  try {
+    const buffer = c.createBuffer(1, 1, 22050);
+    const src = c.createBufferSource();
+    src.buffer = buffer;
+    src.connect(c.destination);
+    src.start(0);
+  } catch {
+    // ignore
+  }
+}

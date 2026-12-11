@@ -1,32 +1,27 @@
-import Phaser from 'phaser';
-import { app } from './app.js';
+import './ui/style.css';
 import { setLanguage } from './core/i18n.js';
 import { languages, defaultLanguage } from './data/lang/index.js';
 import { registerAllTaskTypes } from './tasks/index.js';
-import { StartScene } from './scenes/StartScene.js';
-import { MissionScene } from './scenes/MissionScene.js';
-import { HudScene } from './scenes/HudScene.js';
-import { EncounterScene } from './scenes/EncounterScene.js';
+import { renderLanding } from './ui/landing.js';
+import { renderParents, lockParents } from './ui/parents.js';
+import { preferPortrait } from './view/screen.js';
+import './ui/install.js';
 
 setLanguage(languages[defaultLanguage]);
 registerAllTaskTypes();
-app.init();
 
-const game = new Phaser.Game({
-  type: Phaser.AUTO,
-  parent: 'game',
-  width: 1280,
-  height: 720,
-  backgroundColor: '#9ccc65',
-  // EXPAND keeps 1280x720 as the minimum and fills wider or taller screens without black bars.
-  scale: { mode: Phaser.Scale.EXPAND, autoCenter: Phaser.Scale.CENTER_BOTH },
-  input: { activePointers: 3 },
-  render: { antialias: true },
-  scene: [StartScene, MissionScene, EncounterScene, HudScene],
-});
-
-// Handy for debugging in the browser console.
-globalThis.__piko = { game, app };
+/** Two pages, chosen by the address: '#eltern' is the parent page, anything else the landing page. */
+function route() {
+  if (document.body.classList.contains('mode-game')) return;
+  if (location.hash === '#eltern') renderParents();
+  else {
+    lockParents();
+    renderLanding();
+  }
+}
+window.addEventListener('hashchange', route);
+route();
+preferPortrait();
 
 // Offline: network first, cache as fallback (see public/sw.js). Skipped in dev and where not allowed.
 try {
