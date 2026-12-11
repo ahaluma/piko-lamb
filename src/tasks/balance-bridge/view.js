@@ -20,7 +20,9 @@ export class BalanceBridgeView extends TaskView {
     const { W, H } = this;
     this.pivot = { x: W * 0.5, y: H * 0.64 };
     this.half = W * 0.23; // half the length of the beam
-    this.pileY = H * 0.93;
+    // The things to put in wait right above the seesaw, away from the screen edge (a drag that
+    // starts at the bottom edge can move the whole page on a phone).
+    this.pileY = this.pivot.y - 170;
     this.lines = { thanks: balanceBridge.lines.thanks };
     this.near = []; // items in the near basket
     this.pile = [];
@@ -114,8 +116,8 @@ export class BalanceBridgeView extends TaskView {
 
   buildPile() {
     const ids = this.params.pile;
-    const x0 = this.W * 0.05;
-    const x1 = this.W * 0.34;
+    const x0 = this.W * 0.32;
+    const x1 = this.W * 0.68;
     ids.forEach((id, i) => {
       const home = { x: x0 + ((x1 - x0) * i) / Math.max(1, ids.length - 1), y: this.pileY - (i % 2) * 34 };
       this.spawn(id, home, i * 70);
