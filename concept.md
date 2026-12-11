@@ -14,6 +14,10 @@ Piko the Lamb is a browser game that helps children aged 3 to 6 build a deeper u
 
 Piko the lamb cheerfully wanders off, and the child brings him back to his parents. Every round is short, with a new path network and a new region.
 
+**Start of a round:** Piko tells the story in three very short spoken sentences ("Oh no! Piko got lost." – "There are Mama and Papa. They are waiting for Piko." – "Tap here, then Piko walks!"), while the parents light up and a hand taps the first place. A resumed round gets one short reminder. Any tap ends the intro.
+
+**End of a round:** joy and hearts, the parents thank the child by name, Piko says thank you, and everybody waves goodbye before the game returns to the start page.
+
 Piko is also the child's friend and helper. He:
 
 - counts along,

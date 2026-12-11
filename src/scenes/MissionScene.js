@@ -7,7 +7,7 @@ import { speak } from '../core/i18n.js';
 import { sfx } from '../core/sfx.js';
 import { ensureFullscreen } from '../view/screen.js';
 import { toScreen, toGrid, TILE_W, TILE_H } from '../view/iso.js';
-import { drawSheep, drawSource, drawSignpost, drawGuard, drawToken, heart, ring, wiggle } from '../view/draw.js';
+import { drawSheep, drawSource, drawSignpost, drawGuard, drawToken, heart, ring, wiggle, pulse, tapHand } from '../view/draw.js';
 
 const WALK_SPEED = 0.2; // px per ms
 const IDLE_HINT_MS = 9000;
@@ -54,6 +54,83 @@ export class MissionScene extends Phaser.Scene {
     this.scene.launch('Hud');
     this.scene.bringToTop('Hud');
     this.time.delayedCall(500, () => this.arrive(null));
+    this.time.delayedCall(1200, () => this.intro());
+  }
+
+  // ---------- intro ----------
+
+  /**
+   * At the start of a new round Piko tells the story in a few short spoken sentences and a
+   * hand shows where to tap. A resumed round gets one short reminder. A tap ends the intro.
+   */
+  intro() {
+    if (this.finished || this.inEncounter || this.walking) return;
+    const next = this.nextPlace();
+    const steps = this.mission.state.introDone
+      ? [(done) => this.introParents('intro.again', done), (done) => this.introTap(null, done, next)]
+      : [
+          (done) => this.introLost(done),
+          (done) => this.introParents('intro.parents', done),
+          (done) => this.introTap('intro.tap', done, next),
+        ];
+    steps.push((done) => {
+      this.idle = 0; // the idle hint starts counting after the intro
+      done();
+    });
+    this.mission.state.introDone = true;
+    this.save();
+    this.stopIntro = this.sequence(steps);
+  }
+
+  /**
+   * Runs spoken steps one after another. Each step gets a callback for when its speech has
+   * ended; after at most 7 s the next step starts anyway (some devices have no voice).
+   * Returns a function that stops the remaining steps.
+   */
+  sequence(steps, { gap = 400 } = {}) {
+    let stopped = false;
+    const run = (i) => {
+      if (stopped || i >= steps.length) return;
+      let done = false;
+      const next = () => {
+        if (done || stopped) return;
+        done = true;
+        fallback.remove();
+        this.time.delayedCall(gap, () => run(i + 1));
+      };
+      const fallback = this.time.delayedCall(7000, next);
+      steps[i](next);
+    };
+    run(0);
+    return () => (stopped = true);
+  }
+
+  introLost(onEnd) {
+    speak('intro.lost', { interrupt: false, onEnd });
+    // Piko looks left and right.
+    const s = Math.abs(this.piko.scaleX);
+    this.tweens.add({ targets: this.piko, scaleX: { from: s, to: -s }, duration: 160, yoyo: true, repeat: 2, hold: 350, onComplete: () => (this.piko.scaleX = s) });
+    wiggle(this, this.piko, { angle: 6, repeat: 3 });
+  }
+
+  introParents(key, onEnd) {
+    speak(key, { interrupt: false, onEnd });
+    const g = this.pos(this.mission.goal);
+    ring(this, g.x, g.y, { color: 0xffffff, repeat: 3 });
+    this.parents.forEach((p) => pulse(this, p, { scale: 1.12, repeat: 2 }));
+    this.time.delayedCall(400, () => heart(this, g.x, g.y - 90).setDepth(9000));
+  }
+
+  introTap(key, onEnd, next) {
+    if (key) speak(key, { interrupt: false, onEnd });
+    else onEnd();
+    if (next) tapHand(this, next.x, next.y, { taps: key ? 3 : 2 });
+  }
+
+  /** Screen position of the next place on the way to the goal. */
+  nextPlace() {
+    const path = this.graph.findPath(this.pikoAt, this.mission.goal, { solved: this.solved });
+    return path && path.length > 1 ? this.pos(path[1]) : null;
   }
 
   pos(id) {
@@ -336,6 +413,7 @@ export class MissionScene extends Phaser.Scene {
 
   onPlaceTap(id) {
     if (this.finished || this.inEncounter) return;
+    this.stopIntro?.();
     sfx.tap();
     if (id === this.pikoAt && !this.walking) {
       this.arrive(null);
@@ -479,25 +557,57 @@ export class MissionScene extends Phaser.Scene {
 
   // ---------- end of the round ----------
 
+  /** Piko is home: joy, the parents and Piko say thank you, everybody waves goodbye. */
   finish() {
     if (this.finished) return;
     this.finished = true;
     this.walking = false;
+    this.stopIntro?.();
     completeMission(app.learner);
     app.saveLearner();
     this.mission.state.done = true;
     app.clearMission();
     sfx.fanfare();
-    speak(['piko.parents', 'piko.yay']);
     const g = this.pos(this.mission.goal);
     this.cameras.main.pan(g.x, g.y - 50, 900, 'Sine.easeInOut');
     this.cameras.main.zoomTo(Math.min(2, this.cameras.main.zoom * 2), 900, 'Sine.easeInOut');
-    [...this.parents, this.piko].forEach((s, i) => this.tweens.add({ targets: s, y: s.y - 30, duration: 220, delay: i * 90, yoyo: true, repeat: 5 }));
-    for (let i = 0; i < 9; i++) {
-      const h = heart(this, g.x + (i - 4) * 22, g.y - 90).setDepth(9999);
-      this.tweens.add({ targets: h, y: h.y - 120 - (i % 3) * 30, alpha: 0, delay: i * 150, duration: 1400, onComplete: () => h.destroy() });
-    }
-    this.time.delayedCall(4500, () => this.goHome());
+    const family = [...this.parents, this.piko];
+    const jump = (targets, repeat = 3) =>
+      targets.forEach((t, i) => this.tweens.add({ targets: t, y: t.y - 30, duration: 220, delay: i * 90, yoyo: true, repeat }));
+    const hearts = (n = 9) => {
+      for (let i = 0; i < n; i++) {
+        const h = heart(this, g.x + (i - (n - 1) / 2) * 22, g.y - 90).setDepth(9999);
+        this.tweens.add({ targets: h, y: h.y - 120 - (i % 3) * 30, alpha: 0, delay: i * 150, duration: 1400, onComplete: () => h.destroy() });
+      }
+    };
+    const name = app.guest ? '' : app.profile?.name;
+    this.sequence(
+      [
+        (done) => {
+          speak(['piko.parents', 'piko.yay'], { onEnd: done });
+          jump(family, 5);
+          hearts();
+        },
+        (done) => {
+          speak(name ? { key: 'end.parentsThanksName', params: { name } } : 'end.parentsThanks', { interrupt: false, onEnd: done });
+          this.parents.forEach((p) => pulse(this, p, { scale: 1.1, repeat: 2 }));
+          hearts(5);
+        },
+        (done) => {
+          speak('end.pikoThanks', { interrupt: false, onEnd: done });
+          jump([this.piko], 2);
+        },
+        (done) => {
+          speak('end.bye', { interrupt: false, onEnd: done });
+          family.forEach((t, i) => this.tweens.add({ targets: t, angle: { from: -10, to: 10 }, duration: 260, delay: i * 80, yoyo: true, repeat: 4, onComplete: () => (t.angle = 0) }));
+        },
+        () => {
+          this.cameras.main.fadeOut(700, 255, 255, 255);
+          this.time.delayedCall(800, () => this.goHome());
+        },
+      ],
+      { gap: 300 },
+    );
   }
 
   goHome() {
@@ -532,6 +642,7 @@ export class MissionScene extends Phaser.Scene {
   /** The daily play time is used up: Piko gets sleepy and the game ends. The round is kept for tomorrow. */
   sleepyEnd() {
     this.finished = true;
+    this.stopIntro?.();
     this.target = null;
     this.pikoSay('piko.sleepy');
     this.tweens.add({ targets: this.piko, scaleY: this.piko.scaleY * 0.8, duration: 600, yoyo: true, repeat: 1 });

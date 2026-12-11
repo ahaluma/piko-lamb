@@ -199,8 +199,10 @@ export function wiggle(scene, target, { angle = 8, repeat = 2 } = {}) {
 }
 
 export function pulse(scene, target, { scale = 1.2, repeat = 1 } = {}) {
-  const base = target.scaleX;
-  scene.tweens.add({ targets: target, scale: base * scale, duration: 220, yoyo: true, repeat, onComplete: () => target.setScale(base) });
+  // scaleX and scaleY separately: a mirrored sprite (negative scaleX) must not turn upside down.
+  const sx = target.scaleX;
+  const sy = target.scaleY;
+  scene.tweens.add({ targets: target, scaleX: sx * scale, scaleY: sy * scale, duration: 220, yoyo: true, repeat, onComplete: () => target.setScale(sx, sy) });
 }
 
 /** A glowing ring on the ground to show where to tap. */
@@ -209,4 +211,33 @@ export function ring(scene, x, y, { color = 0xfff59d, repeat = 2 } = {}) {
   r.setDepth(5000);
   scene.tweens.add({ targets: r, scale: 1.8, alpha: 0, duration: 700, repeat, onComplete: () => r.destroy() });
   return r;
+}
+
+/** A pointing hand that taps on (x, y), to show the child what to do. */
+export function tapHand(scene, x, y, { taps = 3 } = {}) {
+  const c = scene.add.container(x + 6, y + 6).setDepth(9000);
+  const g = scene.add.graphics();
+  g.lineStyle(4, 0x5d4037, 1);
+  g.fillStyle(0xffe0b2, 1);
+  g.fillRoundedRect(-9, 0, 18, 44, 9); // finger
+  g.strokeRoundedRect(-9, 0, 18, 44, 9);
+  g.fillRoundedRect(-14, 30, 44, 46, 16); // palm
+  g.strokeRoundedRect(-14, 30, 44, 46, 16);
+  g.fillRoundedRect(-9, 24, 18, 22, 8); // finger again, over the palm edge
+  c.add(g);
+  c.setAngle(-20);
+  c.setAlpha(0);
+  scene.tweens.add({ targets: c, alpha: 1, duration: 250 });
+  scene.tweens.add({
+    targets: c,
+    y: y + 18,
+    duration: 260,
+    yoyo: true,
+    repeat: taps - 1,
+    delay: 250,
+    hold: 120,
+    onYoyo: () => ring(scene, x, y + 4, { repeat: 0 }),
+    onComplete: () => scene.tweens.add({ targets: c, alpha: 0, duration: 300, onComplete: () => c.destroy() }),
+  });
+  return c;
 }
