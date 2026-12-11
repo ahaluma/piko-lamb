@@ -28,10 +28,10 @@ browser cannot run the unbuilt source.
 
 ## Pages and profiles
 
-- **Landing page** (portrait): Piko, "who plays?" and one big round picture per child.
+- **Landing page** (portrait in a browser, landscape in the installed app): Piko, "who plays?" and one big round picture per child.
   Tapping the picture starts the game. That tap is also the user gesture that browsers need
   before they allow sound, speech and fullscreen.
-- **Parent page** (`#eltern`, portrait, behind a multiplication question): create and edit child
+- **Parent page** (`#eltern`, portrait in a browser, landscape in the installed app, behind a multiplication question): create and edit child
   profiles (name, age, gender, picture: an animal or a photo, counts safely up to, play minutes
   per day), a learning report per child, "play yourself" (a guest round that saves nothing),
   install as app, and technical notes.
