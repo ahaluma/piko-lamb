@@ -15,6 +15,8 @@ import { drawSheep, drawSource, drawSignpost, drawGuard, drawToken, heart, ring,
 
 const WALK_SPEED = 0.2; // px per ms
 const IDLE_HINT_MS = 9000;
+const ZOOM_MS = 650; // the map camera moving in on a place, and out again
+const ZOOM_IN = 2.4;
 const GATE_STEP = 64; // px: stand this far in front of a closed gate, and go this far through it
 
 /**
@@ -620,8 +622,13 @@ export class MissionScene extends Phaser.Scene {
     const edge = this.mission.edges.find((e) => e.taskId === taskId);
     // A little "something is here" moment on the map, then the scene opens.
     this.tweens.add({ targets: this.piko.body, y: -14, duration: 140, yoyo: true }); // a little hop instead of a word
-    this.cameras.main.fadeOut(450, 255, 255, 255);
-    this.cameras.main.once('camerafadeoutcomplete', () => {
+    // The map camera moves in on the place, then the picture goes dark and the scene opens.
+    const cam = this.cameras.main;
+    const focus = this.taskFocus(taskId);
+    cam.pan(focus.x, focus.y, ZOOM_MS, 'Sine.easeInOut');
+    cam.zoomTo(cam.zoom * ZOOM_IN, ZOOM_MS, 'Sine.easeIn');
+    this.time.delayedCall(ZOOM_MS - 250, () => cam.fadeOut(250, 38, 50, 56));
+    cam.once('camerafadeoutcomplete', () => {
       this.scene.sleep();
       this.scene.launch('Encounter', {
         task,
@@ -640,11 +647,31 @@ export class MissionScene extends Phaser.Scene {
     });
   }
 
+  /** The middle of a task's place on the map: the gate, or the middle of the bridge. */
+  taskFocus(taskId) {
+    const node = this.mission.nodes.find((n) => n.taskId === taskId);
+    if (node) return this.pos(node.id);
+    const e = this.mission.edges.find((x) => x.taskId === taskId);
+    const a = this.pos(e.from);
+    const b = this.pos(e.to);
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  }
+
   closeEncounter(taskId, { solved }) {
     this.scene.stop('Encounter');
     this.scene.wake();
     this.inEncounter = false;
-    this.cameras.main.fadeIn(450, 255, 255, 255);
+    // Back on the map close to the place, then the camera moves out to the whole map again.
+    const cam = this.cameras.main;
+    const focus = this.taskFocus(taskId);
+    const base = this.baseView;
+    cam.setZoom(base.zoom * ZOOM_IN);
+    cam.centerOn(focus.x, focus.y);
+    cam.fadeIn(300, 38, 50, 56);
+    this.time.delayedCall(250, () => {
+      cam.pan(base.x, base.y, ZOOM_MS + 150, 'Sine.easeInOut');
+      cam.zoomTo(base.zoom, ZOOM_MS + 150, 'Sine.easeOut');
+    });
     if (solved) {
       this.solved.add(taskId);
       this.mission.state.solved = [...this.solved];
@@ -808,8 +835,9 @@ export class MissionScene extends Phaser.Scene {
     const maxY = Math.max(...pts.map((p) => p.y)) + 70;
     const { width: W, height: H } = this.scale;
     const cam = this.cameras.main;
-    cam.setZoom(Math.min(1.4, W / (maxX - minX + 60), H / (maxY - minY + 60)));
-    cam.centerOn((minX + maxX) / 2, (minY + maxY) / 2);
+    this.baseView = { zoom: Math.min(1.4, W / (maxX - minX + 60), H / (maxY - minY + 60)), x: (minX + maxX) / 2, y: (minY + maxY) / 2 };
+    cam.setZoom(this.baseView.zoom);
+    cam.centerOn(this.baseView.x, this.baseView.y);
   }
 
   // ---------- loop ----------
