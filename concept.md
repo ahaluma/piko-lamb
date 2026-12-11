@@ -116,7 +116,7 @@ The graph is generated for every round from the learner model. It is a chain of 
 - **station:** a guard on the way, with a source (tree, bush) beside it.
 - **choice:** a crossing with a signpost. The **short route** has fewer places and a task at the child's level (a bridge or a guard right on the way). The **detour** goes out to one side, has at least two places more, and an easier task. Both meet again at a junction.
 
-A growth table in the mission template (data) says which segments a round has, by finished rounds: one station, then one choice, then two or three segments. If the child needed a lot of help in the last tasks, the next round is one step smaller. Each generated round is checked (short route has fewer places and is shorter, its task is not easier than the detour's, places keep their distance, paths don't cross, rivers only cross their own bridge); a round that fails is generated again.
+A growth table in the mission template (data) says which segments a round has, by finished rounds: one station, then one choice, then two or three segments. Older children start bigger (`startByAge`): up to 4 years one obstacle, at 5 two, from 6 three; from there the round grows with the finished rounds. If the child needed a lot of help in the last tasks, the next round is one step smaller. Each generated round is checked (short route has fewer places and is shorter, its task is not easier than the detour's, places keep their distance, paths don't cross, rivers only cross their own bridge); a round that fails is generated again.
 
 ### Graph
 

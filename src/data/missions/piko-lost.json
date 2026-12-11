@@ -14,6 +14,10 @@
     "hard": 0,
     "easy": -1
   },
+  "startByAge": {
+    "5": 2,
+    "6": 3
+  },
   "growth": [
     {
       "minMissions": 0,
