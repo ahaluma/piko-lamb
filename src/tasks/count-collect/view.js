@@ -17,9 +17,15 @@ const DOT_POS = {
   6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]],
 };
 
+const FONT = 'Arial Rounded MT Bold, Arial, sans-serif';
+
 /**
  * Count and collect, scene view: the guard at the gate asks for N items,
  * the tree appears, and the child drags items onto the tray.
+ *
+ * The same view serves two more task types (see logic.js):
+ * - `prefilled` (complete): some items already lie on the tray; the child brings the rest.
+ * - `numeral` (digit and amount): the bubble shows the digit; small dots appear only as help.
  */
 export class CountCollectView extends TaskView {
   constructor(scene, ctx) {
@@ -39,6 +45,7 @@ export class CountCollectView extends TaskView {
     this.buildBubble();
     this.buildTray();
     this.items = [];
+    this.buildPrefilled();
     this.setInput(false);
   }
 
@@ -83,11 +90,25 @@ export class CountCollectView extends TaskView {
     g.fillRoundedRect(-106, -84, 212, 160, 30);
     g.fillTriangle(10, 70, 50, 70, 46, 112);
     this.bubble.add(g);
-    this.dots = (DOT_POS[this.params.count] ?? DOT_POS[6]).map(([dx, dy]) => {
-      const d = scene.add.circle(dx * 44, -4 + dy * 40, 19, 0x5d4037);
-      this.bubble.add(d);
-      return d;
-    });
+    if (this.params.numeral) {
+      // The digit, big; a row of small dots below it shows up only as help.
+      this.digit = scene.add
+        .text(0, -18, String(this.params.count), { fontFamily: FONT, fontSize: '96px', fontStyle: 'bold', color: '#5d4037' })
+        .setOrigin(0.5);
+      this.bubble.add(this.digit);
+      const n = this.params.count;
+      this.dots = Array.from({ length: n }, (_, i) => {
+        const d = scene.add.circle((i - (n - 1) / 2) * 28, 52, 10, 0x5d4037).setAlpha(0);
+        this.bubble.add(d);
+        return d;
+      });
+    } else {
+      this.dots = (DOT_POS[this.params.count] ?? DOT_POS[6]).map(([dx, dy]) => {
+        const d = scene.add.circle(dx * 44, -4 + dy * 40, 19, 0x5d4037);
+        this.bubble.add(d);
+        return d;
+      });
+    }
     this.bubble.setScale(0);
   }
 
@@ -96,7 +117,7 @@ export class CountCollectView extends TaskView {
     this.tray?.destroy();
     const n = this.params.count;
     const slot = n >= 5 ? SLOT - 10 : SLOT;
-    const w = this.slots ? n * slot + 30 : Math.max(4, Math.min(this.params.items, n + 2)) * ROW + 40;
+    const w = this.slots ? n * slot + 30 : Math.max(4, Math.min(this.params.items + (this.params.prefilled ?? 0), n + 2)) * ROW + 40;
     this.trayW = w;
     // Keep a long tray clear of the tree on the left and the guard on the right.
     const minX = this.treePos.x + 170 + w / 2;
@@ -124,6 +145,16 @@ export class CountCollectView extends TaskView {
         );
         this.slotSpots.push({ x: this.trayPos.x + sx, y: this.trayPos.y });
       }
+    }
+  }
+
+  /** Items that already lie on the tray (complete). They stay there; the child adds the rest. */
+  buildPrefilled() {
+    const k = this.params.prefilled ?? 0;
+    for (let i = 0; i < k; i++) {
+      const spot = this.slots ? this.slotSpots[i] : this.rowSpot(i);
+      const obj = drawItem(this.scene, spot.x, spot.y, this.params.item, ITEM_R).setDepth(this.trayPos.y + 1).setScale(0);
+      this.items.push({ obj, home: spot, slot: this.slots ? i : -1, inTray: true, fixed: true });
     }
   }
 
@@ -158,10 +189,33 @@ export class CountCollectView extends TaskView {
   async intro() {
     wiggle(this.scene, this.guard, { angle: 6, repeat: 3 });
     this.scene.tweens.add({ targets: this.bubble, scale: 1, duration: 400, ease: 'Back.easeOut' });
-    speak(this.guardLine('guard.request', 'guard.requestOne'));
+    speak(this.requestLine());
     await this.wait(2400);
+    const fixed = this.items.filter((i) => i.fixed);
+    if (fixed.length) {
+      // The items on the tray appear and are counted, so the child can count on from there.
+      await this.sequence(
+        fixed.map((it, i) => () => {
+          this.scene.tweens.add({ targets: it.obj, scale: 1, duration: 250, ease: 'Back.easeOut' });
+          speakNumber(i + 1);
+        }),
+        650,
+      );
+      this.updateDots();
+      speak('guard.completeRest');
+      await this.wait(600);
+    }
     this.showTree();
     await this.wait(1100);
+  }
+
+  /** The first request. With a digit (numeral) the number is only said on the easiest level. */
+  requestLine() {
+    if (this.params.numeral && !this.params.sayNumber) {
+      return { key: 'guard.requestNumeral', params: { items: { key: `item.${this.params.item.id}.many` } } };
+    }
+    if (this.params.prefilled) return this.guardLine('guard.requestComplete', 'guard.requestOne');
+    return this.guardLine('guard.request', 'guard.requestOne');
   }
 
   activate() {
@@ -188,7 +242,7 @@ export class CountCollectView extends TaskView {
   }
 
   setInput(on) {
-    for (const it of this.items) if (it.obj.input) it.obj.input.enabled = on && !this.solved;
+    for (const it of this.items) if (it.obj.input && !it.fixed) it.obj.input.enabled = on && !this.solved;
     if (this.guard.input) this.guard.input.enabled = on && !this.solved;
   }
 
@@ -206,6 +260,7 @@ export class CountCollectView extends TaskView {
   }
 
   sendHome(item, bounce = false) {
+    if (item.fixed) return;
     item.inTray = false;
     item.slot = -1;
     item.obj.setDepth(this.treePos.y + 10);
@@ -363,6 +418,8 @@ export class CountCollectView extends TaskView {
     if (this.solved || this.busy) return;
     const loose = this.items.filter((i) => !i.inTray);
     if (level === 1) {
+      // Digit: the dots under it come in, so the amount can also be seen.
+      if (this.params.numeral) this.dots.forEach((d, i) => this.scene.tweens.add({ targets: d, alpha: 1, duration: 200, delay: i * 120 }));
       loose.forEach((it, i) => this.scene.time.delayedCall(i * 90, () => wiggle(this.scene, it.obj)));
       this.dots.forEach((d) => pulse(this.scene, d, { scale: 1.4 }));
       ring(this.scene, this.trayPos.x, this.trayPos.y + 10, { repeat: 2 }).setScale(2);

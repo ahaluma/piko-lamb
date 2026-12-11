@@ -163,7 +163,39 @@ export function drawSignpost(scene, x, y, directions) {
 }
 
 /** A plank token for pattern tasks: colored plank with a shape symbol (so color is not the only cue). */
+const PLANK_DOTS = {
+  1: [[0, 0]],
+  2: [[-1, -1], [1, 1]],
+  3: [[-1, -1], [0, 0], [1, 1]],
+  4: [[-1, -1], [1, -1], [-1, 1], [1, 1]],
+  5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]],
+};
+
+/** A wooden plank with a number on it: dots (like a die) or the digit. */
+function drawNumberToken(scene, x, y, token, size) {
+  const c = scene.add.container(x, y);
+  const g = scene.add.graphics();
+  const h = size / 2;
+  g.fillStyle(0x6d4c41, 1);
+  g.fillRoundedRect(-h - 2, -h + 2, size + 4, size + 4, 8);
+  g.fillStyle(0xffe0b2, 1);
+  g.fillRoundedRect(-h, -h, size, size, 8);
+  c.add(g);
+  if (token.dots && PLANK_DOTS[token.number]) {
+    g.fillStyle(0x5d4037, 1);
+    for (const [dx, dy] of PLANK_DOTS[token.number]) g.fillCircle(dx * size * 0.26, dy * size * 0.26, size * 0.1);
+  } else {
+    c.add(
+      scene.add
+        .text(0, 1, String(token.number), { fontFamily: 'Arial Rounded MT Bold, Arial, sans-serif', fontSize: `${Math.round(size * 0.62)}px`, fontStyle: 'bold', color: '#5d4037' })
+        .setOrigin(0.5),
+    );
+  }
+  return c;
+}
+
 export function drawToken(scene, x, y, token, size = 46) {
+  if (token.number) return drawNumberToken(scene, x, y, token, size);
   const c = scene.add.container(x, y);
   const g = scene.add.graphics();
   const h = size / 2;

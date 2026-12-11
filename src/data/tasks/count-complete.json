@@ -1,0 +1,7 @@
+{
+  "levels": {
+    "1": { "min": 3, "max": 4, "preMin": 1, "preMax": 2, "slots": true, "extra": 2 },
+    "2": { "min": 4, "max": 6, "preMin": 2, "preMax": 4, "slots": true, "extra": 2 },
+    "3": { "min": 5, "max": 6, "preMin": 2, "preMax": 4, "slots": false, "extra": 3 }
+  }
+}
