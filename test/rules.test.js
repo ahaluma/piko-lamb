@@ -260,3 +260,39 @@ describe('bridges', () => {
     expect(methodBody(code, 'onBridgeTap')).toMatch(/onPlaceTap\(end, edge\.taskId\)/);
   });
 });
+
+describe('pointing', () => {
+  /** The full text of every call `name(...)` in a source file (balanced parentheses). */
+  function calls(code, name) {
+    const out = [];
+    let i = code.indexOf(`${name}(`);
+    while (i >= 0) {
+      let depth = 0;
+      let j = i + name.length;
+      for (; j < code.length; j++) {
+        if (code[j] === '(') depth++;
+        else if (code[j] === ')' && --depth === 0) break;
+      }
+      out.push(code.slice(i, j + 1));
+      i = code.indexOf(`${name}(`, j);
+    }
+    return out;
+  }
+
+  it('26: every helper has a pointer and points at what its lines talk about', () => {
+    for (const path of VIEWS) {
+      const code = src(path);
+      if (path.includes('number-bridge')) continue; // uses the pattern bridge's keeper and lines
+      expect(code, path).toMatch(/this\.pointer = new Pointer\(/);
+      const said = [...calls(code, 'this.keeperSay'), ...calls(code, 'this.helperSay')].filter((c) => !/^this\.\w+Say\(key/.test(c));
+      expect(said.length, path).toBeGreaterThan(0);
+      for (const c of said) {
+        if (/helper\.hello|lines\.thanks|guard\.thanks/.test(c)) continue;
+        expect(c, `${path}: ${c}`).toMatch(/point: /);
+      }
+      // The guard's own lines go through helperSay, never straight to speak().
+      expect(calls(code, 'speak').filter((c) => /guard\.(request|want|more|less|complete)/.test(c)), path).toEqual([]);
+    }
+    expect(methodBody(src('src/tasks/TaskView.js'), 'helperSay')).toMatch(/onStart: \(\) => this\.pointer\.show\(point\)/);
+  });
+});

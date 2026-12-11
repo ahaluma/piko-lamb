@@ -3,6 +3,7 @@ import { countCollect } from './logic.js';
 import { drawGuard, drawItem, drawSource, makeHit, wiggle, pulse, ring, heart } from '../../view/draw.js';
 import { speak, speakNumber, digits } from '../../core/i18n.js';
 import { sfx } from '../../core/sfx.js';
+import { Pointer } from '../../view/pointer.js';
 
 const SLOT = 84;
 const ROW = 62;
@@ -42,6 +43,7 @@ export class CountCollectView extends TaskView {
     this.guard = drawGuard(scene, this.guardPos.x, this.guardPos.y, def).setScale(2.1).setDepth(this.guardPos.y);
     makeHit(this.guard, 60, { offsetY: -45 });
     this.guard.on('pointerdown', () => this.onGuardTap());
+    this.pointer = new Pointer(scene, this.guard, { offsetY: -120 });
     this.buildBubble();
     this.buildTray();
     this.items = [];
@@ -189,7 +191,7 @@ export class CountCollectView extends TaskView {
   async intro() {
     wiggle(this.scene, this.guard, { angle: 6, repeat: 3 });
     this.scene.tweens.add({ targets: this.bubble, scale: 1, duration: 400, ease: 'Back.easeOut' });
-    speak(this.requestLine());
+    this.helperSay(this.requestLine(), { point: () => (this.params.numeral ? [this.bubblePoint()] : [this.bubblePoint(), this.trayPoint()]) });
     await this.wait(2400);
     const fixed = this.items.filter((i) => i.fixed);
     if (fixed.length) {
@@ -202,7 +204,7 @@ export class CountCollectView extends TaskView {
         650,
       );
       this.updateDots();
-      speak('guard.completeRest');
+      this.helperSay('guard.completeRest', { point: () => [this.trayPoint()] });
       await this.wait(600);
     }
     this.showTree();
@@ -236,6 +238,15 @@ export class CountCollectView extends TaskView {
   }
 
   // ---------- state helpers ----------
+
+  /** What the pointer shows: the amount in the bubble, the tray. */
+  bubblePoint() {
+    return { x: this.bubble.x, y: this.bubble.y, r: 80 };
+  }
+
+  trayPoint() {
+    return { x: this.trayPos.x, y: this.trayPos.y, r: 40 };
+  }
 
   trayItems() {
     return this.items.filter((i) => i.inTray);
@@ -356,7 +367,7 @@ export class CountCollectView extends TaskView {
     if (!this.trayItems().length) {
       wiggle(this.scene, this.guard);
       this.dots.forEach((d) => pulse(this.scene, d));
-      speak(this.guardLine('guard.want', 'guard.wantOne'));
+      this.helperSay(this.guardLine('guard.want', 'guard.wantOne'), { point: () => [this.bubblePoint(), this.trayPoint()] });
       return;
     }
     this.guardCounts();
@@ -383,11 +394,11 @@ export class CountCollectView extends TaskView {
     this.mistake();
     if (result === 'less') {
       // Too many: the extra items jump back to the tree.
-      speak(this.guardLine('guard.less', 'guard.lessOne'));
+      this.helperSay(this.guardLine('guard.less', 'guard.lessOne'), { point: () => [this.trayPoint()] });
       given.slice(this.params.count).forEach((it) => this.sendHome(it, true));
     } else {
       // Too few: the dots that are still dark blink.
-      speak(this.guardLine('guard.more', 'guard.want'));
+      this.helperSay(this.guardLine('guard.more', 'guard.want'), { point: () => [this.trayPoint()] });
       this.dots.slice(given.length).forEach((d) => pulse(this.scene, d, { scale: 1.5, repeat: 2 }));
     }
     this.scene.time.delayedCall(800, () => (this.busy = false));
@@ -424,7 +435,7 @@ export class CountCollectView extends TaskView {
       loose.forEach((it, i) => this.scene.time.delayedCall(i * 90, () => wiggle(this.scene, it.obj)));
       this.dots.forEach((d) => pulse(this.scene, d, { scale: 1.4 }));
       ring(this.scene, this.trayPos.x, this.trayPos.y + 10, { repeat: 2 }).setScale(2);
-      speak(this.guardLine('guard.want', 'guard.wantOne'));
+      this.helperSay(this.guardLine('guard.want', 'guard.wantOne'), { point: () => [this.bubblePoint(), this.trayPoint()] });
     } else if (level === 2) {
       if (!this.slots) {
         // Simplify: the tray gets exactly as many slots as the guard wants.
