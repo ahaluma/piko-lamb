@@ -4,6 +4,7 @@ import { MissionScene } from './scenes/MissionScene.js';
 import { EncounterScene } from './scenes/EncounterScene.js';
 import { HudScene } from './scenes/HudScene.js';
 import { enterGameScreen, leaveGameScreen } from './view/screen.js';
+import { watchOrientation } from './view/rotate.js';
 import { unlockAudio } from './core/sfx.js';
 import { speak, stopSpeech } from './core/i18n.js';
 import { useLanguage, useUiLanguage, uiLanguage } from './ui/language.js';
@@ -54,6 +55,7 @@ function launch() {
       scene: [MissionScene, EncounterScene, HudScene],
     });
     globalThis.__piko = { game, app };
+    watchOrientation(() => game);
   } else {
     game.scale.refresh();
     game.scene.start('Mission');
