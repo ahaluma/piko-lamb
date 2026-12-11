@@ -41,8 +41,11 @@ export class EncounterScene extends Phaser.Scene {
     // The scene is laid out for one screen size. If the device is turned, build it again
     // (progress inside the task is kept through onProgress).
     let resizeTimer = null;
-    const onResize = () => {
+    const builtFor = { w: this.scale.width, h: this.scale.height };
+    const onResize = (size) => {
       if (this.closed) return;
+      // Only a real change of size: a refresh with the same size must not start the scene again.
+      if (Math.round(size.width) === Math.round(builtFor.w) && Math.round(size.height) === Math.round(builtFor.h)) return;
       resizeTimer?.remove();
       resizeTimer = this.time.delayedCall(250, () => this.scene.restart(this.d));
     };
