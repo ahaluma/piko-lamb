@@ -26,29 +26,36 @@ export function numberWord(n) {
 
 /**
  * Speaks a key, or a list of keys as one utterance. An entry can be { key, params }.
- * Never throws.
+ * onEnd is called when speaking ended (or right away when there is no speech). Never throws.
  */
-export function speak(keys, { rate = 0.9, pitch = 1.3, interrupt = true } = {}) {
+export function speak(keys, { rate = 0.9, pitch = 1.3, interrupt = true, onEnd } = {}) {
   const list = (Array.isArray(keys) ? keys : [keys]).map((k) => (typeof k === 'string' ? { key: k } : k));
   if (list.length === 1 && !list[0].params && audio[list[0].key]) {
     try {
-      new Audio(audio[list[0].key]).play();
+      const a = new Audio(audio[list[0].key]);
+      if (onEnd) a.onended = onEnd;
+      a.play();
     } catch {
-      // ignore
+      onEnd?.();
     }
     return;
   }
   try {
     const synth = globalThis.speechSynthesis;
-    if (!synth) return;
+    if (!synth) return onEnd?.();
     if (interrupt) synth.cancel();
     const u = new SpeechSynthesisUtterance(list.map((k) => t(k.key, k.params)).join(' '));
     u.lang = voiceLang;
     u.rate = rate;
     u.pitch = pitch;
+    if (onEnd) {
+      u.onend = onEnd;
+      u.onerror = onEnd;
+    }
     synth.speak(u);
   } catch {
     // no speech available
+    onEnd?.();
   }
 }
 
