@@ -203,7 +203,7 @@ export class PatternBridgeView extends TaskView {
       this.scene.time.delayedCall(300 + k * 100, () => this.scene.tweens.add({ targets: this.planks.get(i), y: this.spots[i].y - 16, duration: 130, yoyo: true })),
     );
     this.scene.time.delayedCall(500 + order.length * 100, () => {
-      this.keeperSay(this.lines.thanks);
+      this.keeperSay(this.lines.thanks, { flush: true });
       this.busy = false;
       this.scene.time.delayedCall(900, () => this.ctx.onSolved({ mistakes: this.mistakes }));
     });

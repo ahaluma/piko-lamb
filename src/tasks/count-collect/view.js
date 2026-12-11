@@ -398,7 +398,8 @@ export class CountCollectView extends TaskView {
     this.busy = false;
     this.setInput(false);
     sfx.chime();
-    speak('guard.thanks');
+    // Only the thank-you, then the gate opens: no other line at this moment.
+    speak('guard.thanks', { flush: true });
     for (const it of this.trayItems()) {
       this.scene.tweens.add({ targets: it.obj, x: this.guard.x, y: this.guard.y - 100, scale: 0.2, alpha: 0, duration: 600, onComplete: () => it.obj.setVisible(false) });
     }

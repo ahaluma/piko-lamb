@@ -114,3 +114,38 @@ describe('speech queue, line added in the pause', () => {
     vi.useRealTimers();
   });
 });
+
+describe('speech queue on slow phone voices', () => {
+  it('does not cut off a line that is still being spoken when the end is reported late', () => {
+    vi.useFakeTimers();
+    setLanguage({ a: 'Hallo! Ich habe Hunger. Bring mir fünf Äpfel, dann darfst du durch!', b: 'Danke!' });
+    const synth = fakeSynth();
+    globalThis.speechSynthesis.speaking = true;
+    speak('a');
+    speak('b');
+    vi.advanceTimersByTime(15000); // longer than the first guess, the phone is still talking
+    expect(synth.started).toHaveLength(1);
+    globalThis.speechSynthesis.speaking = false;
+    synth.end();
+    vi.advanceTimersByTime(200);
+    expect(synth.started).toHaveLength(2);
+    stopSpeech();
+    vi.useRealTimers();
+  });
+
+  it('a thank-you with flush drops lines that are still waiting, but never the one being spoken', () => {
+    vi.useFakeTimers();
+    setLanguage({ a: 'drei', b: 'Tipp hier!', c: 'Danke!' });
+    const synth = fakeSynth();
+    const ends = [];
+    speak('a');
+    speak('b', { onEnd: () => ends.push('b') });
+    speak('c', { flush: true });
+    expect(ends).toEqual(['b']);
+    synth.end();
+    vi.advanceTimersByTime(200);
+    expect(synth.started).toEqual(['drei', 'Danke!']);
+    stopSpeech();
+    vi.useRealTimers();
+  });
+});

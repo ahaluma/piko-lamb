@@ -49,6 +49,7 @@ export function numberWord(n) {
  * A watchdog moves on when a device never reports the end of a line.
  */
 const GAP_MS = 120;
+const MAX_LINE_MS = 30000;
 const queue = [];
 let current = null;
 
@@ -56,11 +57,14 @@ let current = null;
  * Speaks a key, or a list of keys as one line. An entry can be { key, params }.
  * The line is queued behind whatever is being said. onEnd is called when the line ended
  * (or right away when there is no speech). Never throws.
+ * `flush`: lines that are still waiting are dropped (their onEnd is called), so this line
+ * comes right after the one being spoken. The line being spoken is never cut off.
  */
-export function speak(keys, { rate = 0.9, pitch = 1.3, onEnd } = {}) {
+export function speak(keys, { rate = 0.9, pitch = 1.3, onEnd, flush = false } = {}) {
   const list = (Array.isArray(keys) ? keys : [keys]).map((k) => (typeof k === 'string' ? { key: k } : k));
   const text = list.map((k) => t(k.key, k.params)).join(' ');
   const file = list.length === 1 && !list[0].params ? audio[list[0].key] : null;
+  if (flush) for (const item of queue.splice(0)) item.onEnd.forEach(safeCall);
   const waiting = queue.find((q) => q.text === text);
   if (waiting) {
     if (onEnd) waiting.onEnd.push(onEnd);
@@ -117,16 +121,26 @@ function playNext() {
     }
   };
   // About 80 ms per character at normal rate, plus a margin.
-  item.watchdog = setTimeout(() => {
-    // The end was never reported: clear the stuck line before the next one starts.
+  // Watchdog for devices that never report the end of a line. Phone voices can be slow, so
+  // while the device still says it is speaking, it waits longer (up to MAX_LINE_MS) instead of
+  // cutting the line off.
+  const started = Date.now();
+  const check = () => {
+    const synth = globalThis.speechSynthesis;
+    const stillSpeaking = item.utterance ? synth?.speaking : item.audio && !item.audio.paused && !item.audio.ended;
+    if (stillSpeaking && Date.now() - started < MAX_LINE_MS) {
+      item.watchdog = setTimeout(check, 500);
+      return;
+    }
     try {
-      if (item.utterance) globalThis.speechSynthesis?.cancel();
+      if (item.utterance) synth?.cancel(); // clears a stuck line; harmless when nothing is spoken
       item.audio?.pause?.();
     } catch {
       // ignore
     }
     finish();
-  }, 2500 + (item.text.length * 80) / item.rate);
+  };
+  item.watchdog = setTimeout(check, 3000 + (item.text.length * 120) / item.rate);
   try {
     if (item.file) {
       const a = new Audio(item.file);

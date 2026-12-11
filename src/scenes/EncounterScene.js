@@ -161,7 +161,8 @@ export class EncounterScene extends Phaser.Scene {
     recordTask(app.learner, app.skills, { skill: t.skill, taskType: t.type, difficulty: t.difficulty, solved: true, mistakes, maxHelp: this.maxHelp });
     app.saveLearner();
     this.ready = false;
-    this.pikoSay('piko.yay');
+    // Piko only hops for joy; the helper's thank-you is the only line now.
+    this.tweens.add({ targets: this.piko.body, y: -24, duration: 150, yoyo: true, repeat: 1 });
     await this.walkPiko(this.view.exitSpot());
     this.close({ solved: true });
   }
