@@ -10,6 +10,7 @@ import { sfx } from '../core/sfx.js';
 import { ensureFullscreen } from '../view/screen.js';
 import { drawHero, HERO_FACE } from '../view/hero.js';
 import { Follower } from '../view/follow.js';
+import { preloadArt, keys } from '../view/art.js';
 import { toScreen, toGrid, TILE_W, TILE_H } from '../view/iso.js';
 import { drawSheep, drawSource, drawSignpost, drawGuard, drawToken, heart, ring, wiggle, pulse, tapHand } from '../view/draw.js';
 
@@ -30,6 +31,7 @@ export class MissionScene extends Phaser.Scene {
 
   /** The child's character wears their profile picture: load it as a texture (new on every start). */
   preload() {
+    preloadArt(this);
     if (!app.hero?.fresh) return;
     app.hero.fresh = false;
     if (this.textures.exists(HERO_FACE)) this.textures.remove(HERO_FACE);
@@ -281,26 +283,14 @@ export class MissionScene extends Phaser.Scene {
       if (nearEdge || nearNode || inRiver || nearStation) continue;
       placed++;
       const color = rng.pick(deco.colors);
+      // Flowers, bushes and trees are Kenney pictures; mushrooms are drawn.
+      const art = { flower: ['flower-', 0.22], bush: ['bush-', 0.22], tree: [this.region.id === 'forest' ? 'pine-' : 'tree-', 0.27] }[deco.kind];
+      if (art) {
+        this.add.image(p.x, p.y, rng.pick(keys('foliage-pack', art[0]))).setOrigin(0.5, 1).setScale(art[1]).setDepth(p.y);
+        continue;
+      }
       const g = this.add.graphics({ x: p.x, y: p.y }).setDepth(p.y);
-      if (deco.kind === 'flower') {
-        g.fillStyle(0x558b2f, 1);
-        g.fillRect(-1, -14, 2, 14);
-        g.fillStyle(color, 1);
-        for (let i = 0; i < 5; i++) g.fillCircle(Math.cos(i * 1.256) * 5, -16 + Math.sin(i * 1.256) * 5, 4);
-        g.fillStyle(0xffeb3b, 1);
-        g.fillCircle(0, -16, 3);
-      } else if (deco.kind === 'bush') {
-        g.fillStyle(color, 1);
-        g.fillCircle(-12, -14, 14);
-        g.fillCircle(12, -14, 14);
-        g.fillCircle(0, -24, 16);
-      } else if (deco.kind === 'tree') {
-        g.fillStyle(0x6d4c41, 1);
-        g.fillRect(-5, -30, 10, 30);
-        g.fillStyle(color, 1);
-        g.fillTriangle(-32, -26, 32, -26, 0, -96);
-        g.fillTriangle(-26, -56, 26, -56, 0, -116);
-      } else if (deco.kind === 'mushroom') {
+      if (deco.kind === 'mushroom') {
         g.fillStyle(0xfff8e1, 1);
         g.fillRect(-4, -12, 8, 12);
         g.fillStyle(color, 1);

@@ -56,7 +56,7 @@ If the child needs help level 4 (avoid) and another way exists, a signpost in th
 ## 5. Graphics and offline use
 
 - The look is bright, friendly and detailed in the scene view, and clear and simple in the map view.
-- Graphics come from free asset packs with a CC0 license (for example Kenney), or are drawn in code. All graphics are stored in the repository and bundled with the game. Nothing is loaded from the internet, so the game stays fully playable offline.
+- Graphics come from free asset packs with a CC0 license (Kenney: trees, bushes, grass, flowers, clouds, and animal heads as profile pictures), or are drawn in code (characters, fruit, hills). All graphics are stored in the repository and bundled with the game. Nothing is loaded from the internet, so the game stays fully playable offline.
 - Every third-party asset and its license is listed in `ASSETS.md`.
 
 ## 6. Controls

@@ -1,3 +1,13 @@
+import { ART } from '../view/art.js';
+
+/** Animal heads from Kenney's Animal Pack (pictures, see ASSETS.md). */
+export const PICTURE_ANIMALS = ['panda', 'pig', 'penguin', 'elephant', 'giraffe', 'hippo', 'parrot', 'snake'];
+
+/** URL of an animal's picture, or null for the animals drawn in code. */
+export function animalPictureUrl(id) {
+  return PICTURE_ANIMALS.includes(id) ? ART[`animal-pack/${id}`] ?? null : null;
+}
+
 /** Friendly animal faces as inline SVG, used as profile pictures. */
 const FACES = {
   sheep: { fur: '#ffffff', face: '#4e4a47', ear: '#4e4a47', inner: '#4e4a47', tuft: true },
@@ -9,9 +19,29 @@ const FACES = {
 };
 
 /** Shirt color of the child's character, matching the animal. */
-export const BODY_COLORS = { sheep: 0x90caf9, monkey: 0xffb74d, fox: 0x66bb6a, rabbit: 0xf48fb1, hedgehog: 0x4fc3f7, bear: 0xef5350 };
+export const BODY_COLORS = {
+  sheep: 0x90caf9,
+  monkey: 0xffb74d,
+  fox: 0x66bb6a,
+  rabbit: 0xf48fb1,
+  hedgehog: 0x4fc3f7,
+  bear: 0xef5350,
+  panda: 0x66bb6a,
+  pig: 0x4fc3f7,
+  penguin: 0xffb74d,
+  elephant: 0xf48fb1,
+  giraffe: 0x7e57c2,
+  hippo: 0xffca28,
+  parrot: 0x26a69a,
+  snake: 0xff8a65,
+};
 
 export function animalSvg(id, bg = '#b3e5fc') {
+  const pic = animalPictureUrl(id);
+  if (pic) {
+    // The Kenney head (256 x 341, ears on top) fits into the square, a little below the middle.
+    return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="100" height="100" fill="${bg}"/><image href="${pic}" x="17" y="6" width="66" height="88" preserveAspectRatio="xMidYMid meet"/></svg>`;
+  }
   const f = FACES[id] ?? FACES.sheep;
   let ears;
   if (f.long) ears = `<ellipse cx="36" cy="22" rx="8" ry="22" fill="${f.ear}"/><ellipse cx="64" cy="22" rx="8" ry="22" fill="${f.ear}"/><ellipse cx="36" cy="24" rx="4" ry="15" fill="${f.inner}"/><ellipse cx="64" cy="24" rx="4" ry="15" fill="${f.inner}"/>`;
