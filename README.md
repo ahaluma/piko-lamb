@@ -37,18 +37,26 @@ browser cannot run the unbuilt source.
 - **Android and iOS:** Android/Chrome gets fullscreen and landscape lock in the game and an
   install button. iPhone/iPad have no fullscreen API and no orientation lock; installed via
   "Add to Home Screen" the game runs without browser bars, and a picture asks to turn the
-  device where the game is held upright. The pages get a compact layout when a phone is held sideways (for example right after a game), so the child always lands on the start page.
+  device where the game is held upright. While it shows, the game and its speech wait; a tap
+  on it asks for fullscreen and landscape again (useful after coming back to the app). The pages get a compact layout when a phone is held sideways (for example right after a game), so the child always lands on the start page.
 
 ## How to play (prototype)
 
 - Tap your picture on the landing page to start a round.
 - You play your own character, with your profile picture as its head. The map shows the
   whole way to Piko's parents. Tap a place and your character walks there; Piko follows.
-- At a gate or a broken bridge, a scene opens. The guard asks for some apples or berries
-  (and shows the amount as dots): drag them from the tree onto the tray. Without slots on the
-  tray, the guard takes it when you pause, or when you tap the guard.
-- At a broken bridge, drag the plank that continues the pattern into each gap.
-- When the task is solved, Piko walks on and the map comes back.
+- At a gate or a bridge, a scene opens and the helper (on your side) greets you and asks.
+  A bridge opens from either bank, or when you tap the bridge itself.
+- **Gate:** the guard asks for some apples or berries (and shows the amount as dots, or as a
+  digit): drag them from the tree onto the tray. Without slots on the tray, the guard takes it
+  when you pause, or when you tap the guard. Some trays already hold a few.
+- **Broken bridge:** drag the plank that continues the pattern (colours or numbers) into each gap.
+- **Seesaw bridge:** put as many things of the same kind into the near basket as lie in the
+  far one, until the bridge is level. Harder: two kinds in different numbers.
+- When the task is solved, only the helper says thank you. You and Piko walk through the gate
+  or over the bridge, and the map comes back.
+- When no task is left on the way, the last stretch walks by itself and Piko runs home to his
+  parents.
 - The house button goes home. The round is kept and continues next time.
 
 The path network is generated for every round from the learner model (`src/core/generator.js`).
@@ -77,20 +85,23 @@ src/
     missions/     mission templates (growth table: which segments a round has)
     regions/      look, guards, sources, decoration
     tasks/        difficulty tables per task type
-    lang/         one JSON file per language (German first)
+    lang/         one JSON file per language: de, en, ne (each written natively)
     skills.json
-  tasks/        task types, one folder each (logic.js + view.js), see src/tasks/README.md
+  tasks/        task types, one folder each (logic.js + view.js), see src/tasks/README.md:
+                count-collect (also count-complete, count-numeral), pattern-bridge,
+                number-bridge, balance-bridge (seesaw)
   ui/           landing page, parent page, install, avatars (plain DOM, no Phaser)
   game.js       starts and stops the Phaser game for a profile
   scenes/       Mission (map view), Encounter (scene view), Hud (Phaser)
-  view/         2.5D projection, procedural drawings, scene landscape
+  view/         2.5D projection, procedural drawings, scene landscape, turn-the-phone picture
 test/           vitest unit tests
 ```
 
 ## Extending
 
 - **New task type:** add a folder under `src/tasks/`, register it in `src/tasks/index.js`,
-  add its skill to `src/data/skills.json`. The generator uses it wherever its `attachTo` place
+  add its skill to `src/data/skills.json`, and list it in `test/rules.test.js`. It must keep the
+  rules in `concept.md` section 10 (the tests check them). The generator uses it wherever its `attachTo` place
   (station, bridge) appears.
 - **New mission:** add a template to `src/data/missions/`.
 - **New language:** add `src/data/lang/<code>.json` and list it in `src/data/lang/index.js`.
@@ -99,7 +110,8 @@ test/           vitest unit tests
 
 ## Prototype limits
 
-- Graphics are drawn in code (see ASSETS.md), voice uses the browser's speech synthesis (German voice if installed).
+- Graphics are drawn in code (see ASSETS.md), voice uses the browser's speech synthesis in the
+  child's language (German, English or Nepali voice, if the device has one).
 - Piko does not yet make deliberate mistakes for the child to correct.
 - Only one mission template.
 - Profiles live on one device; there is no sync between devices.

@@ -1,6 +1,7 @@
 # Piko the Lamb: Skill Map
 
-Status: draft, December 2026
+Status: in use, December 2026. Built so far: `count`, `complete`, `numeral-set`, `pattern`,
+`number-sequence`, `compare-sets`.
 
 This map turns the long list of early math skills (about 150 items in 16 chapters, numbered
 1.1 to 16.8 below) into what the game needs: a small core for version 1, an age band for each
@@ -50,13 +51,13 @@ existing ones. "Source" names the items in the original list.
 | `one-to-one` | Give each one exactly one | 2.4, 2.15 | 3–4 | 2–3 / 4–5 / up to 6, with leftovers | none | guard | Each of the hen's chicks gets one corn; is a chick left without one? |
 | `subitize` | See small sets at a glance | 2.1 | 3–4 | 1–3 / up to 4 / up to 5, dice and scattered | none | guard, signpost | The guard shows a basket of pears for a moment; the child picks the card with as many dots. |
 | `count` (exists) | Count out a set for a number | 2.3, 2.5, 2.10 | 3–4 | 1–3 / 2–5 / 3–6 without slots | `one-to-one` | guard | The monkey wants 4 apples; drag them from the tree onto the tray. (`count-collect`) |
-| `compare-sets` | More, fewer, the same | 2.8, 2.6 | 3–4 | very different / differ by 2 / differ by 1 or equal, spread out | `subitize` | signpost, guard | The bear wants the basket with more honey; one basket is spread out wide. |
+| `compare-sets` (exists) | More, fewer, the same | 2.8, 2.6 | 3–4 | very different / differ by 2 / differ by 1 or equal, spread out | `count` (until `subitize` exists) | bridge, signpost, guard | The seesaw bridge: the far basket holds 3 apples; put 3 in the near basket until the bridge is level. Level 3 mixes two kinds in different numbers. (`balance-bridge`) |
 | `ordinal` (new) | First, second, third | not in the list | 4–5 | 1st–3rd / up to 5th / up to 5th, from the other end | `count` | guard | "Bring me the apple from the third tree." |
 | `match-sets` | The same amount, shown differently | 2.7, 1.15 | 4–5 | dots to objects up to 4 / up to 6 / fingers and dice up to 8 | `count`, `subitize` | guard | The guard's flag shows 5 dots; the child picks the basket with 5 plums. |
 | `numerals` | Number word and digit | 1.1, 1.2, 1.4 | 4–5 | 1–3 / 1–5 / 1–10, with 6 and 9 | `count` | signpost | The owl says "four"; the child picks the board with 4 to put the sign back. |
-| `numeral-set` | Digit and amount | 1.14 | 4–5 | 1–3 / 1–5 / 1–10 | `numerals`, `count` | guard | Like `count`, but the guard holds up the digit 6 instead of dots. |
-| `complete` | Fill up to a given total | 2.13, 3.3 | 4–5 | tray of 4–5 / tray of 6 / ten-frame | `count` | guard | The tray has 6 places and 4 apples are on it; fill the rest. |
-| `number-sequence` | Number order, next and missing | 1.6–1.9 | 4–5 | dots 1–5 / digits 1–5 / digits 1–10, two gaps | `numerals` | bridge | The planks are numbered 1, 2, _, 4, 5; put the missing plank in. |
+| `numeral-set` (exists) | Digit and amount | 1.14 | 4–5 | 1–3 / 1–5 / 1–10 | `numerals`, `count` | guard | Like `count`, but the guard holds up the digit 6 instead of dots. (`count-numeral`) |
+| `complete` (exists) | Fill up to a given total | 2.13, 3.3 | 4–5 | tray of 4–5 / tray of 6 / ten-frame | `count` | guard | The tray has 6 places and 4 apples are on it; fill the rest. (`count-complete`) |
+| `number-sequence` (exists) | Number order, next and missing | 1.6–1.9 | 4–5 | dots 1–5 / digits 1–5 / digits 1–10, two gaps | `numerals` | bridge | The planks are numbered 1, 2, _, 4, 5; put the missing plank in. (`number-bridge`) |
 | `count-back` (new) | Counting backward | not in the list | 5–6 | from 5 / from 10 / from 10, two gaps | `number-sequence` | bridge | The planks go down the hill: 5, 4, _, 2, 1. |
 | `split` | Split a set in two, several ways | 2.11, 3.1, 3.2 | 5–6 | 4–5 / 6–7 / up to 10, find a second way | `count`, `complete` | guard | Two hungry squirrels share 6 nuts: one tray each, both trays full. |
 | `five-frame` | See 5 and 10 as structure | 3.7, 2.14 | 5–6 | 6–7 as 5 and more / up to 10 / ten-frame at a glance | `subitize`, `complete` | guard | The tray is a ten-frame; the guard shows 7 as a full row of 5 and 2. |
@@ -86,8 +87,9 @@ existing ones. "Source" names the items in the original list.
    numbered planks. A variant may still get its own task type folder if that is cleaner.
 2. **New guard tasks:** `one-to-one`, `subitize`, `match-sets`, `ordinal`, `split`, `sort`.
 3. **New bridge tasks:** `shapes`, `order-size`, `pattern-error`.
-4. **Signpost as a place:** `numerals`, `compare-sets`, `position`. Until it exists these
-   skills can be asked by a guard.
+4. **Signpost as a place:** `numerals`, `position`. Until it exists these skills can be asked
+   by a guard. `compare-sets` is built as the seesaw bridge (`balance-bridge`); until
+   `subitize` exists it needs `count` at level 2 instead.
 
 ## 4. Prerequisites
 
@@ -97,6 +99,7 @@ An arrow means "comes before". Skills without an arrow into them are open from t
 graph LR
   oneToOne[one-to-one] --> count[count]
   subitize[subitize] --> compareSets[compare-sets]
+  count --> compareSets
   subitize --> matchSets[match-sets]
   subitize --> fiveFrame[five-frame]
   count --> matchSets
@@ -116,7 +119,7 @@ graph LR
   position[position]
 ```
 
-Proposed rule for the generator (not built yet): a skill becomes available when every
+Rule for the generator (built, `src/core/skills.js`): a skill becomes available when every
 prerequisite has reached **level 2**, and the child is at least in the skill's first age band
 (from the profile). An older child starts with all skills of younger bands open at level 1;
 "counts safely up to" already sets the start level of `count` and can also open `numerals` and
