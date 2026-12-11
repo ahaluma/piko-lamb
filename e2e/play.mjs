@@ -65,10 +65,15 @@ const PROFILE = { id: 'x', name: 'Mia', age: 5, gender: 'girl', avatar: { type: 
 
 async function openGame(browser, url, { viewport = { width: 1280, height: 720 }, mission = null, phone = false } = {}) {
   const page = await browser.newPage({ viewport, ...(phone ? { hasTouch: true, isMobile: true } : {}) });
+  page.__phone = phone;
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
+  page.__errors = errors;
   await page.addInitScript(() => {
     window.__said = [];
+    window.__errs = [];
+    window.addEventListener('unhandledrejection', (e) => window.__errs.push(`rejection: ${e.reason?.stack ?? e.reason}`));
+    window.addEventListener('error', (e) => window.__errs.push(`error: ${e.error?.stack ?? e.message}`));
     window.__overlap = [];
     let busy = null;
     speechSynthesis.speak = (u) => {
@@ -89,18 +94,20 @@ async function openGame(browser, url, { viewport = { width: 1280, height: 720 },
       localStorage.setItem('piko.profiles', JSON.stringify([profile]));
       if (mission) {
         localStorage.setItem('piko.learner.x', JSON.stringify({ version: 1, missionsCompleted: 2, skills: {}, history: [] }));
-        localStorage.setItem('piko.mission.x', JSON.stringify(mission));
       }
     },
     { profile: PROFILE, mission },
   );
   await page.reload();
+  if (mission) await page.evaluate((m) => (globalThis.__pikoNextMission = m), mission);
   await startRound(page);
   return { page, errors };
 }
 
 async function startRound(page) {
-  await page.click('.player');
+  // On a phone the round starts with a tap, as a child does it.
+  if (page.__phone) await page.tap('.player');
+  else await page.click('.player');
   await waitFor(page, () => !!globalThis.__piko?.game?.scene?.getScene('Mission')?.hero?.active, 'map is shown');
   await page.waitForTimeout(500);
 }
@@ -111,7 +118,32 @@ async function waitFor(page, fn, what, timeout = 20000, arg) {
     if (await page.evaluate(fn, arg)) return;
     await page.waitForTimeout(200);
   }
-  throw new Error(`timed out: ${what}`);
+  // What the game was doing, so a failure in CI can be understood from the log.
+  const state = await page
+    .evaluate(() => {
+      const g = globalThis.__piko?.game;
+      const m = g?.scene.getScene('Mission');
+      const e = g?.scene.getScene('Encounter');
+      const c = m?.cameras.main;
+      return JSON.stringify({
+        at: m?.pikoAt,
+        target: m?.target,
+        walking: m?.walking,
+        inEncounter: m?.inEncounter,
+        finished: m?.finished,
+        scenes: g?.scene.getScenes(true).map((x) => x.scene.key),
+        enc: e ? [e.sys.settings.status, e.ready, e.stage, e.closed, Math.round(e.hero?.x ?? -1), Math.round(e.time.now), globalThis.__piko.encounterStarts] : null,
+        speech: [globalThis.speechSynthesis?.speaking, window.__said?.slice(-3)],
+        errs: window.__errs,
+        fade: c ? [c.fadeEffect.isRunning, c.fadeEffect.isComplete, c.fadeEffect.direction] : null,
+        canvas: g ? [g.canvas.width, g.canvas.height, g.scale.displaySize.width] : null,
+        paused: g?.isPaused,
+        body: document.body.className,
+      });
+    })
+    .catch((err) => `no state: ${err.message}`);
+  const errors = page.__errors?.length ? ` errors: ${page.__errors.join(' / ')}` : '';
+  throw new Error(`timed out: ${what} | ${state}${errors}`);
 }
 
 const mission = (page, fn, arg) => page.evaluate(([src, a]) => new Function('m', 'a', `return (${src})(m, a)`)(globalThis.__piko.game.scene.getScene('Mission'), a), [fn.toString(), arg]);
@@ -154,7 +186,7 @@ async function finish(page, errors) {
 
 // ---------- scenarios ----------
 
-/** A first round to the end, back to the start page, and a second round that still reacts. */
+/** A first round to the end, the next button, and a second round that still reacts. */
 async function roundAndReplay(browser, url) {
   const { page, errors } = await openGame(browser, url);
   const gate = await mission(page, (m) => m.pos(m.mission.nodes.find((n) => n.taskId).id));
@@ -166,11 +198,24 @@ async function roundAndReplay(browser, url) {
   });
   for (let i = 0; i < info.n; i++) await drag(page, info.items[i], info.tray);
   await waitFor(page, () => globalThis.__piko.game.scene.getScene('Mission').finished, 'the round ends at the parents', 30000);
-  await page.waitForSelector('.player', { state: 'visible', timeout: 20000 });
+  // The map stays; a big "next" button starts a new round.
+  await waitFor(page, () => !!globalThis.__piko.game.scene.getScene('Hud').next?.active, 'the next button shows', 20000);
+  check(await page.evaluate(() => document.body.classList.contains('mode-game')), 'the game stays after the round');
   const said = await page.evaluate(() => window.__said);
   check(said.filter((s) => /Dank/.test(s)).length >= 1, 'a thank-you was said');
+  const btn = await page.evaluate(() => {
+    const b = globalThis.__piko.game.scene.getScene('Hud').next;
+    const k = globalThis.__piko.game.canvas.getBoundingClientRect().width / globalThis.__piko.game.scale.width;
+    return { x: b.x * k, y: b.y * k };
+  });
+  await page.waitForTimeout(500);
+  await page.mouse.click(btn.x, btn.y);
+  await waitFor(page, () => {
+    const m = globalThis.__piko.game.scene.getScene('Mission');
+    return !m.finished && m.pikoAt === 'start' && !m.mission.state.solved.length && m.hero?.active;
+  }, 'a new round starts', 5000);
+  await page.waitForTimeout(800);
   // Second round: the map must react to a tap (it froze once).
-  await startRound(page);
   const next = await mission(page, (m) => m.pos(m.mission.nodes.find((n) => n.taskId).id));
   await tapMap(page, { x: next.x, y: next.y - 20 });
   await waitFor(page, () => {
@@ -226,6 +271,28 @@ async function uprightPhonePauses(browser, url) {
   await finish(page, errors);
 }
 
+/**
+ * On a phone: leave in the middle of a task, then start again. The round is not kept (a new map
+ * from the start), and the map shows instead of an empty green screen.
+ */
+async function phoneStopAndStartAgain(browser, url) {
+  const { page, errors } = await openGame(browser, url, { viewport: { width: 915, height: 412 }, phone: true });
+  await mission(page, (m) => m.onPlaceTap(m.mission.nodes.find((n) => n.taskId).id));
+  await waitFor(page, () => !!globalThis.__piko.game.scene.getScene('Encounter')?.ready, 'the task opens');
+  await mission(page, (m) => m.goHome());
+  await waitFor(page, () => document.body.classList.contains('mode-page'), 'back on the start page', 5000);
+  check((await page.evaluate(() => localStorage.getItem('piko.mission.x'))) === null, 'the stopped round is not saved');
+  await startRound(page);
+  await page.waitForTimeout(1500);
+  const rect = await page.evaluate(() => {
+    const r = globalThis.__piko.game.canvas.getBoundingClientRect();
+    return [r.width, r.height];
+  });
+  check(rect[0] >= 900 && rect[1] >= 400, `the map fills the screen again (canvas ${rect.join(' x ')})`);
+  check((await mission(page, (m) => m.pikoAt)) === 'start', 'the new round starts at the start');
+  await finish(page, errors);
+}
+
 // ---------- run ----------
 
 const bridgeMission = await makeBridgeMission();
@@ -236,6 +303,7 @@ const scenarios = {
   'round to the end, then a second round': () => roundAndReplay(browser, url),
   'bridge opens from the near bank, both cross': () => bridgeFromNearSide(browser, url, bridgeMission),
   'upright phone pauses the game': () => uprightPhonePauses(browser, url),
+  'phone: stop early, start again': () => phoneStopAndStartAgain(browser, url),
 };
 const results = await Promise.all(
   Object.entries(scenarios).map(async ([name, run]) => {
