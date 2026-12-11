@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { generateMission } from '../src/core/generator.js';
+import { generateMission, validateMission, pickStage } from '../src/core/generator.js';
 import { createLearner } from '../src/core/learner.js';
 import { Graph } from '../src/core/graph.js';
 import { countCollect } from '../src/tasks/count-collect/logic.js';
@@ -13,58 +13,108 @@ const regions = { meadow, forest };
 const taskTypes = [countCollect, patternBridge];
 const gen = (learner, seed = 1) => generateMission({ template, regions, learner, taskTypes, skills, seed });
 
+const learnerAt = (missions, levels = {}) => {
+  const l = createLearner(skills);
+  l.missionsCompleted = missions;
+  for (const [k, v] of Object.entries(levels)) l.skills[k].level = v;
+  return l;
+};
+const many = (fn, n = 200) => {
+  for (let seed = 0; seed < n; seed++) fn(seed);
+};
+
 describe('mission generator', () => {
   it('starts the youngest with one station', () => {
-    const m = gen(createLearner(skills));
-    expect(m.layoutId).toBe('one-station');
-    expect(Object.keys(m.tasks)).toHaveLength(1);
+    many((seed) => {
+      const m = gen(learnerAt(0), seed);
+      expect(Object.keys(m.tasks)).toHaveLength(1);
+      expect(m.choices).toHaveLength(0);
+    }, 30);
   });
 
   it('grows the network with experience', () => {
-    const l = createLearner(skills);
-    l.missionsCompleted = 2;
-    expect(gen(l).layoutId).toBe('bridge-or-detour');
-    l.missionsCompleted = 9;
-    expect(gen(l).layoutId).toBe('station-then-choice');
+    const size = (missions) => {
+      let nodes = 0;
+      many((seed) => (nodes += gen(learnerAt(missions), seed).nodes.length), 50);
+      return nodes / 50;
+    };
+    const sizes = [0, 2, 4, 7, 10].map(size);
+    for (let i = 1; i < sizes.length; i++) expect(sizes[i]).toBeGreaterThan(sizes[i - 1]);
+    expect(gen(learnerAt(2)).choices).toHaveLength(1);
+    many((seed) => expect(gen(learnerAt(10), seed).choices.length).toBeGreaterThanOrEqual(1), 30);
+  });
+
+  it('gets one step smaller after a child struggled', () => {
+    const l = learnerAt(4);
+    expect(pickStage(template, l).minMissions).toBe(4);
+    l.history.push({ skill: 'count', solved: true, maxHelp: 3 }, { skill: 'count', solved: false, maxHelp: 4 });
+    expect(pickStage(template, l).minMissions).toBe(2);
+  });
+
+  it('every generated round is valid: fewer places on the short route, nothing overlaps', () => {
+    for (const missions of [0, 2, 4, 7, 10, 20])
+      many((seed) => {
+        const m = gen(learnerAt(missions, { count: (seed % 3) + 1, pattern: ((seed + 1) % 3) + 1 }), seed);
+        expect(validateMission(m), `missions ${missions}, seed ${seed}`).toEqual([]);
+      });
+  });
+
+  it('the short route has fewer places, the detour at least two more, and an easier task', () => {
+    many((seed) => {
+      const m = gen(learnerAt(7, { count: 3, pattern: 3 }), seed);
+      for (const ch of m.choices) {
+        expect(ch.detour.nodes.length - ch.short.nodes.length).toBeGreaterThanOrEqual(2);
+        expect(m.tasks[ch.detour.taskId].difficulty).toBeLessThan(m.tasks[ch.short.taskId].difficulty);
+      }
+    });
+  });
+
+  it('the graph agrees: avoiding the short task leads over the detour with more places', () => {
+    many((seed) => {
+      const m = gen(learnerAt(4), seed);
+      const g = new Graph(m);
+      const all = new Set(Object.keys(m.tasks));
+      for (const ch of m.choices) {
+        const viaShort = g.findPath(ch.crossing, ch.join, { solved: all });
+        const viaDetour = g.findPath(ch.crossing, ch.join, { solved: all, avoidTask: ch.short.taskId });
+        expect(viaShort).toEqual(ch.short.nodes);
+        expect(viaDetour).toEqual(ch.detour.nodes);
+        expect(viaShort.length).toBeLessThan(viaDetour.length);
+      }
+    }, 100);
+  });
+
+  it('validateMission catches a broken rule', () => {
+    const m = gen(learnerAt(2), 3);
+    const ch = m.choices[0];
+    ch.detour.nodes = ch.short.nodes.slice(); // pretend the detour is as short
+    expect(validateMission(m).some((p) => p.includes('fewer places'))).toBe(true);
   });
 
   it('is deterministic per seed and serialisable', () => {
-    const l = createLearner(skills);
+    const l = learnerAt(7);
     expect(gen(l, 42)).toEqual(gen(l, 42));
     expect(JSON.parse(JSON.stringify(gen(l, 42)))).toEqual(gen(l, 42));
   });
 
-  it('puts easier tasks on detours', () => {
-    const l = createLearner(skills);
-    l.missionsCompleted = 2;
-    l.skills.count.level = 3;
-    const m = gen(l);
-    expect(m.tasks['t-s1'].difficulty).toBe(2);
-  });
-
   it('the goal is unreachable until tasks are solved, then reachable', () => {
-    for (let seed = 0; seed < 20; seed++) {
-      const l = createLearner(skills);
-      l.missionsCompleted = seed % 6;
-      const m = gen(l, seed);
+    many((seed) => {
+      const m = gen(learnerAt(seed % 12), seed);
       const g = new Graph(m);
       const path = g.findPath(m.start, m.goal);
       expect(g.walkable(path, new Set()).blockedBy).not.toBeNull();
       const all = new Set(Object.keys(m.tasks));
       expect(g.walkable(g.findPath(m.start, m.goal, { solved: all }), all).blockedBy).toBeNull();
-    }
+    }, 60);
   });
 });
 
 describe('task logic', () => {
   it('pattern bridge offers every needed token and gaps match the pattern', () => {
     for (let seed = 0; seed < 50; seed++) {
-      const l = createLearner(skills);
-      l.missionsCompleted = 3;
-      l.skills.pattern.level = (seed % 3) + 1;
-      const m = gen(l, seed);
-      const t = m.tasks['t-e1'];
-      for (const gap of t.params.gaps) expect(t.params.choices).toContain(t.params.sequence[gap]);
+      const m = gen(learnerAt(7, { pattern: (seed % 3) + 1 }), seed);
+      for (const t of Object.values(m.tasks).filter((x) => x.type === 'pattern-bridge'))
+        for (const gap of t.params.gaps) expect(t.params.choices).toContain(t.params.sequence[gap]);
     }
   });
   it('count check', () => {
