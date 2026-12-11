@@ -35,6 +35,7 @@ export class EncounterScene extends Phaser.Scene {
     this.closed = false;
     this.ready = false;
     this.maxHelp = 0;
+    this.detourSign = null; // the scene object is reused for every encounter
     this.cameras.main.fadeIn(450, 255, 255, 255);
 
     // The scene is laid out for one screen size. If the device is turned, build it again
