@@ -813,8 +813,10 @@ export class MissionScene extends Phaser.Scene {
     const maxY = Math.max(...pts.map((p) => p.y)) + 70;
     const { width: W, height: H } = this.scale;
     const cam = this.cameras.main;
-    cam.setZoom(Math.min(1.4, W / (maxX - minX + 60), H / (maxY - minY + 60)));
-    cam.centerOn((minX + maxX) / 2, (minY + maxY) / 2);
+    // Kept, so the end of a round can move back to the whole map.
+    this.baseView = { zoom: Math.min(1.4, W / (maxX - minX + 60), H / (maxY - minY + 60)), x: (minX + maxX) / 2, y: (minY + maxY) / 2 };
+    cam.setZoom(this.baseView.zoom);
+    cam.centerOn(this.baseView.x, this.baseView.y);
   }
 
   // ---------- loop ----------
