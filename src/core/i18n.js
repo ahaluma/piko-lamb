@@ -15,9 +15,17 @@ export function setLanguage(data, audioFiles = {}) {
   audio = audioFiles;
 }
 
+/**
+ * Text of a key. A param is a plain value, or { key } for a word from the language file,
+ * for example t('guard.request', { n: { key: 'number.5' }, items: { key: 'item.apple.many' } }).
+ */
 export function t(key, params = {}) {
   const s = dict[key] ?? key;
-  return s.replace(/\{(\w+)\}/g, (_, k) => String(params[k] ?? ''));
+  return s.replace(/\{(\w+)\}/g, (_, k) => {
+    const v = params[k];
+    if (v && typeof v === 'object' && v.key) return t(v.key, v.params);
+    return String(v ?? '');
+  });
 }
 
 export function numberWord(n) {
