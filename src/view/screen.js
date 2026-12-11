@@ -58,11 +58,26 @@ export function leaveGameScreen() {
  * foreground, so the "turn the phone" picture never has to show.
  */
 export function keepAppLandscape() {
-  if (!isInstalledApp()) return;
-  lock('landscape');
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') lock('landscape');
+  // In a browser tab: once the game is fullscreen, hold it in landscape.
+  document.addEventListener('fullscreenchange', () => {
+    if (document.fullscreenElement && document.body.classList.contains('mode-game')) lock('landscape');
   });
+  if (!isInstalledApp()) return;
+  // The installed app never shows the turn picture (style.css, body.app); it turns itself.
+  document.body.classList.add('app');
+  lock('landscape');
+  const again = () => lock('landscape');
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && again());
+  globalThis.addEventListener('resize', again);
+  globalThis.screen?.orientation?.addEventListener?.('change', again);
+}
+
+/** How the page runs, for the technical notes: 'fullscreen', 'standalone' (app) or 'browser'. */
+export function displayMode() {
+  const mm = (q) => !!globalThis.matchMedia?.(q).matches;
+  if (mm('(display-mode: fullscreen)')) return 'fullscreen';
+  if (mm('(display-mode: standalone)') || globalThis.navigator?.standalone === true) return 'standalone';
+  return 'browser';
 }
 
 /** True when the page runs as the installed app (not in a browser tab). */

@@ -17,7 +17,8 @@ export function watchOrientation(getGame) {
   let paused = false;
   const update = () => {
     const game = getGame();
-    const blocked = mq.matches && document.body.classList.contains('mode-game') && document.visibilityState === 'visible';
+    // The installed app turns itself to landscape and never shows the picture (body.app).
+    const blocked = mq.matches && document.body.classList.contains('mode-game') && !document.body.classList.contains('app') && document.visibilityState === 'visible';
     if (blocked && !paused && game) {
       paused = true;
       stopSpeech();
