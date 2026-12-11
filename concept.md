@@ -102,6 +102,8 @@ An edge connects two nodes. Edge types:
 
 Every edge has a length, so there are short, hard routes and long, easy detours. Edges can be walked in both directions and stay open once solved.
 
+"Short" means fewer nodes, not just a path that looks shorter on screen. A route with a hard task has fewer nodes (fewer stops and tasks) to the goal than the detour around it. The detour has more nodes, each with easier tasks or none. The generator must keep this rule: for every hard task, the route through it has fewer nodes than the easier alternative.
+
 ### Task
 
 A task is attached to a node or an edge. It has:
