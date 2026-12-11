@@ -201,26 +201,31 @@ names start with the rule number); the other rules are checked by playing.
 11. **Every line is in the language files for German, English and Nepali,** with correct number
     words and plurals. *(Tests: `languages.test.js`; here: every key a task type uses exists in
     every language.)*
+12. **Each language is written on its own, not translated word for word.** A line in English or
+    Nepali means the same as the German one and keeps its placeholders, but it is phrased the way
+    a child of that language is naturally spoken to: its own idioms, address forms and number
+    words. *(Checked by a native speaker; the tests only check that meaning-carrying parts such
+    as placeholders match.)*
 
 **Help**
 
-12. **Help levels:** first a hint without words, then simplify or count along, then Piko splits
+13. **Help levels:** first a hint without words, then simplify or count along, then Piko splits
     up, takes over a part or shows it, and finally he shows the detour. *(Tests: `help.test.js`.)*
-13. **Every item is counted exactly once, never twice.** *(Test: when the guard checks the tray,
+14. **Every item is counted exactly once, never twice.** *(Test: when the guard checks the tray,
     no number is said again.)*
 
 **Route and generator**
 
-14. **The hard route has fewer places than the easy detour.** The generator checks this for every
+15. **The hard route has fewer places than the easy detour.** The generator checks this for every
     round. *(Tests: `generator.test.js`.)*
-15. **Opened places and ways stay open, and the child can go back.** *(Tests: `graph.test.js`,
+16. **Opened places and ways stay open, and the child can go back.** *(Tests: `graph.test.js`,
     edges work in both directions; here: a solved task stays solved.)*
-16. **The result goes into the learner model:** solved, solved with help, or avoided.
+17. **The result goes into the learner model:** solved, solved with help, or avoided.
     *(Tests: `learner.test.js`.)*
 
 **Controls**
 
-17. **Only tap and drag.** Targets are big, and a scene view of its own opens at the place.
+18. **Only tap and drag.** Targets are big, and a scene view of its own opens at the place.
     *(Test: draggable and tappable objects get a hit area of at least 44 px radius in the task
     views.)*
 

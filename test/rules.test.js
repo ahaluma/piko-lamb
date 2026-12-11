@@ -125,13 +125,13 @@ describe('rules for nodes and edges', () => {
     }
   });
 
-  it('13: when the guard checks the tray, no number is said again', () => {
+  it('14: when the guard checks the tray, no number is said again', () => {
     const body = methodBody(src('src/tasks/count-collect/view.js'), 'guardCounts');
     expect(body).toBeTruthy();
     expect(body).not.toMatch(/speakNumber|number\./);
   });
 
-  it('15: a solved task keeps its way open, in both directions', () => {
+  it('16: a solved task keeps its way open, in both directions', () => {
     const l = createLearner(skills);
     l.missionsCompleted = 10;
     for (let seed = 0; seed < 30; seed++) {
@@ -145,7 +145,7 @@ describe('rules for nodes and edges', () => {
     }
   });
 
-  it('17: everything a child taps or drags in a task has a big hit area', () => {
+  it('18: everything a child taps or drags in a task has a big hit area', () => {
     for (const file of [...VIEWS, 'src/scenes/EncounterScene.js', 'src/scenes/HudScene.js']) {
       for (const m of src(file).matchAll(/makeHit\([^,]+,\s*(\d+)/g)) expect(Number(m[1]), file).toBeGreaterThanOrEqual(44);
     }
