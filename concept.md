@@ -260,6 +260,13 @@ names start with the rule number); the other rules are checked by playing.
     the right edge, and a bridge's path goes over the bridge; the map stops in front of a closed
     gate and calls `passThrough` after a solved task.)*
 
+**Bridges**
+
+25. **A bridge opens from either side.** Tapping the place on either bank of a broken bridge, or
+    the bridge itself, brings the child and Piko to the bridge and opens its scene view. This holds
+    for every kind of bridge, now and later. *(Test: a tap on the near bank, on the far bank and on
+    the bridge opens the scene; the map knows every bridge from its edge, not from its kind.)*
+
 ## 11. Extensibility (required by design)
 
 - **Multiple missions:** we start with Piko's mission, but missions are interchangeable templates.
