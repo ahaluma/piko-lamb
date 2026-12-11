@@ -13,6 +13,13 @@ npm test         # unit tests for the core
 npm run build    # static build in dist/, works offline after the first visit
 ```
 
+## Deployment
+
+Every push to `main` builds the game and deploys `dist/` to GitHub Pages
+(`.github/workflows/pages.yml`). In the repository settings, Pages must use
+**Source: GitHub Actions**. Serving the branch directly does not work, because the
+browser cannot run the unbuilt source.
+
 ## How to play (prototype)
 
 - Tap the lamb or the green button to start a round.
