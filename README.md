@@ -2,7 +2,7 @@
 
 A wordless browser game that helps children aged 3 to 6 build a deeper understanding of
 mathematics. Piko the lamb has wandered off, and the child brings him back to his parents.
-See [concept.md](concept.md) for the full concept.
+See [concept.md](concept.md) for the full concept and [skills.md](skills.md) for the skill map.
 
 ## Run it
 

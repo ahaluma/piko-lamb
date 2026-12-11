@@ -1,0 +1,187 @@
+# Piko the Lamb: Skill Map
+
+Status: draft, December 2026
+
+This map turns the long list of early math skills (about 150 items in 16 chapters, numbered
+1.1 to 16.8 below) into what the game needs: a small core for version 1, an age band for each
+skill, prerequisites, and the place in the world where the skill shows up as a task.
+See [concept.md](concept.md) for the world model. Skills are data (`src/data/skills.json`);
+this document is the plan for that file and for the task types still to be built.
+
+## 1. Rules for the map
+
+- **Nothing to read, nothing to say.** The child answers by tapping and dragging. The game may
+  speak (number words, a guard's request), but a skill that needs the child to speak, read or
+  explain is not a task.
+- **No sums.** Numbers and digits may appear. Composing, splitting and completing sets are
+  shown with objects on a tray, never as "5 + 3 = ?".
+- **Tasks come from the situation.** Every skill has a place in the world (section 3) and a
+  helper who asks for it.
+- **One skill, many situations.** A skill should appear with different objects, guards and
+  task types over time, so that the child learns the idea and not one screen.
+- **Knowing, not guessing.** The learner model already levels up only after two clean solves in
+  a row. Tasks with few choices (2 or 3) need that streak most, because guessing is likely.
+- **Levels 1 to 3 per skill.** As in `skills.json`, each skill has three levels. Level 1 is
+  meant for the youngest age band in which the skill appears; a skill can grow across bands.
+
+## 2. Places in the world
+
+| Place | In the repo | What it asks for |
+| --- | --- | --- |
+| **Guard (gate, station)** | `station` | Bring, give, fill or split things: sets and numbers. A source (tree, bush) is beside it. |
+| **Bridge (obstacle)** | `bridge` | Put the missing pieces back: patterns, sequences, shapes, sizes. |
+| **Signpost (crossing)** | `signpost` (new) | One short choice that repairs the sign: digits, comparing, positions. |
+| **Route choice (map)** | the graph itself | Choosing between short and long ways. Observed, never a task. |
+
+A signpost task must never decide which way the child walks; the child still chooses the
+route on the map. The task only fixes the sign (for example, the sign has fallen over and the
+child picks the right board to put it back).
+
+## 3. Core skills for version 1
+
+Twenty skills: nineteen task skills, including the two that already exist (`count`, `pattern`),
+plus `route`, which is observed only. IDs are short, lower case and kebab-case, like the
+existing ones. "Source" names the items in the original list.
+
+### Numbers and sets (guard and signpost)
+
+| ID | Skill | Source | From age | Levels 1 / 2 / 3 | Needs | Place | In-world example |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `one-to-one` | Give each one exactly one | 2.4, 2.15 | 3–4 | 2–3 / 4–5 / up to 6, with leftovers | none | guard | Each of the hen's chicks gets one corn; is a chick left without one? |
+| `subitize` | See small sets at a glance | 2.1 | 3–4 | 1–3 / up to 4 / up to 5, dice and scattered | none | guard, signpost | The guard shows a basket of pears for a moment; the child picks the card with as many dots. |
+| `count` (exists) | Count out a set for a number | 2.3, 2.5, 2.10 | 3–4 | 1–3 / 2–5 / 3–6 without slots | `one-to-one` | guard | The monkey wants 4 apples; drag them from the tree onto the tray. (`count-collect`) |
+| `compare-sets` | More, fewer, the same | 2.8, 2.6 | 3–4 | very different / differ by 2 / differ by 1 or equal, spread out | `subitize` | signpost, guard | The bear wants the basket with more honey; one basket is spread out wide. |
+| `ordinal` (new) | First, second, third | not in the list | 4–5 | 1st–3rd / up to 5th / up to 5th, from the other end | `count` | guard | "Bring me the apple from the third tree." |
+| `match-sets` | The same amount, shown differently | 2.7, 1.15 | 4–5 | dots to objects up to 4 / up to 6 / fingers and dice up to 8 | `count`, `subitize` | guard | The guard's flag shows 5 dots; the child picks the basket with 5 plums. |
+| `numerals` | Number word and digit | 1.1, 1.2, 1.4 | 4–5 | 1–3 / 1–5 / 1–10, with 6 and 9 | `count` | signpost | The owl says "four"; the child picks the board with 4 to put the sign back. |
+| `numeral-set` | Digit and amount | 1.14 | 4–5 | 1–3 / 1–5 / 1–10 | `numerals`, `count` | guard | Like `count`, but the guard holds up the digit 6 instead of dots. |
+| `complete` | Fill up to a given total | 2.13, 3.3 | 4–5 | tray of 4–5 / tray of 6 / ten-frame | `count` | guard | The tray has 6 places and 4 apples are on it; fill the rest. |
+| `number-sequence` | Number order, next and missing | 1.6–1.9 | 4–5 | dots 1–5 / digits 1–5 / digits 1–10, two gaps | `numerals` | bridge | The planks are numbered 1, 2, _, 4, 5; put the missing plank in. |
+| `count-back` (new) | Counting backward | not in the list | 5–6 | from 5 / from 10 / from 10, two gaps | `number-sequence` | bridge | The planks go down the hill: 5, 4, _, 2, 1. |
+| `split` | Split a set in two, several ways | 2.11, 3.1, 3.2 | 5–6 | 4–5 / 6–7 / up to 10, find a second way | `count`, `complete` | guard | Two hungry squirrels share 6 nuts: one tray each, both trays full. |
+| `five-frame` | See 5 and 10 as structure | 3.7, 2.14 | 5–6 | 6–7 as 5 and more / up to 10 / ten-frame at a glance | `subitize`, `complete` | guard | The tray is a ten-frame; the guard shows 7 as a full row of 5 and 2. |
+
+### Patterns, shapes and order (bridge)
+
+| ID | Skill | Source | From age | Levels 1 / 2 / 3 | Needs | Place | In-world example |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `pattern` (exists) | Continue and fill a repeating pattern | 4.1–4.3 | 3–4 | AB / AAB, ABB / ABC, AABB | none | bridge | The beaver's bridge goes red, blue, red, _; drag the matching plank. (`pattern-bridge`) |
+| `pattern-error` | Find the wrong piece | 4.8 | 5–6 | AB / AAB / ABC | `pattern` | bridge | One plank doesn't fit the pattern; tap it and swap it. |
+| `shapes` | Basic shapes, any size or turn | 7.1, 7.3, 7.4 | 3–4 | circle, square, triangle / plus rectangle, sizes / turned | none | bridge | The hole in the bridge is a triangle; pick the stone that fits. |
+| `sort` | Sort by one feature, then two | 5.1, 5.2, 5.10 | 3–4 | colour / shape or size / two features | `shapes` from level 2 | guard | The goat only eats red berries; put the red ones in her basket. |
+| `order-size` | Order by size, length, height | 5.5, 5.6, 10.1, 10.2 | 3–4 | 2–3 items / 4 items / 5 items, close in size | none | bridge | Stepping stones across the stream from smallest to biggest. |
+| `position` | On, under, next to, between, left, right | 6.1–6.3 | 3–4 | in, on, under / next to, in front, behind / between, left, right | none | guard, signpost | "My nest is between the two trees"; tap the right place. |
+
+### Observed, not a task
+
+| ID | Skill | Source | Where | What the game records |
+| --- | --- | --- | --- | --- |
+| `route` | Plan and compare routes | 6.6, 8.11, 15.6 | the map | Which route the child takes at a choice, compared with their level on the short route's skill. Already built into the generator. |
+
+### Suggested build order
+
+1. **Variants of what exists** (no new task type): `complete` and `five-frame` are
+   `count-collect` with pre-filled slots or a ten-frame tray; `numeral-set` is `count-collect`
+   with a digit instead of dots; `count-back` and `number-sequence` are `pattern-bridge` with
+   numbered planks. A variant may still get its own task type folder if that is cleaner.
+2. **New guard tasks:** `one-to-one`, `subitize`, `match-sets`, `ordinal`, `split`, `sort`.
+3. **New bridge tasks:** `shapes`, `order-size`, `pattern-error`.
+4. **Signpost as a place:** `numerals`, `compare-sets`, `position`. Until it exists these
+   skills can be asked by a guard.
+
+## 4. Prerequisites
+
+An arrow means "comes before". Skills without an arrow into them are open from the start.
+
+```mermaid
+graph LR
+  oneToOne[one-to-one] --> count[count]
+  subitize[subitize] --> compareSets[compare-sets]
+  subitize --> matchSets[match-sets]
+  subitize --> fiveFrame[five-frame]
+  count --> matchSets
+  count --> ordinal[ordinal]
+  count --> numerals[numerals]
+  count --> numeralSet[numeral-set]
+  count --> complete[complete]
+  count --> split[split]
+  numerals --> numeralSet
+  numerals --> numberSequence[number-sequence]
+  numberSequence --> countBack[count-back]
+  complete --> split
+  complete --> fiveFrame
+  pattern[pattern] --> patternError[pattern-error]
+  shapes[shapes] --> sort[sort]
+  orderSize[order-size]
+  position[position]
+```
+
+Proposed rule for the generator (not built yet): a skill becomes available when every
+prerequisite has reached **level 2**, and the child is at least in the skill's first age band
+(from the profile). An older child starts with all skills of younger bands open at level 1;
+"counts safely up to" already sets the start level of `count` and can also open `numerals` and
+`complete` when it is 10 or more.
+
+## 5. Deferred to a later version
+
+These suit the age group but are not needed for the first worlds. Most fit the same places.
+
+| Source | Topic | Why later |
+| --- | --- | --- |
+| 1.5, 1.10–1.13 | Two-digit numbers, number line, comparing and sorting digits | Needs `numerals` and `number-sequence` first; a number line needs its own view. |
+| 2.2, 2.9, 2.16, 2.17 | Seeing larger sets in parts, ordering sets, grouping, spread-out sets | Grow out of `subitize`, `compare-sets` and `five-frame`; can become their level 3 later. |
+| 3.4–3.6, 3.8–3.10, 3.12 | "One more", neighbours, distances, equal groups, even and odd, doubles, skip counting | Good later guard and bridge tasks once `split` and `five-frame` work. |
+| 4.4, 4.5, 4.7, 4.9, 4.10 | Patterns with two features, growing patterns, comparing patterns, making patterns | Next steps after `pattern-error`; growing patterns fit a bridge well. |
+| 5.3, 5.4, 5.8, 5.9 | Common properties, differences, different sortings, categories | Extensions of `sort`. |
+| 6.4–6.13 | Copy layouts, grids, mazes, rotation, mirror images, puzzles | Need new views (grid, puzzle); a maze could become a region obstacle. |
+| 7.2, 7.5–7.13 | Shape properties, composing shapes, symmetry, area, solids | Extensions of `shapes`; symmetry fits a bridge (butterfly gate). |
+| 8.2–8.5, 8.7–8.10 | Combining clues, elimination, conditions, if-then, contradictions, rules from examples | Fun as "which key opens the gate" tasks, but mostly 5–6 and harder without words. |
+| 9.1–9.3, 9.6 | Combinations (hats and shirts) | Possible as dressing up the child's character; not core math for version 1. |
+| 10.3–10.10 | Measuring with units, area, volume, weight, measuring errors | Partly needs real objects (see the list's own note); `order-size` covers the start. |
+| 11.1–11.5 | Time order, before and after, duration | Fits the story (morning, evening) but is not about number. |
+| 12.1–12.6 | Picture tables and simple data | Later, for 5–6 year olds; could use what the child collected in a round. |
+| 13.1–13.4, 13.6 | Certain, possible, impossible; more likely | A later "bag of berries" guard; low priority. |
+| 14.1–14.9 | Instructions, robot steps, debugging steps | A good later task type ("lead the beetle with arrows"), needs its own view. |
+
+## 6. Left out
+
+**Too advanced for 3 to 6:**
+
+| Source | Topic | Reason |
+| --- | --- | --- |
+| 1.16, 1.17, 3.11 | Tens and ones, place value, numbers ending in 3 | Place value is school content and needs two-digit reading. |
+| 9.4, 9.5 | Listing combinations in order, hidden constraints | Systematic enumeration is beyond most children under 6. |
+| 8.6 | Necessary versus sufficient conditions | Too abstract to show without words. |
+| 13.5 | Not over-reading small samples | Needs an understanding of chance that young children don't have yet. |
+
+**Needs speaking, reading or explaining:**
+
+| Source | Topic | Reason |
+| --- | --- | --- |
+| 1.3 | Say the number word | The child would have to speak; `numerals` covers the same idea the other way round (the game speaks, the child taps). |
+| 4.6 | Describe the rule of a pattern | Choosing a rule like "always alternating" needs words; finding errors (`pattern-error`) shows the rule instead. |
+| 5.7 | Form categories and justify them | The justification needs words; the sorting part is in `sort`. |
+| 8.1 | Check if a statement is true | A statement has to be read or understood as a sentence. |
+| 15.7, 16.7 | Justify a solution, explain what was found | Needs speech. |
+
+**Chapters 15 and 16 are ways of thinking, not tasks.** They are not built as task types.
+The game can observe some of them from what it already records (mistakes, help level, timing,
+route) and later show them in the parent report, without changing levels:
+
+| Source | Behaviour | Signal in the game |
+| --- | --- | --- |
+| 15.1, 16.1 | Looks before acting | Time before the first drag, compared with the child's usual time. |
+| 15.5, 15.10, 16.5 | Learns from feedback | After a mistake, the next try changes one thing instead of a new random pick. |
+| 14.8, 15.11 | Tries systematically | Choices are tried in order rather than repeated. |
+| 16.4 | Knows versus guesses | Very fast taps with mistakes versus calm, correct choices. |
+| 15.6, 16.2 | Compares ways, picks a plan | `route`: which way the child takes at a choice. |
+| 15.8, 16.8 | Transfers to a new situation | A skill solved cleanly in a task type the child has not seen before. |
+| 16.3, 16.6 | Watches progress, checks the result | Corrects the tray before the guard takes it. |
+
+## 7. Changes to the data when this is built
+
+- `src/data/skills.json`: one entry per core skill, with `maxLevel` and `nameKey` as today,
+  plus `ages` (first age band) and `needs` (prerequisite IDs).
+- `src/data/lang/*.json`: a `parent.skill.<id>` name for each skill.
+- Task types declare their skills and places as today (`skills`, `attachTo`); `signpost` is a
+  new value for `attachTo`.
