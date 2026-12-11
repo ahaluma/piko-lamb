@@ -1,0 +1,18 @@
+/** The "turn the phone" picture must stop the game underneath and lead back to landscape. */
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+
+const src = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+
+describe('turn the phone', () => {
+  it('pauses the game and its speech while the picture shows, and a tap asks for landscape', () => {
+    const code = src('src/view/rotate.js');
+    expect(code).toMatch(/stopSpeech\(\);\s*game\.pause\(\)/);
+    expect(code).toMatch(/game\?\.resume\(\)/);
+    expect(code).toMatch(/overlay\.addEventListener\('pointerup', \(\) => enterGameScreen\(\)\)/);
+    // The same condition as the CSS that shows the picture.
+    expect(src('src/ui/style.css')).toMatch(/@media \(orientation: portrait\) and \(max-width: 1024px\) \{ body\.mode-game #rotate/);
+    expect(code).toMatch(/\(orientation: portrait\) and \(max-width: 1024px\)/);
+    expect(src('src/game.js')).toMatch(/watchOrientation\(/);
+  });
+});
