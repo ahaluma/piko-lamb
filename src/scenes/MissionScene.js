@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { app } from '../app.js';
 import { Graph } from '../core/graph.js';
+import { RIVER } from '../core/generator.js';
 import { completeMission } from '../core/learner.js';
 import { createRng } from '../core/random.js';
 import { speak } from '../core/i18n.js';
@@ -223,8 +224,7 @@ export class MissionScene extends Phaser.Scene {
       const len = Math.hypot(b.x - a.x, b.y - a.y);
       const dx = (b.x - a.x) / len;
       const dy = (b.y - a.y) / len;
-      const half = 1.7;
-      const w = 0.75;
+      const { half, width: w } = RIVER; // same size the generator keeps clear
       const pts = [];
       const at = (i, side) => {
         const s = -half + (2 * half * i) / 12;

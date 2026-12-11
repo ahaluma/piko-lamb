@@ -51,8 +51,13 @@ browser cannot run the unbuilt source.
 - When the task is solved, Piko walks on and the map comes back.
 - The house button goes home. The round is kept and continues next time.
 
-The network grows with the child: the first rounds have one gate, after 2 rounds a bridge and a
-detour appear, after 4 rounds two gates and a choice. Task difficulty follows the learner model.
+The path network is generated for every round from the learner model (`src/core/generator.js`).
+It is built from segments: a *station* (a guard on the way) or a *choice* (a short route with a
+task at the child's level, or a long detour with an easier task and at least two places more).
+The `growth` table in the mission template says which segments a round has: one station at the
+start, a choice after 2 rounds, then more segments after 4, 7 and 10 rounds. A child who needed a
+lot of help recently gets one step smaller. Every round is checked: the short route has fewer
+places, nothing overlaps, and rivers only cross their own bridge.
 
 ## Structure
 
@@ -69,7 +74,7 @@ src/
     i18n.js       language files and speech (the child never sees text)
     random.js, storage.js, sfx.js
   data/         content as data
-    missions/     mission templates (layouts that grow with the child)
+    missions/     mission templates (growth table: which segments a round has)
     regions/      look, guards, sources, decoration
     tasks/        difficulty tables per task type
     lang/         one JSON file per language (German first)
@@ -85,7 +90,8 @@ test/           vitest unit tests
 ## Extending
 
 - **New task type:** add a folder under `src/tasks/`, register it in `src/tasks/index.js`,
-  add its skill to `src/data/skills.json` and use the skill in a mission layout.
+  add its skill to `src/data/skills.json`. The generator uses it wherever its `attachTo` place
+  (station, bridge) appears.
 - **New mission:** add a template to `src/data/missions/`.
 - **New language:** add `src/data/lang/<code>.json` and list it in `src/data/lang/index.js`.
   Recorded audio can replace speech synthesis per key (see `src/core/i18n.js`).
