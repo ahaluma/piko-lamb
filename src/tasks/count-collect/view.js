@@ -220,12 +220,20 @@ export class CountCollectView extends TaskView {
     item.obj.setDepth(this.trayPos.y + 1);
     this.moveTo(item, spot);
     sfx.pop();
+    this.updateDots();
     return true;
   }
 
   reflowRow() {
+    this.updateDots();
     if (this.slots) return;
     this.trayItems().forEach((it, i) => this.moveTo(it, this.rowSpot(i), 200));
+  }
+
+  /** One dot in the speech bubble lights up per item on the tray, so the amount is always visible. */
+  updateDots() {
+    const n = this.trayItems().length;
+    this.dots?.forEach((d, i) => d.setFillStyle(i < n ? 0x66bb6a : 0x5d4037));
   }
 
   // ---------- interaction ----------
@@ -288,19 +296,18 @@ export class CountCollectView extends TaskView {
     this.guardCounts();
   }
 
-  /** The guard counts what is on the tray, lighting one dot per item. The result is visible. */
+  /**
+   * The guard looks at the tray: the items hop one after another, without counting aloud
+   * (they were already counted when they were put on the tray, so nothing is counted twice).
+   */
   async guardCounts() {
     this.cancelHandover();
     this.busy = true;
     const given = this.trayItems();
-    this.dots.forEach((d) => d.setFillStyle(0x5d4037));
+    await this.wait(700); // let the last spoken number finish
     await this.sequence(
-      given.map((it, i) => () => {
-        pulse(this.scene, it.obj, { scale: 1.35, repeat: 0 });
-        speakNumber(i + 1);
-        if (this.dots[i]) this.dots[i].setFillStyle(0x66bb6a);
-      }),
-      750,
+      given.map((it) => () => pulse(this.scene, it.obj, { scale: 1.3, repeat: 0 })),
+      180,
     );
     const result = countCollect.check(this.params, given.length);
     if (result === 'ok') {
