@@ -14,7 +14,7 @@ export const numberBridge = {
   attachTo: ['bridge'],
   helper: 'bridgeKeeper',
   needsSource: false,
-  lines: { ask: ['bridge.ask'], thanks: 'bridge.thanks', other: ['bridge.hintNumbers', 'bridge.wrongNumbers'] },
+  lines: { ask: ['helper.hello', 'bridge.ask'], thanks: 'bridge.thanks', other: ['bridge.hintNumbers', 'bridge.wrongNumbers'] },
   generate({ difficulty, rng }) {
     const lvl = config.levels[difficulty] ?? config.levels[1];
     const first = rng.int(lvl.firstMin, lvl.firstMax);

@@ -385,10 +385,19 @@ export class MissionScene extends Phaser.Scene {
   bridgeMarker(edge, task) {
     const a = this.pos(edge.from);
     const b = this.pos(edge.to);
-    const seq = task.params.sequence;
-    const gaps = new Set(task.params.gaps);
+    const seq = task.params.sequence ?? [];
+    const gaps = new Set(task.params.gaps ?? []);
     const tokens = task.params.tokens;
     const holes = [];
+    // A seesaw bridge (no planks to fill): a tilted beam that lies level once it is solved.
+    let beam = null;
+    if (!task.params.sequence) {
+      const len = Math.hypot(b.x - a.x, b.y - a.y) * 0.76;
+      const angle = Math.atan2(b.y - a.y, b.x - a.x);
+      beam = this.add.rectangle((a.x + b.x) / 2, (a.y + b.y) / 2, len, 14, 0x8d6e63).setStrokeStyle(3, 0x6d4c41).setDepth((a.y + b.y) / 2);
+      beam.setRotation(angle + 0.18);
+      beam.level = angle;
+    }
     seq.forEach((tok, i) => {
       const t = 0.12 + (0.76 * i) / (seq.length - 1);
       const x = a.x + (b.x - a.x) * t;
@@ -404,14 +413,18 @@ export class MissionScene extends Phaser.Scene {
       const nx = -(b.y - a.y) / len;
       const ny = (b.x - a.x) / len;
       const side = ny >= 0 ? 1 : -1; // in front of the bridge, so it isn't hidden
-      // On the bank at the far end of the bridge, beside the path (not in the river).
-      const kx = a.x + (b.x - a.x) * 0.9 + nx * side * 60;
-      const ky = a.y + (b.y - a.y) * 0.9 + ny * side * 60;
+      // On the bank at the near end of the bridge (where the child arrives), beside the path.
+      const kx = a.x + (b.x - a.x) * 0.1 + nx * side * 60;
+      const ky = a.y + (b.y - a.y) * 0.1 + ny * side * 60;
       keeper = drawGuard(this, kx, ky, this.region.bridgeKeeper).setScale(0.6).setDepth(ky);
     }
     return {
       open: (animate = true) => {
         if (animate && keeper) this.tweens.add({ targets: keeper, y: keeper.y - 14, duration: 160, yoyo: true, repeat: 2 });
+        if (beam) {
+          if (animate) this.tweens.add({ targets: beam, rotation: beam.level, duration: 600, ease: 'Back.easeOut' });
+          else beam.setRotation(beam.level);
+        }
         holes.forEach((h, i) => {
           h.mark.destroy();
           const plank = drawToken(this, h.x, h.y, tokens[h.tok], 22).setDepth(h.y);
