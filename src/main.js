@@ -27,6 +27,8 @@ const game = new Phaser.Game({
 globalThis.__piko = { game, app };
 
 // Offline: network first, cache as fallback (see public/sw.js). Skipped in dev and where not allowed.
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
+try {
+  if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+} catch {
+  // Not allowed here (for example in a sandboxed frame): the game still works online.
 }
