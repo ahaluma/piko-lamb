@@ -1,0 +1,132 @@
+# Piko the Lamb: Game Concept
+
+Status: draft, December 2026
+
+## 1. Goal and audience
+
+Piko the Lamb is a browser game that helps children aged 3 to 6 build a deeper understanding of mathematics without needing to read.
+
+- **Platform:** runs in the browser and is playable offline (installable).
+- **Technology:** Phaser.js, in a simple 2.5D world.
+- **Input:** works the same with a finger or a mouse.
+
+## 2. Story
+
+Piko the lamb cheerfully wanders off, and the child brings him back to his parents. Every round is short, with a new path network and a new region.
+
+Piko is also the child's friend and helper. He:
+
+- counts along,
+- demonstrates a solution,
+- breaks tasks into smaller steps,
+- does the part the child can't do yet,
+- points to easier detours,
+- and sometimes makes a mistake on purpose, so the child can correct him.
+
+## 3. Design principles
+
+- **Tasks come from the situation.** A task is never an abstract quiz; it is part of the world (for example, a monkey guarding a gate wants three apples).
+- **Visible feedback.** The result is shown, not judged. For example, a tray has exactly as many slots as requested, so the child sees whether it fits.
+- **No punishment, no points, no stars.** The situation itself is the reward: the gate opens, the bridge holds, Piko gets home.
+- **As little language as possible.** See section 5.
+- **Simple start screen.** There is no growing home map, just a simple start screen.
+- **The child can go "home" at any time,** and progress is kept. Resetting progress is only possible in the parent area.
+
+## 4. Controls
+
+- **Only two gestures:** tap and drag. No swiping, no long press, no multi-finger gestures for the child.
+- **Tap to move:** the child taps a place and Piko walks there by himself. No steering needed.
+- **Large targets:** everything tappable is large, with generous hit areas for small fingers.
+- **Visible affordances:** things that can be tapped or dragged wiggle or shine when the child hesitates.
+- **Error tolerant:** accidental taps do no harm, and a dragged item snaps back if it doesn't fit.
+- **No menus for the child,** only a Home button.
+- **Protected parent area,** for example opened with a two-finger long press.
+
+## 5. Language and text
+
+- The child never sees written text.
+- Only minimal language is used, and it is spoken: short phrases such as number words and small exclamations from Piko.
+- All spoken and written strings live in language files. German is the first language; more languages can be added without code changes.
+
+## 6. Help levels
+
+Help is given in stages and works without text:
+
+1. **Gentle hint:** after a pause or a failed attempt, the game highlights what matters, for example an object that wiggles or glows.
+2. **Simplify:** the same task becomes easier, with fewer objects, fewer choices, or a solution that is already half done.
+3. **Demonstrate:** Piko shows the solution step by step and the child copies it, for example counting while pointing.
+4. **Avoid:** because there are several paths, the child can take another one. The hard task comes back later in an easier form.
+
+A mistake is never punished; its outcome is simply visible (for example, the train doesn't fit). In the background the game records where the child needed help and adapts the next tasks.
+
+## 7. World model
+
+From the outside in:
+
+### World and regions
+
+The world is Piko's home. It consists of several **regions**, such as meadow, forest, farm and river. A region provides:
+
+- the look (tiles and decoration),
+- the matching guards and sources,
+- obstacles such as rivers or gorges.
+
+### Mission
+
+A mission is one round, for example "Piko got lost". It has:
+
+- a region,
+- a generated graph,
+- a start (Piko) and a goal (his parents),
+- its state: where the child is, what is unlocked, and which help was needed.
+
+### Graph
+
+The path network of a mission. The generator builds it from the learner model and the region. Its size depends on the child's level: the youngest children get only start, one station and goal; later there are several paths.
+
+### Nodes
+
+A node is a place where Piko can stand. Node types:
+
+- **Start and goal.**
+- **Station:** an entrance with a guard and a task, for example the monkey who wants apples.
+- **Crossing:** has a signpost, which can itself be a small task.
+- **Source:** a place to collect things, such as an apple tree. It belongs to a nearby station and is always freely accessible.
+
+### Edges
+
+An edge connects two nodes. Edge types:
+
+- **Path:** freely walkable, no task.
+- **Bridge or obstacle:** must be repaired, with tasks about patterns, shapes and similar skills.
+
+Every edge has a length, so there are short, hard routes and long, easy detours. Edges can be walked in both directions and stay open once solved.
+
+### Task
+
+A task is attached to a node or an edge. It has:
+
+- a type,
+- a skill,
+- a difficulty,
+- help levels for Piko.
+
+New skills are added as new task types.
+
+### Learner model
+
+The learner model belongs to the child, not to the world. It drives the generator and is updated after every task.
+
+## 8. Extensibility (required by design)
+
+- **Multiple missions:** we start with Piko's mission, but missions are interchangeable templates.
+- **Arbitrary task types:** we start with early math for young children. New kinds, such as arithmetic problems or other subjects, are added as new task types without changing the core.
+- **Multiple languages:** we start with German. All texts and voice recordings live in language files.
+- **Data, not code:** missions, tasks and skills are described as data, not hard-coded.
+
+## 9. Plan
+
+1. Learner model, skills, catalog of task patterns, and generator rules.
+2. Prototype of one mission with 2 to 3 task types.
+3. Expansion with more tasks, the generator, and the parent view.
+4. Languages, offline installation, and polish.
