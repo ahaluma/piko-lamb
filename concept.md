@@ -14,13 +14,13 @@ Piko the Lamb is a browser game that helps children aged 3 to 6 build a deeper u
 
 Piko the lamb cheerfully wanders off, and the child brings him back to his parents. Every round is short, with a new path network and a new region.
 
-**Helpers who ask for help:** every task has a character who asks the child for help. At a gate a hungry guard wants fruit; at a broken bridge the beaver asks the child to put the missing planks back. All spoken lines have several equivalent variants, one is picked at random, so a round sounds a little different every day.
+**Helpers who ask for help:** every task has a character who asks the child for help. At a gate a hungry guard wants fruit; at a broken bridge the beaver asks the child to put the missing planks back; at a seesaw bridge the beaver asks for as many things on the near side as lie on the far side, so the bridge lies level. Every helper stands on the child's side and greets the child as soon as they arrive. All spoken lines have several equivalent variants, one is picked at random, so a round sounds a little different every day.
 
 **The child's own character:** the child plays a small character that wears their profile picture (the chosen animal or the photo) as its head. The child taps a place, the character walks there, and Piko follows behind it, on the map and in the scenes. A guest plays the fox.
 
-**Start of a round:** Piko tells the story in three very short spoken sentences ("Oh no! Piko got lost." – "There are Mama and Papa. They are waiting for Piko." – "Tap here, then Piko walks!"), while the parents light up and a hand taps the first place. A resumed round gets one short reminder. Any tap ends the intro.
+**Start of a round:** a short greeting and one short line ("Take Piko to Mum and Dad!"), while the parents light up. Only in the first two rounds a hand shows where to tap. A resumed round gets one short reminder. Any tap ends the intro (rules 19 to 21).
 
-**End of a round:** joy and hearts, the parents thank the child by name, Piko says thank you, and everybody waves goodbye before the game returns to the start page.
+**End of a round:** once nothing stands between the child and the parents, the last stretch is walked by itself and Piko runs ahead to his parents, hopping. The family hops for joy and hearts fly; only a thank-you is said, then the game returns to the start page (rules 22 and 23).
 
 Piko is also the child's friend and helper. He:
 
@@ -44,11 +44,12 @@ Piko is also the child's friend and helper. He:
 
 The game switches between two views.
 
-1. **Map view:** the whole map of the mission is visible, with Piko, the paths, the places and the goal (his parents). The child always sees where Piko has to go. On the map the child only taps the next place, and Piko walks there. Gates and bridges show whether they are still closed or broken.
+1. **Map view:** the whole map of the mission is visible, with Piko, the paths, the places and the goal (his parents). The child always sees where Piko has to go. On the map the child only taps the next place, and Piko walks there. Gates and bridges show whether they are still closed or broken. The child and Piko stop in front of a closed gate. A broken bridge opens its scene from either bank, and a tap on the bridge itself works too (rule 25).
 2. **Scene view:** when Piko reaches a place with a task (a gate with a guard, a broken bridge), a separate, detailed scene opens. It shows a beautiful landscape with sky, hills, flowers, butterflies and birds, and the task is played there with large, simple elements:
-   - At a gate, Piko walks in and the guard speaks in child-friendly language, for example "Hello! Can you bring me 5 apples? Then you may pass!" Then the apple tree appears, and the child drags apples onto the tray.
-   - At a broken bridge, Piko says the bridge is broken and asks for help. Then the planks appear, and the child repairs the bridge.
-3. **Back to the map:** once the task is solved, with or without help, the guard says thank you (or the bridge holds), Piko walks out of the scene, and the map comes back with the way now open. Piko continues to where the child wanted to go.
+   - At a gate, the child and Piko walk in and the guard greets them and asks in a few words, for example "Three apples, please!", with the amount also shown as dots. The child drags apples from the tree onto the tray.
+   - At a broken bridge, the beaver on the child's side greets them and asks for the missing planks. The child drags the plank that continues the pattern (colours or numbers) into each gap.
+   - At a seesaw bridge, the far basket holds a few things that stay where they are. The child puts the same things, in the same number, into the near basket until the beam lies level. A higher level mixes two kinds in different numbers.
+3. **Back to the map:** once the task is solved, with or without help, only the helper says thank you and Piko hops twice. The child and Piko walk through the open gate or over the bridge until both have left the picture, and the map comes back with the way open. There they go through the gate or cross the bridge, and continue to where the child wanted to go (rule 24).
 
 If the child needs help level 4 (avoid) and another way exists, a signpost in the scene points back to the map, where the start of the other way is highlighted.
 
@@ -62,17 +63,21 @@ If the child needs help level 4 (avoid) and another way exists, a signpost in th
 
 - **Only two gestures:** tap and drag. No swiping, no long press, no multi-finger gestures for the child.
 - **Tap to move:** the child taps a place and Piko walks there by himself. No steering needed.
+- **Gates and bridges:** tapping the place of a gate opens its scene. A broken bridge opens from either bank, or when the bridge itself is tapped.
+- **Walking by itself:** going through an opened gate or over a mended bridge, and the last stretch home, need no tap.
+- **Tap the helper:** in a scene, tapping the guard or the beaver hands over the tray or brings a hint (the request again, or counting along).
 - **Large targets:** everything tappable is large, with generous hit areas for small fingers.
 - **Visible affordances:** things that can be tapped or dragged wiggle or shine when the child hesitates.
 - **Error tolerant:** accidental taps do no harm, and a dragged item snaps back if it doesn't fit.
 - **No menus for the child,** only a Home button.
 - **Protected parent area,** reached from the landing page through a question only adults can answer (a multiplication).
+- **Landscape only:** the game runs in landscape. If the phone is held upright (for example after coming back to the app, which ends fullscreen), a picture asks to turn it, and the game and its speech wait. A tap on the picture asks for fullscreen and landscape again.
 
 ## 7. Language and text
 
 - The child never sees written text.
 - Only minimal language is used, and it is spoken: short, child-friendly sentences such as the guard's request, number words and small exclamations from Piko.
-- All spoken and written strings live in language files. German is the first language; more languages can be added without code changes.
+- All spoken and written strings live in language files. The game speaks German, English and Nepali (chosen per child profile); more languages can be added without code changes.
 
 ## 8. Help levels
 
