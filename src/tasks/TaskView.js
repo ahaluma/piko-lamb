@@ -1,19 +1,21 @@
 /**
- * Base class for the Phaser presentation of a task.
+ * Base class for the scene view of a task (shown in EncounterScene).
  *
- * A view lives in the world for the whole mission. The mission scene activates it when
- * Piko arrives (or is blocked by it) and deactivates it when Piko walks away.
+ * The view draws its own props on top of the landscape, in screen coordinates
+ * (this.W x this.H), large enough for small fingers.
  *
  * ctx = {
- *   task, node?, edge?, mission, region,
- *   pos(nodeId) -> {x, y}          screen position of a node
- *   piko                           Piko actor (say, cheer)
- *   progress                       saved progress of this task, or undefined
- *   onActivity()                   the child did something (resets the pause timer)
- *   onMistake()                    a visible "doesn't fit" happened
- *   onProgress(progress)           save partial progress
- *   onSolved({ mistakes })         the task is solved
+ *   task, node?, edge?, region, land ({ groundY, river }),
+ *   piko                       { say(key | {key, params}), hop() }
+ *   progress                   saved partial progress, or undefined
+ *   onActivity()               the child did something (resets the pause timer)
+ *   onMistake()                a visible "doesn't fit" happened
+ *   onProgress(progress)       save partial progress
+ *   onSolved({ mistakes })     the task is solved
  * }
+ *
+ * Flow: the scene walks Piko to pikoSpot(), awaits intro(), calls activate(),
+ * calls help(level) for levels 1 to 3, and after onSolved walks Piko to exitSpot().
  */
 export class TaskView {
   constructor(scene, ctx) {
@@ -21,47 +23,41 @@ export class TaskView {
     this.ctx = ctx;
     this.task = ctx.task;
     this.params = ctx.task.params;
+    this.W = scene.scale.width;
+    this.H = scene.scale.height;
     this.active = false;
     this.busy = false;
     this.solved = false;
     this.mistakes = 0;
   }
 
-  /** Called when Piko arrives. `fromNodeId` is where Piko stands. */
-  activate(_fromNodeId) {
-    this.active = true;
+  /** Where Piko stands during the task. */
+  pikoSpot() {
+    return { x: this.W * 0.15, y: this.H * 0.8 };
   }
 
-  deactivate() {
-    this.active = false;
+  /** Where Piko walks to when the task is solved. */
+  exitSpot() {
+    return { x: this.W + 120, y: this.H * 0.8 };
+  }
+
+  /** Introduces the task (speech, props appearing). Returns a promise. */
+  async intro() {}
+
+  activate() {
+    this.active = true;
   }
 
   /** Help levels 1 (hint), 2 (simplify), 3 (demonstrate). Level 4 is handled by the scene. */
   help(_level) {}
 
-  /** Node ids that belong to this task's zone: Piko can move between them without leaving it. */
-  zone() {
-    return [];
-  }
-
-  /** Screen points that decoration must keep clear of (trays, piles, signs). */
-  reservedSpots() {
-    return [];
-  }
-
-  /** World rectangle {x, y, w, h} of everything the child needs while the task is active. The camera zooms to it. */
-  focusBounds() {
-    return { x: 0, y: 0, w: 400, h: 300 };
-  }
-
-  /** Shows the solved state without animation (when a saved mission is resumed). */
-  showSolved() {
-    this.solved = true;
-  }
-
   mistake() {
     this.mistakes += 1;
     this.ctx.onMistake();
+  }
+
+  wait(ms) {
+    return new Promise((resolve) => this.scene.time.delayedCall(ms, resolve));
   }
 
   /** Runs steps one after another with a delay. Returns a promise. */

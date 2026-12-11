@@ -6,6 +6,7 @@ import { registerAllTaskTypes } from './tasks/index.js';
 import { StartScene } from './scenes/StartScene.js';
 import { MissionScene } from './scenes/MissionScene.js';
 import { HudScene } from './scenes/HudScene.js';
+import { EncounterScene } from './scenes/EncounterScene.js';
 
 setLanguage(languages[defaultLanguage]);
 registerAllTaskTypes();
@@ -21,7 +22,7 @@ const game = new Phaser.Game({
   scale: { mode: Phaser.Scale.EXPAND, autoCenter: Phaser.Scale.CENTER_BOTH },
   input: { activePointers: 3 },
   render: { antialias: true },
-  scene: [StartScene, MissionScene, HudScene],
+  scene: [StartScene, MissionScene, EncounterScene, HudScene],
 });
 
 // Handy for debugging in the browser console.

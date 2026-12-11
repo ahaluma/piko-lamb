@@ -23,10 +23,12 @@ browser cannot run the unbuilt source.
 ## How to play (prototype)
 
 - Tap the lamb or the green button to start a round.
-- Tap a place on the map and Piko walks there.
-- At a gate, the guard shows how many apples or berries it wants. Drag them from the tree into the tray.
-  Tap the guard to hand them over when the tray has no slots.
+- The map shows the whole way to Piko's parents. Tap a place and Piko walks there.
+- At a gate or a broken bridge, a scene opens. The guard asks for some apples or berries
+  (and shows the amount as dots): drag them from the tree onto the tray. Without slots on the
+  tray, the guard takes it when you pause, or when you tap the guard.
 - At a broken bridge, drag the plank that continues the pattern into each gap.
+- When the task is solved, Piko walks on and the map comes back.
 - The house button goes home. The round is kept and continues next time.
 - Parent area: hold two fingers on the start screen for 2 seconds (on a computer: hold the P key).
   It shows progress and can reset it.
@@ -53,8 +55,8 @@ src/
     lang/         one JSON file per language (German first)
     skills.json
   tasks/        task types, one folder each (logic.js + view.js), see src/tasks/README.md
-  scenes/       Start, Mission, Hud (Phaser)
-  view/         2.5D projection and procedural drawings
+  scenes/       Start, Mission (map view), Encounter (scene view), Hud (Phaser)
+  view/         2.5D projection, procedural drawings, scene landscape
 test/           vitest unit tests
 ```
 
@@ -69,6 +71,6 @@ test/           vitest unit tests
 
 ## Prototype limits
 
-- Graphics are drawn in code, voice uses the browser's speech synthesis (German voice if installed).
+- Graphics are drawn in code (see ASSETS.md), voice uses the browser's speech synthesis (German voice if installed).
 - Piko does not yet make deliberate mistakes for the child to correct.
 - Only one mission template and one child profile.
