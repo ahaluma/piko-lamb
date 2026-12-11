@@ -12,9 +12,9 @@ describe('German guard sentences', () => {
   });
 
   it('use the right number word and plural', () => {
-    expect(line('guard.request', 'guard.requestOne', 'apple', 1)).toBe('Bring mir einen Apfel!');
-    expect(line('guard.request', 'guard.requestOne', 'apple', 5)).toBe('Bring mir fünf Äpfel!');
-    expect(line('guard.request', 'guard.requestOne', 'berry', 1)).toBe('Bring mir eine Beere!');
+    expect(line('guard.request', 'guard.requestOne', 'apple', 1)).toBe('Das Ticket kostet einen Apfel.');
+    expect(line('guard.request', 'guard.requestOne', 'apple', 5)).toBe('Das Ticket kostet fünf Äpfel.');
+    expect(line('guard.request', 'guard.requestOne', 'berry', 1)).toBe('Das Ticket kostet eine Beere.');
     expect(line('guard.less', 'guard.lessOne', 'berry', 3)).toBe('Zu viele! Nur drei Beeren.');
     expect(line('guard.less', 'guard.lessOne', 'apple', 1)).toBe('Zu viele! Nur einen Apfel.');
     expect(line('guard.more', 'guard.want', 'apple', 4)).toBe('Noch mehr! Ich möchte vier Äpfel.');

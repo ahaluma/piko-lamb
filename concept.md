@@ -46,12 +46,10 @@ The game switches between two views.
 
 1. **Map view:** the whole map of the mission is visible, with Piko, the paths, the places and the goal (his parents). The child always sees where Piko has to go. On the map the child only taps the next place, and Piko walks there. Gates and bridges show whether they are still closed or broken. The child and Piko stop in front of a closed gate. A broken bridge opens its scene from either bank, and a tap on the bridge itself works too (rule 25).
 2. **Scene view:** when Piko reaches a place with a task (a gate with a guard, a broken bridge), a separate, detailed scene opens. It shows a beautiful landscape with sky, hills, flowers, butterflies and birds, and the task is played there with large, simple elements:
-   - At a gate, the child and Piko walk in and the guard greets them and asks in a few words, for example "Three apples, please!", with the amount also shown as dots. The child drags apples from the tree onto the tray.
+   - At a gate, the child and Piko walk in and the guard greets them and asks in a few words what the ticket costs, for example "The ticket costs three apples.", with the amount also shown as dots. The child drags apples from the tree onto the tray. Once the amount is right, the guard says thank you and hands over a ticket. The child walks to the box on the gate post, the ticket goes into its slot, the lamp turns green, and only then does the gate open.
    - At a broken bridge, the beaver on the child's side greets them and asks for the missing planks. The child drags the plank that continues the pattern (colours or numbers) into each gap.
    - At a seesaw bridge, the far basket holds a few things that stay where they are. The child puts the same things, in the same number, into the near basket until the beam lies level. A higher level mixes two kinds in different numbers.
 3. **Back to the map:** once the task is solved, with or without help, only the helper says thank you and Piko hops twice. The child and Piko walk through the open gate or over the bridge until both have left the picture, and the map comes back with the way open. There they go through the gate or cross the bridge, and continue to where the child wanted to go (rule 24).
-
-**Going in and out:** the map camera moves in on the place and the picture goes dark; the scene opens in a growing circle around the spot where the child and Piko walk in. Leaving, the circle closes onto the way they went, and the map starts close to the place and moves out to the whole map, so the child sees the gate open or the bridge mended.
 
 If the child needs help level 4 (avoid) and another way exists, a signpost in the scene points back to the map, where the start of the other way is highlighted.
 
@@ -192,7 +190,8 @@ names start with the rule number); the other rules are checked by playing.
    places as requested, clearly marked with digits. *(Test: count tasks have numbered slots on
    the lower levels, and the number of slots is the number asked for.)*
 5. **No "wrong", no points, no stars.** The situation itself is the reward.
-6. **After solving, the character only says "thank you" and the way opens.** Piko says nothing
+6. **After solving, the character only says "thank you" and the way opens.** At a gate the
+   thank-you comes with the ticket ("Thank you! Here is your ticket."). Piko says nothing
    and hops twice. *(Test: the success path speaks only the task type's `thanks` line, and the
    scene says nothing when a task is solved.)*
 
@@ -243,7 +242,7 @@ names start with the rule number); the other rules are checked by playing.
     that taps), the picture says it and the line is left out. *(Test: word count of every line in
     every language.)*
 20. **A math question is unambiguous in simple words plus picture.** The request names the amount
-    and the thing ("Bring me five apples"), or points at the digit on the sign, and the picture
+    and the thing ("The ticket costs five apples"), or points at the digit on the sign, and the picture
     shows the same amount (dots, the digit, numbered places). *(Test: every request line contains
     the amount and the item, or the word for "number".)*
 21. **A short start.** A greeting, then one short line. The story and the controls ("tap here")

@@ -234,6 +234,12 @@ describe('through the opened way', () => {
     }
     // The seesaw lies in the river: the way out goes up onto the beam and across it.
     expect(methodBody(src('src/tasks/balance-bridge/view.js'), 'exitPath')).toMatch(/pivot[\s\S]*half/);
+    // Gate: the guard gives a ticket; it goes into the box at the gate, and only then the gate opens.
+    const gate = src('src/tasks/count-collect/view.js');
+    expect(methodBody(gate, 'exitPath')).toMatch(/boxSpot\(\)[\s\S]*exitSpot\(\)/);
+    expect(methodBody(gate, 'succeed')).toMatch(/giveTicket\(\)/);
+    expect(methodBody(gate, 'succeed')).not.toMatch(/this\.bar/);
+    expect(methodBody(gate, 'atExitPoint')).toMatch(/targets: this\.bar/);
     const enc = methodBody(src('src/scenes/EncounterScene.js'), 'onSolved');
     expect(enc).toMatch(/exitPath\(\)/);
     expect(enc).toMatch(/last\.x \+ \d+/); // a step further, so Piko (behind) also leaves
