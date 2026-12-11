@@ -75,8 +75,11 @@ function launch() {
  */
 function fitGame() {
   if (!game || container().hidden) return;
-  game.scale.getParentBounds();
-  game.scale.refresh();
+  const s = game.scale;
+  const changed = s.getParentBounds();
+  // EXPAND fills the box in at least one direction; if neither fits, the canvas is stale (0 x 0).
+  const stale = Math.round(s.displaySize.width) !== Math.round(s.parentSize.width) && Math.round(s.displaySize.height) !== Math.round(s.parentSize.height);
+  if (changed || stale) s.refresh();
 }
 
 function fitSoon() {
