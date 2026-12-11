@@ -8,6 +8,15 @@
 let dict = {};
 let voiceLang = 'de-DE';
 let audio = {};
+let pick = (n) => Math.floor(Math.random() * n);
+
+/**
+ * A language entry is a text or a list of texts that mean the same. For a list, one is
+ * chosen at random each time, so Piko and the guards don't always say the same words.
+ */
+export function setVariantPicker(fn) {
+  pick = fn;
+}
 
 export function setLanguage(data, audioFiles = {}) {
   dict = data;
@@ -20,7 +29,8 @@ export function setLanguage(data, audioFiles = {}) {
  * for example t('guard.request', { n: { key: 'number.5' }, items: { key: 'item.apple.many' } }).
  */
 export function t(key, params = {}) {
-  const s = dict[key] ?? key;
+  const entry = dict[key] ?? key;
+  const s = Array.isArray(entry) ? entry[pick(entry.length)] ?? entry[0] : entry;
   return s.replace(/\{(\w+)\}/g, (_, k) => {
     const v = params[k];
     if (v && typeof v === 'object' && v.key) return t(v.key, v.params);
