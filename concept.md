@@ -49,7 +49,7 @@ The game switches between two views.
    - At a gate, the child and Piko walk in and the guard greets them and asks in a few words, for example "Three apples, please!", with the amount also shown as dots. The child drags apples from the tree onto the tray.
    - At a broken bridge, the beaver on the child's side greets them and asks for the missing planks. The child drags the plank that continues the pattern (colours or numbers) into each gap.
    - At a seesaw bridge, the far basket holds a few things that stay where they are. The child puts the same things, in the same number, into the near basket until the beam lies level. A higher level mixes two kinds in different numbers.
-3. **Back to the map:** once the task is solved, with or without help, only the helper says thank you and Piko hops twice. The child and Piko walk through the open gate or over the bridge until both have left the picture, and the map comes back with the way open. There they go through the gate or cross the bridge, and continue to where the child wanted to go (rule 24).
+3. **Back to the map:** once the task is solved, with or without help, only the helper says thank you and Piko hops twice. The child and Piko walk through the open gate or over the bridge until both have left the picture, and the map comes back with the way open. There they go through the gate; after a bridge they already stand on the far bank, because they crossed it in the scene. Then they continue to where the child wanted to go (rule 24).
 
 **Going in and out:** the map camera moves in on the place and the picture goes dark; the scene opens in a growing circle around the spot where the child and Piko walk in. Leaving, the circle closes onto the way they went, and the map starts close to the place and moves out to the whole map, so the child sees the gate open or the bridge mended.
 
@@ -262,7 +262,8 @@ names start with the rule number); the other rules are checked by playing.
 24. **Through the opened way.** When a gate opens or a bridge is mended, the child's character and
     Piko go through it together, in the scene view and on the map: in the scene they walk through
     the gate or over the bridge until both have left the picture; on the map they stop in front of
-    a closed gate, walk through it once it is open, and cross a mended bridge to the other bank.
+    a closed gate and walk through it once it is open; after a mended bridge the map shows them
+    on the other bank right away (they crossed it in the scene, so it is not shown twice).
     This holds for every new kind of node and edge. *(Test: every task view's `exitPath` ends past
     the right edge, and a bridge's path goes over the bridge; the map stops in front of a closed
     gate and calls `passThrough` after a solved task.)*

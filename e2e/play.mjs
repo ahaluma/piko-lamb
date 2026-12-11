@@ -196,7 +196,7 @@ async function roundAndReplay(browser, url) {
   await finish(page, errors);
 }
 
-/** A broken bridge opens from the near bank; once solved, both walk over it. */
+/** A broken bridge opens from the near bank; once solved, the map shows both on the far bank. */
 async function bridgeFromNearSide(browser, url, bridgeMission) {
   const { page, errors } = await openGame(browser, url, { mission: bridgeMission });
   const ends = await mission(page, (m) => {
@@ -224,7 +224,16 @@ async function bridgeFromNearSide(browser, url, bridgeMission) {
       await drag(page, p, s.basket);
     }
   }
-  await waitFor(page, (far) => globalThis.__piko.game.scene.getScene('Mission').pikoAt === far, 'both cross to the far bank', 20000, ends.far);
+  // Back on the map they are already on the far bank (they crossed in the scene), not in front of the bridge.
+  await waitFor(page, () => {
+    const m = globalThis.__piko.game.scene.getScene('Mission');
+    return !m.inEncounter && m.solved.size > 0;
+  }, 'back on the map', 20000);
+  const on = await mission(page, (m) => {
+    const p = m.pos(m.pikoAt);
+    return { at: m.pikoAt, near: Math.hypot(m.hero.x - p.x, m.hero.y - p.y) < 30 };
+  });
+  check(on.at === ends.far && on.near, `on the map both stand on the far bank (at ${on.at})`);
   await finish(page, errors);
 }
 
