@@ -11,7 +11,13 @@ npm install
 npm run dev      # development server
 npm test         # unit tests for the core
 npm run build    # static build in dist/, works offline after the first visit
+npm run test:e2e # plays the built game in headless Chrome (about 40 s)
 ```
+
+The play-through tests (`e2e/play.mjs`) play a round to the end and start a second one, open a
+bridge from the near bank and cross it, and turn a phone upright mid-game. They run side by side
+with the unit tests on every pull request and before every deploy. Chrome is taken from
+`CHROME_PATH` or the usual install paths.
 
 ## Deployment
 

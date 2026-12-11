@@ -1,0 +1,255 @@
+/**
+ * Play-through tests in a real (headless) browser: they play the built game the way a child
+ * does, by tapping and dragging, and catch bugs in the flow that unit tests can't see
+ * (a frozen map, a bridge that doesn't open, speech that goes on behind the turn picture).
+ *
+ *   npm run build && npm run test:e2e
+ *
+ * The scenarios run side by side, each in its own browser tab. Speech is replaced by a fast
+ * fake that also notices lines spoken over each other. Chrome is taken from CHROME_PATH or the
+ * usual places (GitHub's Ubuntu runners have Google Chrome installed).
+ */
+import { existsSync } from 'node:fs';
+import { preview, createServer } from 'vite';
+import { chromium } from 'playwright-core';
+
+const started = Date.now();
+const CHROME = [process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/opt/pw-browsers/chromium'].find(
+  (p) => p && existsSync(p),
+);
+if (!CHROME) throw new Error('No Chrome found: set CHROME_PATH');
+if (!existsSync('dist/index.html')) throw new Error('Build first: npm run build');
+
+// ---------- test missions, made by the game's own generator ----------
+
+async function makeBridgeMission() {
+  const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' });
+  try {
+    const load = (p) => vite.ssrLoadModule(p);
+    const [{ generateMission }, { createLearner }, { createRng }, cc, pb, bb, template, skills, meadow, forest] = await Promise.all([
+      load('/src/core/generator.js'),
+      load('/src/core/learner.js'),
+      load('/src/core/random.js'),
+      load('/src/tasks/count-collect/logic.js'),
+      load('/src/tasks/pattern-bridge/logic.js'),
+      load('/src/tasks/balance-bridge/logic.js'),
+      load('/src/data/missions/piko-lost.json'),
+      load('/src/data/skills.json'),
+      load('/src/data/regions/meadow.json'),
+      load('/src/data/regions/forest.json'),
+    ]);
+    const regions = { meadow: meadow.default, forest: forest.default };
+    const learner = createLearner(skills.default);
+    learner.missionsCompleted = 2;
+    learner.skills.count.level = 2;
+    for (let seed = 0; seed < 500; seed++) {
+      const m = generateMission({ template: template.default, regions, learner, taskTypes: [cc.countCollect, pb.patternBridge], skills: skills.default, seed });
+      const tasks = Object.values(m.tasks);
+      if (!tasks.some((t) => t.type === 'pattern-bridge') || tasks.length > 3) continue;
+      // Every bridge becomes a seesaw bridge, level 2.
+      for (const t of tasks.filter((t) => t.type === 'pattern-bridge')) {
+        Object.assign(t, { type: bb.balanceBridge.id, skill: bb.balanceBridge.skills[0], difficulty: 2 });
+        t.params = bb.balanceBridge.generate({ difficulty: 2, rng: createRng(seed + 7), region: regions[m.regionId] ?? regions.meadow });
+      }
+      return m;
+    }
+    throw new Error('no mission with a bridge');
+  } finally {
+    await vite.close();
+  }
+}
+
+// ---------- page helpers ----------
+
+const PROFILE = { id: 'x', name: 'Mia', age: 5, gender: 'girl', avatar: { type: 'animal', id: 'fox' }, countsTo: 5, dailyMinutes: 60, lang: 'de', createdAt: 1 };
+
+async function openGame(browser, url, { viewport = { width: 1280, height: 720 }, mission = null, phone = false } = {}) {
+  const page = await browser.newPage({ viewport, ...(phone ? { hasTouch: true, isMobile: true } : {}) });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.addInitScript(() => {
+    window.__said = [];
+    window.__overlap = [];
+    let busy = null;
+    speechSynthesis.speak = (u) => {
+      if (busy) window.__overlap.push(`${busy.text} || ${u.text}`);
+      busy = u;
+      window.__said.push(u.text);
+      setTimeout(() => {
+        if (busy === u) busy = null;
+        u.onend?.();
+      }, 25 * u.text.length);
+    };
+    speechSynthesis.cancel = () => {};
+  });
+  await page.goto(url);
+  await page.evaluate(
+    ({ profile, mission }) => {
+      localStorage.clear();
+      localStorage.setItem('piko.profiles', JSON.stringify([profile]));
+      if (mission) {
+        localStorage.setItem('piko.learner.x', JSON.stringify({ version: 1, missionsCompleted: 2, skills: {}, history: [] }));
+        localStorage.setItem('piko.mission.x', JSON.stringify(mission));
+      }
+    },
+    { profile: PROFILE, mission },
+  );
+  await page.reload();
+  await startRound(page);
+  return { page, errors };
+}
+
+async function startRound(page) {
+  await page.click('.player');
+  await waitFor(page, () => !!globalThis.__piko?.game?.scene?.getScene('Mission')?.hero?.active, 'map is shown');
+  await page.waitForTimeout(500);
+}
+
+async function waitFor(page, fn, what, timeout = 20000, arg) {
+  const end = Date.now() + timeout;
+  while (Date.now() < end) {
+    if (await page.evaluate(fn, arg)) return;
+    await page.waitForTimeout(200);
+  }
+  throw new Error(`timed out: ${what}`);
+}
+
+const mission = (page, fn, arg) => page.evaluate(([src, a]) => new Function('m', 'a', `return (${src})(m, a)`)(globalThis.__piko.game.scene.getScene('Mission'), a), [fn.toString(), arg]);
+const encounter = (page) => page.evaluate(() => {
+  const e = globalThis.__piko.game.scene.getScene('Encounter');
+  return e?.sys.isActive() && e.ready ? e.d.task.type : null;
+});
+
+/** A real tap on a place on the map (world coordinates through the map camera). */
+async function tapMap(page, world) {
+  const p = await mission(page, (m, w) => {
+    const cam = m.cameras.main;
+    const r = globalThis.__piko.game.canvas.getBoundingClientRect();
+    const k = r.width / globalThis.__piko.game.scale.width;
+    return { x: r.left + (w.x - cam.worldView.x) * cam.zoom * k, y: r.top + (w.y - cam.worldView.y) * cam.zoom * k };
+  }, world);
+  await page.mouse.click(p.x, p.y);
+}
+
+/** A real drag in the scene view (screen coordinates of the game). */
+async function drag(page, from, to) {
+  const k = await page.evaluate(() => globalThis.__piko.game.canvas.getBoundingClientRect().width / globalThis.__piko.game.scale.width);
+  await page.mouse.move(from.x * k, from.y * k);
+  await page.mouse.down();
+  for (let i = 1; i <= 6; i++) await page.mouse.move((from.x + ((to.x - from.x) * i) / 6) * k, (from.y + ((to.y - from.y) * i) / 6) * k);
+  await page.mouse.up();
+  await page.waitForTimeout(500);
+}
+
+function check(cond, msg) {
+  if (!cond) throw new Error(msg);
+}
+
+async function finish(page, errors) {
+  const overlap = await page.evaluate(() => window.__overlap);
+  check(!overlap.length, `speech overlapped: ${overlap.join(' / ')}`);
+  check(!errors.length, `page errors: ${errors.join(' / ')}`);
+  await page.close();
+}
+
+// ---------- scenarios ----------
+
+/** A first round to the end, back to the start page, and a second round that still reacts. */
+async function roundAndReplay(browser, url) {
+  const { page, errors } = await openGame(browser, url);
+  const gate = await mission(page, (m) => m.pos(m.mission.nodes.find((n) => n.taskId).id));
+  await tapMap(page, { x: gate.x, y: gate.y - 20 });
+  await waitFor(page, () => !!globalThis.__piko.game.scene.getScene('Encounter')?.ready, 'the gate opens its scene');
+  const info = await page.evaluate(() => {
+    const v = globalThis.__piko.game.scene.getScene('Encounter').view;
+    return { n: v.params.count - v.items.filter((i) => i.inTray).length, items: v.items.filter((i) => !i.inTray).map((i) => ({ x: i.obj.x, y: i.obj.y })), tray: v.trayPos };
+  });
+  for (let i = 0; i < info.n; i++) await drag(page, info.items[i], info.tray);
+  await waitFor(page, () => globalThis.__piko.game.scene.getScene('Mission').finished, 'the round ends at the parents', 30000);
+  await page.waitForSelector('.player', { state: 'visible', timeout: 20000 });
+  const said = await page.evaluate(() => window.__said);
+  check(said.filter((s) => /Dank/.test(s)).length >= 1, 'a thank-you was said');
+  // Second round: the map must react to a tap (it froze once).
+  await startRound(page);
+  const next = await mission(page, (m) => m.pos(m.mission.nodes.find((n) => n.taskId).id));
+  await tapMap(page, { x: next.x, y: next.y - 20 });
+  await waitFor(page, () => {
+    const m = globalThis.__piko.game.scene.getScene('Mission');
+    return m.walking || m.inEncounter;
+  }, 'the second round reacts to a tap', 5000);
+  await finish(page, errors);
+}
+
+/** A broken bridge opens from the near bank; once solved, both walk over it. */
+async function bridgeFromNearSide(browser, url, bridgeMission) {
+  const { page, errors } = await openGame(browser, url, { mission: bridgeMission });
+  const ends = await mission(page, (m) => {
+    const e = m.mission.edges.find((x) => x.taskId);
+    const steps = (id) => {
+      const p = m.graph.findPath(m.pikoAt, id, { solved: m.solved });
+      return p && m.graph.walkable(p, m.solved).walk.length === p.length ? p.length : 99;
+    };
+    const near = steps(e.from) <= steps(e.to) ? e.from : e.to;
+    return { near, far: near === e.from ? e.to : e.from, pos: m.pos(near) };
+  });
+  await tapMap(page, { x: ends.pos.x, y: ends.pos.y - 20 });
+  await waitFor(page, () => !!globalThis.__piko.game.scene.getScene('Encounter')?.ready, 'the bridge opens from the near bank');
+  check((await encounter(page)) === 'balance-bridge', 'the seesaw bridge is shown');
+  const s = await page.evaluate(() => {
+    const v = globalThis.__piko.game.scene.getScene('Encounter').view;
+    return { far: v.params.far, basket: v.nearBasketWorld() };
+  });
+  for (const [id, n] of Object.entries(s.far)) {
+    for (let i = 0; i < n; i++) {
+      const p = await page.evaluate((id) => {
+        const e = globalThis.__piko.game.scene.getScene('Encounter').view.pile.find((q) => !q.inBasket && q.id === id);
+        return { x: e.home.x, y: e.home.y };
+      }, id);
+      await drag(page, p, s.basket);
+    }
+  }
+  await waitFor(page, (far) => globalThis.__piko.game.scene.getScene('Mission').pikoAt === far, 'both cross to the far bank', 20000, ends.far);
+  await finish(page, errors);
+}
+
+/** A phone held upright in the middle of a game: the game and its speech wait. */
+async function uprightPhonePauses(browser, url) {
+  const { page, errors } = await openGame(browser, url, { viewport: { width: 844, height: 390 }, phone: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await waitFor(page, () => globalThis.__piko.game.isPaused, 'the game pauses when held upright', 3000);
+  check((await page.evaluate(() => getComputedStyle(document.getElementById('rotate')).display)) === 'flex', 'the turn picture shows');
+  const before = await page.evaluate(() => window.__said.length);
+  await page.waitForTimeout(2500);
+  check((await page.evaluate(() => window.__said.length)) === before, 'nothing is said while the picture shows');
+  await page.setViewportSize({ width: 844, height: 390 });
+  await waitFor(page, () => !globalThis.__piko.game.isPaused, 'the game goes on in landscape', 3000);
+  await finish(page, errors);
+}
+
+// ---------- run ----------
+
+const bridgeMission = await makeBridgeMission();
+const server = await preview({ preview: { port: 0, strictPort: false, open: false }, logLevel: 'error' });
+const url = server.resolvedUrls.local[0];
+const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
+const scenarios = {
+  'round to the end, then a second round': () => roundAndReplay(browser, url),
+  'bridge opens from the near bank, both cross': () => bridgeFromNearSide(browser, url, bridgeMission),
+  'upright phone pauses the game': () => uprightPhonePauses(browser, url),
+};
+const results = await Promise.all(
+  Object.entries(scenarios).map(async ([name, run]) => {
+    const t = Date.now();
+    try {
+      await run();
+      return { name, ok: true, s: (Date.now() - t) / 1000 };
+    } catch (e) {
+      return { name, ok: false, s: (Date.now() - t) / 1000, error: e.message };
+    }
+  }),
+);
+await browser.close();
+await server.close();
+for (const r of results) console.log(`${r.ok ? '✓' : '✗'} ${r.name} (${r.s.toFixed(1)} s)${r.ok ? '' : `\n    ${r.error}`}`);
+console.log(`${results.filter((r) => r.ok).length}/${results.length} passed in ${((Date.now() - started) / 1000).toFixed(1)} s`);
+process.exit(results.every((r) => r.ok) ? 0 : 1);
