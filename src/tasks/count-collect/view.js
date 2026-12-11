@@ -147,13 +147,7 @@ export class CountCollectView extends TaskView {
   async intro() {
     wiggle(this.scene, this.guard, { angle: 6, repeat: 3 });
     this.scene.tweens.add({ targets: this.bubble, scale: 1, duration: 400, ease: 'Back.easeOut' });
-    const id = this.params.item.id;
-    const n = this.params.count;
-    speak(
-      n === 1
-        ? { key: 'guard.requestOne', params: { item: `item.${id}.one` } }
-        : { key: 'guard.request', params: { n: `number.${n}`, items: `item.${id}.many` } },
-    );
+    speak(this.guardLine('guard.request', 'guard.requestOne'));
     await this.wait(2400);
     this.showTree();
     await this.wait(1100);
@@ -163,6 +157,17 @@ export class CountCollectView extends TaskView {
     super.activate();
     this.setInput(true);
     this.dots.forEach((d) => pulse(this.scene, d, { scale: 1.3, repeat: 0 }));
+  }
+
+  /**
+   * A guard sentence with the amount and the right word form: "einen Apfel", "fünf Äpfel",
+   * "eine Beere", "drei Beeren". `oneKey` is the sentence used for exactly one item.
+   */
+  guardLine(manyKey, oneKey) {
+    const id = this.params.item.id;
+    const n = this.params.count;
+    if (n === 1) return { key: oneKey, params: { item: { key: `item.${id}.one` } } };
+    return { key: manyKey, params: { n: { key: `number.${n}` }, items: { key: `item.${id}.many` } } };
   }
 
   // ---------- state helpers ----------
@@ -277,7 +282,7 @@ export class CountCollectView extends TaskView {
     if (!this.trayItems().length) {
       wiggle(this.scene, this.guard);
       this.dots.forEach((d) => pulse(this.scene, d));
-      speakNumber(this.params.count);
+      speak(this.guardLine('guard.want', 'guard.wantOne'));
       return;
     }
     this.guardCounts();
@@ -305,11 +310,11 @@ export class CountCollectView extends TaskView {
     this.mistake();
     if (result === 'less') {
       // Too many: the extra items jump back to the tree.
-      speak('guard.less');
+      speak(this.guardLine('guard.less', 'guard.lessOne'), { interrupt: false });
       given.slice(this.params.count).forEach((it) => this.sendHome(it, true));
     } else {
       // Too few: the dots that are still dark blink.
-      speak('guard.more');
+      speak(this.guardLine('guard.more', 'guard.want'), { interrupt: false });
       this.dots.slice(given.length).forEach((d) => pulse(this.scene, d, { scale: 1.5, repeat: 2 }));
     }
     this.scene.time.delayedCall(800, () => (this.busy = false));
@@ -320,7 +325,7 @@ export class CountCollectView extends TaskView {
     this.busy = false;
     this.setInput(false);
     sfx.chime();
-    speak('guard.thanks');
+    speak('guard.thanks', { interrupt: false });
     for (const it of this.trayItems()) {
       this.scene.tweens.add({ targets: it.obj, x: this.guard.x, y: this.guard.y - 100, scale: 0.2, alpha: 0, duration: 600, onComplete: () => it.obj.setVisible(false) });
     }
@@ -343,7 +348,7 @@ export class CountCollectView extends TaskView {
       loose.forEach((it, i) => this.scene.time.delayedCall(i * 90, () => wiggle(this.scene, it.obj)));
       this.dots.forEach((d) => pulse(this.scene, d, { scale: 1.4 }));
       ring(this.scene, this.trayPos.x, this.trayPos.y + 10, { repeat: 2 }).setScale(2);
-      speakNumber(this.params.count);
+      speak(this.guardLine('guard.want', 'guard.wantOne'));
     } else if (level === 2) {
       if (!this.slots) {
         // Simplify: the tray gets exactly as many slots as the guard wants.
