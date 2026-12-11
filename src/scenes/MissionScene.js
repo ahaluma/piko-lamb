@@ -15,6 +15,7 @@ import { drawSheep, drawSource, drawSignpost, drawGuard, drawToken, heart, ring,
 
 const WALK_SPEED = 0.2; // px per ms
 const IDLE_HINT_MS = 9000;
+const GATE_STEP = 64; // px: stand this far in front of a closed gate, and go this far through it
 
 /**
  * The map view of a round: Piko wandered off, the child brings him back to his parents.
@@ -485,8 +486,10 @@ export class MissionScene extends Phaser.Scene {
     }
     const next = walk[1];
     this.walking = true;
-    const from = this.pos(this.pikoAt);
-    const to = this.pos(next);
+    const from = { x: this.hero.x, y: this.hero.y - 4 };
+    let to = this.pos(next);
+    // At a closed gate the two stop in front of it; they go through once it opens (rule 24).
+    if (this.unsolvedTaskAt(next)) to = this.besideNode(next, this.pos(this.pikoAt), GATE_STEP);
     const dist = Math.hypot(to.x - from.x, to.y - from.y);
     const facing = to.x >= from.x ? 1 : -1;
     this.hero.scaleX = Math.abs(this.hero.scaleX) * facing;
@@ -621,11 +624,13 @@ export class MissionScene extends Phaser.Scene {
         this.markers.get(taskId)?.open(true);
         sfx.chime();
       });
-      // Carry on to where the child wanted to go.
-      this.time.delayedCall(1200, () => {
-        if (this.startHomeRun()) return;
-        if (this.target && this.target !== this.pikoAt) this.step();
-      });
+      // Through the opened gate or over the bridge, then on to where the child wanted to go.
+      this.time.delayedCall(1200, () =>
+        this.passThrough(taskId, () => {
+          if (this.startHomeRun()) return;
+          if (this.target && this.target !== this.pikoAt) this.step();
+        }),
+      );
     } else {
       // The child chose another way (help level 4): show where it starts.
       this.target = null;
@@ -636,6 +641,60 @@ export class MissionScene extends Phaser.Scene {
         this.pikoSay('piko.thisWay');
       });
     }
+  }
+
+  /** A point `d` pixels from node `id`, on the line towards the point `toward`. */
+  besideNode(id, toward, d) {
+    const p = this.pos(id);
+    const dx = toward.x - p.x;
+    const dy = toward.y - p.y;
+    const len = Math.hypot(dx, dy) || 1;
+    return { x: p.x + (dx / len) * d, y: p.y + (dy / len) * d };
+  }
+
+  /**
+   * Rule 24: once a task is solved, the child and Piko go through. At a gate they walk through it
+   * to its far side (towards where they are heading); at a bridge they cross to the other bank.
+   */
+  passThrough(taskId, done) {
+    const node = this.mission.nodes.find((n) => n.taskId === taskId);
+    const edge = this.mission.edges.find((e) => e.taskId === taskId);
+    let to = null;
+    let reach = null; // the node reached when crossing a bridge
+    if (node && node.id === this.pikoAt) {
+      const path = this.graph.findPath(this.pikoAt, this.target ?? this.mission.goal, { solved: this.solved });
+      const next = path && path.length > 1 ? path[1] : null;
+      if (next) to = this.besideNode(this.pikoAt, this.pos(next), GATE_STEP);
+      else to = this.pos(this.pikoAt);
+    } else if (edge && (edge.from === this.pikoAt || edge.to === this.pikoAt)) {
+      reach = edge.from === this.pikoAt ? edge.to : edge.from;
+      to = this.pos(reach);
+    }
+    if (!to) return done();
+    this.walking = true;
+    const dist = Math.hypot(to.x - this.hero.x, to.y + 4 - this.hero.y);
+    this.hero.scaleX = Math.abs(this.hero.scaleX) * (to.x >= this.hero.x ? 1 : -1);
+    const body = this.hero.body;
+    this.tweens.add({ targets: body, y: -6, duration: 140, yoyo: true, repeat: Math.max(1, Math.round(dist / WALK_SPEED / 280)) });
+    this.tweens.add({
+      targets: this.hero,
+      x: to.x,
+      y: to.y + 4,
+      duration: Math.max(200, dist / WALK_SPEED),
+      onUpdate: () => this.hero.setDepth(this.hero.y),
+      onComplete: () => {
+        body.y = 0;
+        this.walking = false;
+        if (reach) {
+          this.pikoAt = reach;
+          this.mission.state.pikoAt = reach;
+          this.save();
+          if (reach === this.mission.goal) return this.finish();
+          if (this.target === reach) this.target = null;
+        }
+        done();
+      },
+    });
   }
 
   /** First node of a route to the goal that does not need this task, or null. */

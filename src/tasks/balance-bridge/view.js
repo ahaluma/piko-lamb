@@ -48,12 +48,22 @@ export class BalanceBridgeView extends TaskView {
     return { x: this.W + 140, y: this.H * 0.8 };
   }
 
+  /** Up onto the level beam, across it, and down on the far bank. */
+  exitPath() {
+    const { pivot: P, half } = this;
+    return [
+      { x: P.x - half + 10, y: P.y - 8 },
+      { x: P.x + half - 10, y: P.y - 8 },
+      this.exitSpot(),
+    ];
+  }
+
   // ---------- building ----------
 
   buildBeam() {
     const { scene, pivot: P, half } = this;
     // A rock in the river carries the seesaw.
-    const rock = scene.add.graphics().setDepth(P.y - 2);
+    const rock = (this.rock = scene.add.graphics().setDepth(P.y - 2));
     rock.fillStyle(0x8d8d8d, 1);
     rock.fillTriangle(P.x - 46, P.y + 90, P.x + 46, P.y + 90, P.x, P.y + 6);
     rock.fillStyle(0x6d6d6d, 1);
@@ -264,6 +274,9 @@ export class BalanceBridgeView extends TaskView {
     this.pile.filter((e) => !e.inBasket).forEach((e) => this.scene.tweens.add({ targets: e.obj, scale: 0, duration: 250 }));
     this.scene.tweens.add({ targets: this.beam, y: this.pivot.y - 12, duration: 160, yoyo: true, repeat: 1 });
     this.keeperSay(this.lines.thanks, { flush: true });
+    // The child and Piko walk over the beam now: draw it below them.
+    this.beam.setDepth(this.pivot.y - 40);
+    this.rock.setDepth(this.pivot.y - 41);
     this.scene.time.delayedCall(1400, () => this.ctx.onSolved({ mistakes: this.mistakes }));
   }
 
