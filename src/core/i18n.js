@@ -43,37 +43,111 @@ export function numberWord(n) {
 }
 
 /**
- * Speaks a key, or a list of keys as one utterance. An entry can be { key, params }.
- * onEnd is called when speaking ended (or right away when there is no speech). Never throws.
+ * Speech queue. Every line waits until the line before it has ended, so two lines never
+ * overlap and never cut each other off. A line that is already waiting is not queued twice
+ * (a child tapping the guard three times hears the request once).
+ * A watchdog moves on when a device never reports the end of a line.
  */
-export function speak(keys, { rate = 0.9, pitch = 1.3, interrupt = true, onEnd } = {}) {
+const GAP_MS = 120;
+const queue = [];
+let current = null;
+
+/**
+ * Speaks a key, or a list of keys as one line. An entry can be { key, params }.
+ * The line is queued behind whatever is being said. onEnd is called when the line ended
+ * (or right away when there is no speech). Never throws.
+ */
+export function speak(keys, { rate = 0.9, pitch = 1.3, onEnd } = {}) {
   const list = (Array.isArray(keys) ? keys : [keys]).map((k) => (typeof k === 'string' ? { key: k } : k));
-  if (list.length === 1 && !list[0].params && audio[list[0].key]) {
-    try {
-      const a = new Audio(audio[list[0].key]);
-      if (onEnd) a.onended = onEnd;
-      a.play();
-    } catch {
-      onEnd?.();
-    }
+  const text = list.map((k) => t(k.key, k.params)).join(' ');
+  const file = list.length === 1 && !list[0].params ? audio[list[0].key] : null;
+  const waiting = queue.find((q) => q.text === text);
+  if (waiting) {
+    if (onEnd) waiting.onEnd.push(onEnd);
     return;
   }
+  queue.push({ text, file, rate, pitch, onEnd: onEnd ? [onEnd] : [] });
+  if (!current) playNext();
+}
+
+/** Stops speaking and forgets every waiting line (leaving the game). */
+export function stopSpeech() {
+  const dropped = [current, ...queue.splice(0)].filter(Boolean);
+  current = null;
   try {
-    const synth = globalThis.speechSynthesis;
-    if (!synth) return onEnd?.();
-    if (interrupt) synth.cancel();
-    const u = new SpeechSynthesisUtterance(list.map((k) => t(k.key, k.params)).join(' '));
-    u.lang = voiceLang;
-    u.rate = rate;
-    u.pitch = pitch;
-    if (onEnd) {
-      u.onend = onEnd;
-      u.onerror = onEnd;
+    globalThis.speechSynthesis?.cancel();
+  } catch {
+    // ignore
+  }
+  for (const item of dropped) {
+    item.audio?.pause?.();
+    clearTimeout(item.watchdog);
+    item.done = true;
+    item.onEnd.forEach(safeCall);
+  }
+}
+
+/** True while a line is spoken or waiting. */
+export function isSpeaking() {
+  return Boolean(current) || queue.length > 0;
+}
+
+function safeCall(fn) {
+  try {
+    fn();
+  } catch {
+    // a callback must not stop the queue
+  }
+}
+
+function playNext() {
+  const item = queue.shift();
+  current = item ?? null;
+  if (!item) return;
+  const finish = () => {
+    if (item.done) return;
+    item.done = true;
+    clearTimeout(item.watchdog);
+    item.onEnd.forEach(safeCall);
+    if (current === item) {
+      // `current` stays set during the short pause, so a new line waits for it too.
+      setTimeout(() => {
+        if (current === item) playNext();
+      }, GAP_MS);
     }
+  };
+  // About 80 ms per character at normal rate, plus a margin.
+  item.watchdog = setTimeout(() => {
+    // The end was never reported: clear the stuck line before the next one starts.
+    try {
+      if (item.utterance) globalThis.speechSynthesis?.cancel();
+      item.audio?.pause?.();
+    } catch {
+      // ignore
+    }
+    finish();
+  }, 2500 + (item.text.length * 80) / item.rate);
+  try {
+    if (item.file) {
+      const a = new Audio(item.file);
+      item.audio = a;
+      a.onended = finish;
+      a.onerror = finish;
+      a.play()?.catch?.(finish);
+      return;
+    }
+    const synth = globalThis.speechSynthesis;
+    if (!synth || !globalThis.SpeechSynthesisUtterance) return finish();
+    const u = new SpeechSynthesisUtterance(item.text);
+    u.lang = voiceLang;
+    u.rate = item.rate;
+    u.pitch = item.pitch;
+    u.onend = finish;
+    u.onerror = finish;
+    item.utterance = u; // keeps a reference, some browsers drop the end event otherwise
     synth.speak(u);
   } catch {
-    // no speech available
-    onEnd?.();
+    finish();
   }
 }
 

@@ -328,11 +328,11 @@ export class CountCollectView extends TaskView {
     this.mistake();
     if (result === 'less') {
       // Too many: the extra items jump back to the tree.
-      speak(this.guardLine('guard.less', 'guard.lessOne'), { interrupt: false });
+      speak(this.guardLine('guard.less', 'guard.lessOne'));
       given.slice(this.params.count).forEach((it) => this.sendHome(it, true));
     } else {
       // Too few: the dots that are still dark blink.
-      speak(this.guardLine('guard.more', 'guard.want'), { interrupt: false });
+      speak(this.guardLine('guard.more', 'guard.want'));
       this.dots.slice(given.length).forEach((d) => pulse(this.scene, d, { scale: 1.5, repeat: 2 }));
     }
     this.scene.time.delayedCall(800, () => (this.busy = false));
@@ -343,7 +343,7 @@ export class CountCollectView extends TaskView {
     this.busy = false;
     this.setInput(false);
     sfx.chime();
-    speak('guard.thanks', { interrupt: false });
+    speak('guard.thanks');
     for (const it of this.trayItems()) {
       this.scene.tweens.add({ targets: it.obj, x: this.guard.x, y: this.guard.y - 100, scale: 0.2, alpha: 0, duration: 600, onComplete: () => it.obj.setVisible(false) });
     }
