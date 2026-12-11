@@ -5,7 +5,7 @@
  *
  *   npm run build && npm run test:e2e
  *
- * The scenarios run side by side, each in its own browser tab. Speech is replaced by a fast
+ * The scenarios run side by side (at most 3 at a time), each in its own browser tab. Speech is replaced by a fast
  * fake that also notices lines spoken over each other. Chrome is taken from CHROME_PATH or the
  * usual places (GitHub's Ubuntu runners have Google Chrome installed).
  */
@@ -71,6 +71,9 @@ async function openGame(browser, url, { viewport = { width: 1280, height: 720 },
   page.__errors = errors;
   await page.addInitScript(() => {
     window.__said = [];
+    window.__errs = [];
+    window.addEventListener('unhandledrejection', (e) => window.__errs.push(`rejection: ${e.reason?.stack ?? e.reason}`));
+    window.addEventListener('error', (e) => window.__errs.push(`error: ${e.error?.stack ?? e.message}`));
     window.__overlap = [];
     let busy = null;
     speechSynthesis.speak = (u) => {
@@ -109,7 +112,7 @@ async function startRound(page) {
   await page.waitForTimeout(500);
 }
 
-async function waitFor(page, fn, what, timeout = 20000, arg) {
+async function waitFor(page, fn, what, timeout = 45000, arg) {
   const end = Date.now() + timeout;
   while (Date.now() < end) {
     if (await page.evaluate(fn, arg)) return;
@@ -129,7 +132,9 @@ async function waitFor(page, fn, what, timeout = 20000, arg) {
         inEncounter: m?.inEncounter,
         finished: m?.finished,
         scenes: g?.scene.getScenes(true).map((x) => x.scene.key),
-        enc: e ? [e.sys.settings.status, e.ready] : null,
+        enc: e ? [e.sys.settings.status, e.ready, e.stage, e.closed, Math.round(e.hero?.x ?? -1), Math.round(e.time.now), globalThis.__piko.encounterStarts] : null,
+        speech: [globalThis.speechSynthesis?.speaking, window.__said?.slice(-3)],
+        errs: window.__errs,
         fade: c ? [c.fadeEffect.isRunning, c.fadeEffect.isComplete, c.fadeEffect.direction] : null,
         canvas: g ? [g.canvas.width, g.canvas.height, g.scale.displaySize.width] : null,
         paused: g?.isPaused,
@@ -192,9 +197,9 @@ async function roundAndReplay(browser, url) {
     return { n: v.params.count - v.items.filter((i) => i.inTray).length, items: v.items.filter((i) => !i.inTray).map((i) => ({ x: i.obj.x, y: i.obj.y })), tray: v.trayPos };
   });
   for (let i = 0; i < info.n; i++) await drag(page, info.items[i], info.tray);
-  await waitFor(page, () => globalThis.__piko.game.scene.getScene('Mission').finished, 'the round ends at the parents', 30000);
+  await waitFor(page, () => globalThis.__piko.game.scene.getScene('Mission').finished, 'the round ends at the parents', 60000);
   // The map stays; a big "next" button starts a new round.
-  await waitFor(page, () => !!globalThis.__piko.game.scene.getScene('Hud').next?.active, 'the next button shows', 20000);
+  await waitFor(page, () => !!globalThis.__piko.game.scene.getScene('Hud').next?.active, 'the next button shows', 45000);
   check(await page.evaluate(() => document.body.classList.contains('mode-game')), 'the game stays after the round');
   const said = await page.evaluate(() => window.__said);
   check(said.filter((s) => /Dank/.test(s)).length >= 1, 'a thank-you was said');
@@ -252,12 +257,13 @@ async function bridgeFromNearSide(browser, url, bridgeMission) {
   await waitFor(page, () => {
     const m = globalThis.__piko.game.scene.getScene('Mission');
     return !m.inEncounter && m.solved.size > 0;
-  }, 'back on the map', 20000);
-  const on = await mission(page, (m) => {
-    const p = m.pos(m.pikoAt);
-    return { at: m.pikoAt, near: Math.hypot(m.hero.x - p.x, m.hero.y - p.y) < 30 };
-  });
-  check(on.at === ends.far && on.near, `on the map both stand on the far bank (at ${on.at})`);
+  }, 'back on the map', 45000);
+  const on = await mission(page, (m, near) => {
+    const p = m.pos(near);
+    return { at: m.pikoAt, away: Math.hypot(m.hero.x - p.x, m.hero.y - p.y) > 60 };
+  }, ends.near);
+  // On the far bank (or already walking on from there), never back in front of the bridge.
+  check(on.at !== ends.near && on.away, `on the map both stand on the far bank (at ${on.at})`);
   await finish(page, errors);
 }
 
@@ -309,17 +315,24 @@ const scenarios = {
   'upright phone pauses the game': () => uprightPhonePauses(browser, url),
   'phone: stop early, start again': () => phoneStopAndStartAgain(browser, url),
 };
-const results = await Promise.all(
-  Object.entries(scenarios).map(async ([name, run]) => {
+// At most 3 scenarios at a time: the browser renders in software, and with more pages at once
+// the game clock runs so slowly on a CI machine that scenes miss their time limits.
+const PARALLEL = Number(process.env.E2E_PARALLEL) || 3;
+const queue = Object.entries(scenarios);
+const results = [];
+async function worker() {
+  while (queue.length) {
+    const [name, run] = queue.shift();
     const t = Date.now();
     try {
       await run();
-      return { name, ok: true, s: (Date.now() - t) / 1000 };
+      results.push({ name, ok: true, s: (Date.now() - t) / 1000 });
     } catch (e) {
-      return { name, ok: false, s: (Date.now() - t) / 1000, error: e.message };
+      results.push({ name, ok: false, s: (Date.now() - t) / 1000, error: e.message });
     }
-  }),
-);
+  }
+}
+await Promise.all(Array.from({ length: PARALLEL }, worker));
 await browser.close();
 await server.close();
 for (const r of results) console.log(`${r.ok ? '✓' : '✗'} ${r.name} (${r.s.toFixed(1)} s)${r.ok ? '' : `\n    ${r.error}`}`);

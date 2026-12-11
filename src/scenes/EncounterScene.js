@@ -95,11 +95,15 @@ export class EncounterScene extends Phaser.Scene {
   }
 
   async run() {
+    globalThis.__piko && (globalThis.__piko.encounterStarts = (globalThis.__piko.encounterStarts ?? 0) + 1);
+    this.stage = 'walk-in'; // for the play-through tests' failure log
     const spot = this.view.pikoSpot();
     this.hero.y = spot.y;
     this.follower.reset({ x: -1, y: 0 });
     await this.walkPiko(spot);
+    this.stage = 'intro';
     await this.view.intro();
+    this.stage = 'intro-done';
     if (this.closed) return;
     this.view.activate();
     this.ready = true;
