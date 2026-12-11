@@ -283,6 +283,11 @@ names start with the rule number); the other rules are checked by playing.
     them. *(Test: every task view gives its helper a pointer, and every helper line except the
     greeting and the thank-you is said with something to point at.)*
 
+27. **A number is always shown with its dots.** Wherever a digit appears (the guard's sign, the
+    numbered places on the tray, the numbered planks), the matching dots are shown with it, in
+    rows of up to five, so the child can count when the digit is not known yet. *(Test: every
+    place that draws a digit also draws `dotRows` for the same number.)*
+
 ## 11. Extensibility (required by design)
 
 - **Multiple missions:** we start with Piko's mission, but missions are interchangeable templates.

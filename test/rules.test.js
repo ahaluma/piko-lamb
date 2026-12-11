@@ -17,6 +17,7 @@ import { createLearner } from '../src/core/learner.js';
 import { languages } from '../src/data/lang/index.js';
 import skills from '../src/data/skills.json';
 import template from '../src/data/missions/piko-lost.json';
+import { dotRows } from '../src/view/dots.js';
 import meadow from '../src/data/regions/meadow.json';
 import forest from '../src/data/regions/forest.json';
 
@@ -284,6 +285,20 @@ describe('pointing', () => {
     }
     return out;
   }
+
+  it('27: a number is always shown with its dots', () => {
+    for (const file of [...VIEWS, 'src/view/draw.js']) {
+      const code = src(file);
+      const digitCalls = code.match(/digits\(([^)]*\)?)\)/g) ?? [];
+      for (const call of digitCalls) {
+        const n = call.slice('digits('.length, -1);
+        expect(code, `${file}: ${call}`).toMatch(new RegExp(`dotRows\\(${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
+      }
+    }
+    const lines = dotRows(7, { gap: 10 });
+    expect(lines).toHaveLength(7);
+    expect(new Set(lines.map((p) => p.y)).size).toBe(2); // rows of up to five
+  });
 
   it('26: every helper has a pointer and points at what its lines talk about', () => {
     for (const path of VIEWS) {
