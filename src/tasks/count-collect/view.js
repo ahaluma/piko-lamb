@@ -6,6 +6,7 @@ import { speak, speakNumber } from '../../core/i18n.js';
 import { sfx } from '../../core/sfx.js';
 
 const SLOT = 58;
+const HANDOVER_PAUSE_MS = 2000;
 const DOT_POS = {
   1: [[0, 0]],
   2: [[-1, -1], [1, 1]],
@@ -220,6 +221,7 @@ export class CountCollectView extends TaskView {
   onDragStart(item) {
     item.dragging = this.active && !this.busy && !this.solved;
     if (!item.dragging) return;
+    this.cancelHandover();
     this.ctx.onActivity();
     item.obj.setDepth(9000);
     if (item.inTray) {
@@ -239,10 +241,30 @@ export class CountCollectView extends TaskView {
       // Piko counts along.
       speakNumber(this.trayItems().length);
       if (this.slots && this.trayItems().length === this.params.count) this.guardCounts();
+      else if (!this.slots) this.scheduleHandover();
       return;
     }
     // Doesn't fit or dropped elsewhere: it simply goes back. No penalty.
     this.sendHome(item, inTray);
+  }
+
+  /**
+   * Without slots the child doesn't have to find a "done" button: when the child pauses
+   * after putting items on the tray, the guard takes the tray and counts. Tapping the
+   * guard does the same right away.
+   */
+  scheduleHandover() {
+    this.cancelHandover();
+    if (!this.trayItems().length) return;
+    this.handoverTimer = this.scene.time.delayedCall(HANDOVER_PAUSE_MS, () => {
+      this.handoverTimer = null;
+      if (this.active && !this.busy && !this.solved && this.trayItems().length) this.guardCounts();
+    });
+  }
+
+  cancelHandover() {
+    this.handoverTimer?.remove();
+    this.handoverTimer = null;
   }
 
   onGuardTap() {
@@ -259,6 +281,7 @@ export class CountCollectView extends TaskView {
 
   /** The guard counts what is in the tray, lighting one dot per item. The result is visible. */
   async guardCounts() {
+    this.cancelHandover();
     this.busy = true;
     const given = this.trayItems();
     this.dots.forEach((d) => d.setFillStyle(0x5d4037));
@@ -326,6 +349,7 @@ export class CountCollectView extends TaskView {
 
   deactivate() {
     super.deactivate();
+    this.cancelHandover();
     if (this.solved) return;
     this.setInput(false);
     this.trayItems().forEach((it) => this.sendHome(it));
