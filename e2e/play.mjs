@@ -68,6 +68,7 @@ async function openGame(browser, url, { viewport = { width: 1280, height: 720 },
   page.__phone = phone;
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
+  page.__errors = errors;
   await page.addInitScript(() => {
     window.__said = [];
     window.__overlap = [];
@@ -114,7 +115,30 @@ async function waitFor(page, fn, what, timeout = 20000, arg) {
     if (await page.evaluate(fn, arg)) return;
     await page.waitForTimeout(200);
   }
-  throw new Error(`timed out: ${what}`);
+  // What the game was doing, so a failure in CI can be understood from the log.
+  const state = await page
+    .evaluate(() => {
+      const g = globalThis.__piko?.game;
+      const m = g?.scene.getScene('Mission');
+      const e = g?.scene.getScene('Encounter');
+      const c = m?.cameras.main;
+      return JSON.stringify({
+        at: m?.pikoAt,
+        target: m?.target,
+        walking: m?.walking,
+        inEncounter: m?.inEncounter,
+        finished: m?.finished,
+        scenes: g?.scene.getScenes(true).map((x) => x.scene.key),
+        enc: e ? [e.sys.settings.status, e.ready] : null,
+        fade: c ? [c.fadeEffect.isRunning, c.fadeEffect.isComplete, c.fadeEffect.direction] : null,
+        canvas: g ? [g.canvas.width, g.canvas.height, g.scale.displaySize.width] : null,
+        paused: g?.isPaused,
+        body: document.body.className,
+      });
+    })
+    .catch((err) => `no state: ${err.message}`);
+  const errors = page.__errors?.length ? ` errors: ${page.__errors.join(' / ')}` : '';
+  throw new Error(`timed out: ${what} | ${state}${errors}`);
 }
 
 const mission = (page, fn, arg) => page.evaluate(([src, a]) => new Function('m', 'a', `return (${src})(m, a)`)(globalThis.__piko.game.scene.getScene('Mission'), a), [fn.toString(), arg]);
