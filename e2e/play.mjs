@@ -71,6 +71,9 @@ async function openGame(browser, url, { viewport = { width: 1280, height: 720 },
   page.__errors = errors;
   await page.addInitScript(() => {
     window.__said = [];
+    window.__errs = [];
+    window.addEventListener('unhandledrejection', (e) => window.__errs.push(`rejection: ${e.reason?.stack ?? e.reason}`));
+    window.addEventListener('error', (e) => window.__errs.push(`error: ${e.error?.stack ?? e.message}`));
     window.__overlap = [];
     let busy = null;
     speechSynthesis.speak = (u) => {
@@ -131,6 +134,7 @@ async function waitFor(page, fn, what, timeout = 20000, arg) {
         scenes: g?.scene.getScenes(true).map((x) => x.scene.key),
         enc: e ? [e.sys.settings.status, e.ready, e.stage, e.closed, Math.round(e.hero?.x ?? -1), Math.round(e.time.now), globalThis.__piko.encounterStarts] : null,
         speech: [globalThis.speechSynthesis?.speaking, window.__said?.slice(-3)],
+        errs: window.__errs,
         fade: c ? [c.fadeEffect.isRunning, c.fadeEffect.isComplete, c.fadeEffect.direction] : null,
         canvas: g ? [g.canvas.width, g.canvas.height, g.scale.displaySize.width] : null,
         paused: g?.isPaused,
