@@ -15,4 +15,12 @@ describe('turn the phone', () => {
     expect(code).toMatch(/\(orientation: portrait\) and \(max-width: 1024px\)/);
     expect(src('src/game.js')).toMatch(/watchOrientation\(/);
   });
+
+  it('the installed app is fullscreen by itself and never asks again (no browser notice)', () => {
+    const manifest = JSON.parse(src('public/manifest.webmanifest'));
+    expect(manifest.display).toBe('fullscreen');
+    const code = src('src/view/screen.js');
+    expect(code).toMatch(/if \(isAppFullscreen\(\)\) \{\s*lock\('landscape'\);\s*return;/);
+    expect(code).toMatch(/!document\.fullscreenElement && !isAppFullscreen\(\)/);
+  });
 });
