@@ -3,7 +3,7 @@
  * It drives the generator and is updated after every task.
  */
 export const LEARNER_VERSION = 1;
-const HISTORY_SIZE = 30;
+const HISTORY_SIZE = 300; // enough for the progress chart per skill
 
 export function createLearner(skills) {
   const learner = { version: LEARNER_VERSION, missionsCompleted: 0, skills: {}, history: [] };

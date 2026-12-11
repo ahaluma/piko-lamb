@@ -8,6 +8,7 @@ import { avatarHtml, animalSvg, photoFromFile } from './avatars.js';
 import { languageSwitch, languageCodes, languageName, uiLanguage } from './language.js';
 import { hasVoice } from '../core/i18n.js';
 import { languages } from '../data/lang/index.js';
+import { skillProgress, aloneShare } from '../core/progress.js';
 import { isIos, isInstalled, canPrompt, promptInstall, onInstallChange } from './install.js';
 
 /**
@@ -262,7 +263,7 @@ function renderReport(p) {
   const today = Math.round(secondsToday(playtime) / 60);
   const days = lastDays(playtime, 7);
   const maxMin = Math.max(p.dailyMinutes, ...days.map((d) => d.minutes), 1);
-  const weekday = (d) => new Date(`${d}T12:00`).toLocaleDateString('de-DE', { weekday: 'short' });
+  const weekday = (d) => new Date(`${d}T12:00`).toLocaleDateString(uiLanguage(), { weekday: 'short' });
 
   const skills = Object.entries(app.skills).map(([id, s]) => {
     const st = learner.skills[id] ?? { level: 1, attempts: 0, successes: 0 };
@@ -271,11 +272,22 @@ function renderReport(p) {
       { class: 'skill' },
       h('div', { class: 'row between' }, h('strong', {}, t(s.nameKey)), h('span', { class: 'muted' }, t('parent.level', { level: st.level, max: s.maxLevel }))),
       h('div', { class: 'meter' }, h('span', { style: `width:${(st.level / s.maxLevel) * 100}%` })),
+      progressChart(skillProgress(learner.history, id), s.maxLevel),
     );
   });
 
   const recent = learner.history.slice(-8).reverse();
   const struggling = Object.keys(app.skills).filter((id) => learner.history.filter((r) => r.skill === id).slice(-3).some((r) => r.maxHelp >= 2 || !r.solved));
+
+  // A hint when this device has no voice for the child's language.
+  const voiceHint = h('p', { class: 'warn card', role: 'status', hidden: true });
+  const code = p.lang ?? 'de';
+  hasVoice(languages[code].meta.voice).then((ok) => {
+    if (ok === false) {
+      voiceHint.textContent = t('parent.voiceMissing', { lang: languageName(code) });
+      voiceHint.hidden = false;
+    }
+  });
 
   const result = (r) => (!r.solved ? t('parent.result.left', { h: r.maxHelp }) : r.maxHelp > 0 ? t('parent.result.help', { h: r.maxHelp }) : t('parent.result.alone'));
 
@@ -286,7 +298,8 @@ function renderReport(p) {
       'main',
       { class: 'column' },
       h('section', { class: 'card report-head' }, h('span', { class: 'avatar small', html: avatarHtml(p.avatar) }), h('div', {}, h('div', {}, t('parent.missions', { n: learner.missionsCompleted })), h('div', {}, t('parent.today', { m: today, max: p.dailyMinutes })))),
-      h('section', { class: 'card' }, h('h2', {}, t('parent.skills')), skills, h('p', { class: struggling.length ? 'warn' : 'muted' }, struggling.length ? t('parent.helpNeeded', { list: struggling.map((id) => t(app.skills[id].nameKey)).join(', ') }) : t('parent.helpNone'))),
+      voiceHint,
+      h('section', { class: 'card' }, h('h2', {}, t('parent.skills')), skills, progressLegend(), h('p', { class: struggling.length ? 'warn' : 'muted' }, struggling.length ? t('parent.helpNeeded', { list: struggling.map((id) => t(app.skills[id].nameKey)).join(', ') }) : t('parent.helpNone'))),
       h(
         'section',
         { class: 'card' },
@@ -306,5 +319,43 @@ function renderReport(p) {
           : h('p', { class: 'muted' }, t('parent.noHistory')),
       ),
     ),
+  );
+}
+
+// ---------- progress chart ----------
+
+const OUTCOME_COLOR = { alone: '#43a047', hint: '#fbc02d', help: '#fb8c00', left: '#9e9e9e' };
+
+/**
+ * The last tasks of one skill as a small chart: one dot per task, left to right, as high as
+ * the level it was played at, coloured by how it went (see progressLegend).
+ */
+function progressChart(points, maxLevel) {
+  if (!points.length) return null;
+  const W = 300;
+  const H = 64;
+  const pad = 10;
+  const step = points.length > 1 ? (W - pad * 2) / (points.length - 1) : 0;
+  const x = (i) => (points.length > 1 ? pad + i * step : W / 2);
+  const y = (level) => H - pad - ((level - 1) / Math.max(1, maxLevel - 1)) * (H - pad * 2);
+  const grid = Array.from({ length: maxLevel }, (_, i) => `<line x1="0" x2="${W}" y1="${y(i + 1)}" y2="${y(i + 1)}" stroke="#eceff1" stroke-width="1"/>`).join('');
+  const line = points.map((p, i) => `${x(i).toFixed(1)},${y(p.level).toFixed(1)}`).join(' ');
+  const dots = points.map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(p.level).toFixed(1)}" r="5" fill="${OUTCOME_COLOR[p.outcome]}" stroke="#fff" stroke-width="1.5"/>`).join('');
+  const svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="${t('parent.progress.levels')}">${grid}<polyline points="${line}" fill="none" stroke="#b0bec5" stroke-width="2"/>${dots}</svg>`;
+  const share = aloneShare(points);
+  return h(
+    'div',
+    { class: 'progress' },
+    h('div', { class: 'chart', html: svg }),
+    h('small', { class: 'muted' }, t('parent.progress.alone', { a: Math.round(share * points.length), n: points.length })),
+  );
+}
+
+function progressLegend() {
+  return h(
+    'div',
+    { class: 'legend' },
+    Object.entries(OUTCOME_COLOR).map(([k, c]) => h('span', {}, h('i', { style: `background:${c}` }), t(`parent.legend.${k}`))),
+    h('small', { class: 'muted' }, t('parent.progress.levels')),
   );
 }

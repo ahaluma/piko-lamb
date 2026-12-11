@@ -108,6 +108,11 @@ section > .card + .card { margin-top: 10px; }
 .skill + .skill { margin-top: 12px; }
 .meter { height: 12px; border-radius: 6px; background: #e8f5e9; overflow: hidden; margin-top: 4px; }
 .meter span { display: block; height: 100%; background: var(--primary); border-radius: 6px; }
+.progress { margin-top: 6px; }
+.progress .chart svg { display: block; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin-top: 12px; font-size: 0.9rem; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+.legend small { flex-basis: 100%; }
 .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; text-align: center; }
 .day { display: flex; flex-direction: column; gap: 2px; }
 .bar-wrap { height: 90px; display: flex; align-items: flex-end; justify-content: center; background: #f1f8e9; border-radius: 8px; }
