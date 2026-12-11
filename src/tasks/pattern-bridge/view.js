@@ -28,11 +28,10 @@ export class PatternBridgeView extends TaskView {
     this.pileCenter = { x: W * 0.17, y: H * 0.92 };
 
     this.buildBridge(x0, x1);
-    // The bridge keeper (a beaver) waits on the far bank and asks the child for help.
+    // The bridge keeper (a beaver) waits on the child's side of the river, next to the bridge.
     const keeper = ctx.region.bridgeKeeper;
     if (keeper) {
-      this.keeper = drawGuard(scene, x1 + 130, this.bridgeY + 30, keeper).setScale(1.9).setDepth(this.bridgeY + 30);
-      this.keeper.scaleX *= -1; // looks towards the bridge
+      this.keeper = drawGuard(scene, W * 0.2, this.bridgeY - 50, keeper).setScale(1.6).setDepth(this.bridgeY - 50);
       makeHit(this.keeper, 60, { offsetY: -45 });
       this.keeper.on('pointerdown', () => {
         if (!this.active || this.busy || this.solved) return;
@@ -62,7 +61,7 @@ export class PatternBridgeView extends TaskView {
   }
 
   pikoSpot() {
-    return { x: this.W * 0.13, y: this.bridgeY + 10 };
+    return { x: this.W * 0.11, y: this.bridgeY + 50 };
   }
 
   exitSpot() {
@@ -212,7 +211,9 @@ export class PatternBridgeView extends TaskView {
   // ---------- flow ----------
 
   async intro() {
+    // On arrival the helper turns to the child, greets and asks right away.
     if (this.keeper) wiggle(this.scene, this.keeper, { angle: 6, repeat: 3 });
+    this.keeperSay('helper.hello');
     this.keeperSay(this.lines.ask);
     await this.wait(3200);
     this.buildPile();

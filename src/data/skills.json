@@ -1,7 +1,46 @@
 {
-  "count": { "maxLevel": 3, "nameKey": "parent.skill.count", "fromAge": 3, "needs": [] },
-  "pattern": { "maxLevel": 3, "nameKey": "parent.skill.pattern", "fromAge": 3, "needs": [] },
-  "complete": { "maxLevel": 3, "nameKey": "parent.skill.complete", "fromAge": 4, "needs": ["count"] },
-  "numeral-set": { "maxLevel": 3, "nameKey": "parent.skill.numeral-set", "fromAge": 4, "needs": ["count"] },
-  "number-sequence": { "maxLevel": 3, "nameKey": "parent.skill.number-sequence", "fromAge": 4, "needs": ["count"] }
+  "count": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.count",
+    "fromAge": 3,
+    "needs": []
+  },
+  "pattern": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.pattern",
+    "fromAge": 3,
+    "needs": []
+  },
+  "complete": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.complete",
+    "fromAge": 4,
+    "needs": [
+      "count"
+    ]
+  },
+  "numeral-set": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.numeral-set",
+    "fromAge": 4,
+    "needs": [
+      "count"
+    ]
+  },
+  "number-sequence": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.number-sequence",
+    "fromAge": 4,
+    "needs": [
+      "count"
+    ]
+  },
+  "compare-sets": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.compare-sets",
+    "fromAge": 3,
+    "needs": [
+      "count"
+    ]
+  }
 }

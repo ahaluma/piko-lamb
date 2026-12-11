@@ -237,5 +237,36 @@
     "Thank you!",
     "Thanks so much!",
     "Thank you, thank you!"
+  ],
+  "helper.hello": [
+    "Hello!",
+    "Hi, you two!",
+    "Oh good, you're here!"
+  ],
+  "balance.ask": [
+    "My bridge is tipping! Put the same {items} here.",
+    "As many {items} here as over there, please!",
+    "Make it level: the same number of {items} here!"
+  ],
+  "balance.hint": [
+    "Count the ones over there. How many?",
+    "Look across. How many are there?",
+    "Let's count over there. Same number here!"
+  ],
+  "balance.wrongKind": [
+    "That doesn't go here. Only {items}!",
+    "Only {items} go in here.",
+    "Not that one. Use {items}!"
+  ],
+  "parent.skill.compare-sets": "Comparing amounts",
+  "balance.askMixed": [
+    "Put here exactly what's over there!",
+    "The same as over there, please!",
+    "Look across and put the same here!"
+  ],
+  "balance.notSame": [
+    "Nearly! Look closely at what's over there.",
+    "Same number, but not the same things. Look!",
+    "Not yet. Count each kind over there!"
   ]
 }

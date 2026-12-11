@@ -237,5 +237,36 @@
     "Danke!",
     "Danke schön!",
     "Vielen Dank!"
+  ],
+  "helper.hello": [
+    "Hallo!",
+    "Hallo, ihr zwei!",
+    "Schön, dass ihr da seid!"
+  ],
+  "balance.ask": [
+    "Meine Brücke ist schief. Leg hier gleich viele {items} hin!",
+    "Hier so viele {items} wie drüben, dann ist sie gerade!",
+    "Mach die Brücke gerade: gleich viele {items} hier!"
+  ],
+  "balance.hint": [
+    "Zähl drüben mit. Wie viele sind es?",
+    "Schau rüber. Wie viele liegen dort?",
+    "Wir zählen drüben. Hier genauso viele!"
+  ],
+  "balance.wrongKind": [
+    "Das passt nicht. Nur {items}!",
+    "Hier kommen nur {items} hin.",
+    "Nicht das. Nimm {items}!"
+  ],
+  "parent.skill.compare-sets": "Mengen vergleichen",
+  "balance.askMixed": [
+    "Leg hier genau das hin, was drüben liegt!",
+    "Hier das Gleiche wie drüben, bitte!",
+    "Schau rüber und leg das Gleiche hin!"
+  ],
+  "balance.notSame": [
+    "Fast! Schau genau, was drüben liegt.",
+    "Gleich viele, aber nicht das Gleiche. Schau rüber!",
+    "Noch nicht. Zähl jede Sorte drüben!"
   ]
 }
