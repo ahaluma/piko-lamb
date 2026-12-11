@@ -393,8 +393,21 @@ export class MissionScene extends Phaser.Scene {
         holes.push({ x, y, tok, mark: this.add.rectangle(x, y, 22, 22, 0x1a237e, 0.25).setStrokeStyle(2, 0xffffff, 0.8).setDepth(y) });
       } else drawToken(this, x, y, tokens[tok], 22).setDepth(y);
     });
+    // The bridge keeper sits next to the bridge on the map too.
+    let keeper = null;
+    if (this.region.bridgeKeeper) {
+      const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+      const nx = -(b.y - a.y) / len;
+      const ny = (b.x - a.x) / len;
+      const side = ny >= 0 ? 1 : -1; // in front of the bridge, so it isn't hidden
+      // On the bank at the far end of the bridge, beside the path (not in the river).
+      const kx = a.x + (b.x - a.x) * 0.9 + nx * side * 60;
+      const ky = a.y + (b.y - a.y) * 0.9 + ny * side * 60;
+      keeper = drawGuard(this, kx, ky, this.region.bridgeKeeper).setScale(0.6).setDepth(ky);
+    }
     return {
       open: (animate = true) => {
+        if (animate && keeper) this.tweens.add({ targets: keeper, y: keeper.y - 14, duration: 160, yoyo: true, repeat: 2 });
         holes.forEach((h, i) => {
           h.mark.destroy();
           const plank = drawToken(this, h.x, h.y, tokens[h.tok], 22).setDepth(h.y);

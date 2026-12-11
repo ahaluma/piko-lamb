@@ -1,6 +1,6 @@
 import { TaskView } from '../TaskView.js';
 import { patternBridge } from './logic.js';
-import { drawToken, makeHit, wiggle, pulse, ring } from '../../view/draw.js';
+import { drawToken, drawGuard, makeHit, wiggle, pulse, ring } from '../../view/draw.js';
 import { speak } from '../../core/i18n.js';
 import { sfx } from '../../core/sfx.js';
 
@@ -25,6 +25,19 @@ export class PatternBridgeView extends TaskView {
     this.pileCenter = { x: W * 0.17, y: H * 0.92 };
 
     this.buildBridge(x0, x1);
+    // The bridge keeper (a beaver) waits on the far bank and asks the child for help.
+    const keeper = ctx.region.bridgeKeeper;
+    if (keeper) {
+      this.keeper = drawGuard(scene, x1 + 130, this.bridgeY + 30, keeper).setScale(1.9).setDepth(this.bridgeY + 30);
+      this.keeper.scaleX *= -1; // looks towards the bridge
+      makeHit(this.keeper, 60, { offsetY: -45 });
+      this.keeper.on('pointerdown', () => {
+        if (!this.active || this.busy || this.solved) return;
+        this.ctx.onActivity();
+        this.keeperSay('bridge.hint');
+        this.rhythm(this.params.unit.length * 2);
+      });
+    }
     this.gapMarks = new Map();
     this.planks = new Map();
     this.params.sequence.forEach((tok, i) => {
@@ -37,6 +50,12 @@ export class PatternBridgeView extends TaskView {
       }
     });
     this.pile = [];
+  }
+
+  /** The keeper speaks and hops; without a keeper Piko says it. */
+  keeperSay(key, opts) {
+    speak(key, opts);
+    if (this.keeper) this.scene.tweens.add({ targets: this.keeper, y: this.keeper.y - 20, duration: 150, yoyo: true, repeat: 1 });
   }
 
   pikoSpot() {
@@ -119,7 +138,7 @@ export class PatternBridgeView extends TaskView {
     } else {
       // Doesn't fit: it wobbles in the gap and falls back. Visible, not punished.
       this.mistake();
-      speak('piko.oops');
+      this.keeperSay('bridge.wrong');
       sfx.boing();
       const p = this.spots[gap];
       this.scene.tweens.add({
@@ -181,7 +200,7 @@ export class PatternBridgeView extends TaskView {
       this.scene.time.delayedCall(300 + k * 100, () => this.scene.tweens.add({ targets: this.planks.get(i), y: this.spots[i].y - 16, duration: 130, yoyo: true })),
     );
     this.scene.time.delayedCall(500 + order.length * 100, () => {
-      speak('piko.bridgeDone');
+      this.keeperSay('bridge.thanks');
       this.busy = false;
       this.scene.time.delayedCall(900, () => this.ctx.onSolved({ mistakes: this.mistakes }));
     });
@@ -190,8 +209,9 @@ export class PatternBridgeView extends TaskView {
   // ---------- flow ----------
 
   async intro() {
-    this.ctx.piko.say('piko.bridge');
-    await this.wait(2200);
+    if (this.keeper) wiggle(this.scene, this.keeper, { angle: 6, repeat: 3 });
+    this.keeperSay('bridge.ask');
+    await this.wait(3200);
     this.buildPile();
     await this.wait(500);
   }
@@ -222,6 +242,7 @@ export class PatternBridgeView extends TaskView {
   help(level) {
     if (this.solved || this.busy) return;
     if (level === 1) {
+      this.keeperSay('bridge.hint');
       this.rhythm(this.params.unit.length * 2);
     } else if (level === 2) {
       // Simplify: fewer choices (at most one plank that doesn't fit).

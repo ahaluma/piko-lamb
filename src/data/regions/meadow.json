@@ -47,5 +47,13 @@
       "shape": "apple",
       "id": "apple"
     }
+  },
+  "bridgeKeeper": {
+    "id": "beaver",
+    "color": 9268835,
+    "face": 14142664,
+    "ears": "round",
+    "teeth": true,
+    "tail": 6111287
   }
 }

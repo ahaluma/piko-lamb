@@ -52,7 +52,7 @@ describe('spoken variants', () => {
   });
 
   it('varies the start, the end and the guard', () => {
-    for (const k of ['intro.lost', 'intro.parents', 'intro.tap', 'end.parentsThanksName', 'end.bye', 'guard.request', 'guard.less', 'guard.more', 'guard.thanks'])
+    for (const k of ['intro.lost', 'intro.parents', 'intro.tap', 'end.parentsThanksName', 'end.bye', 'guard.request', 'guard.less', 'guard.more', 'guard.thanks', 'bridge.ask', 'bridge.wrong', 'bridge.thanks'])
       expect(variants(de[k]).length, k).toBeGreaterThanOrEqual(3);
   });
 

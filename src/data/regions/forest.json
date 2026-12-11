@@ -45,5 +45,13 @@
       "shape": "berry",
       "id": "berry"
     }
+  },
+  "bridgeKeeper": {
+    "id": "beaver",
+    "color": 7951688,
+    "face": 14142664,
+    "ears": "round",
+    "teeth": true,
+    "tail": 5125166
   }
 }
