@@ -245,6 +245,13 @@ names start with the rule number); the other rules are checked by playing.
 22. **The reunion at the end is shown, not told.** The family hops for joy and hearts fly; only a
     thank-you is said. *(Test: the end speaks only `end.thanks`, once.)*
 
+**Way home**
+
+23. **The last stretch walks by itself.** Once no task stands between the child and the parents
+    (and at least one task is solved), the rest of the way is walked automatically: Piko runs
+    ahead to his parents, hopping, and the child's character follows. *(Test: `freePath` finds
+    the way home only when every way is open and no place on it has an unsolved task.)*
+
 ## 11. Extensibility (required by design)
 
 - **Multiple missions:** we start with Piko's mission, but missions are interchangeable templates.

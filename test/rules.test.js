@@ -199,3 +199,25 @@ describe('few words', () => {
     expect(finish).toMatch(/speak\(END_LINES/);
   });
 });
+
+describe('way home', () => {
+  it('23: the last stretch is free only when every way is open and no task is left on it', () => {
+    const l = createLearner(skills);
+    l.missionsCompleted = 10;
+    for (let seed = 0; seed < 30; seed++) {
+      const m = generateMission({ template, regions: REGIONS, learner: l, taskTypes: TASK_TYPES, skills, seed });
+      const g = new Graph(m);
+      expect(g.freePath(m.start, m.goal, new Set()), `seed ${seed}`).toBeNull();
+      const all = new Set(Object.keys(m.tasks));
+      const path = g.freePath(m.start, m.goal, all);
+      expect(path?.[0]).toBe(m.start);
+      expect(path?.[path.length - 1]).toBe(m.goal);
+    }
+  });
+
+  it('23: the map starts the home run after a solved task and when arriving at a place', () => {
+    const code = src('src/scenes/MissionScene.js');
+    expect(methodBody(code, 'startHomeRun')).toMatch(/freePath\(/);
+    expect((code.match(/this\.startHomeRun\(\)/g) ?? []).length).toBeGreaterThanOrEqual(2);
+  });
+});

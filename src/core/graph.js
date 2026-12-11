@@ -70,6 +70,22 @@ export class Graph {
    * Splits a route at the first locked edge.
    * Returns { walk: node ids Piko can walk, blockedBy: edge or null }.
    */
+  /**
+   * The way home is free: a path from `from` to `to` on which every way is open and no place
+   * still has an unsolved task. Returns that path, or null.
+   */
+  freePath(from, to, solved) {
+    const path = this.findPath(from, to, { solved });
+    if (!path) return null;
+    const { walk } = this.walkable(path, solved);
+    if (walk.length !== path.length) return null;
+    const blocked = path.some((id) => {
+      const n = this.node(id);
+      return n?.taskId && !solved.has(n.taskId);
+    });
+    return blocked ? null : path;
+  }
+
   walkable(path, solved) {
     const walk = [path[0]];
     for (let i = 1; i < path.length; i++) {

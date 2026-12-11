@@ -458,7 +458,7 @@ export class MissionScene extends Phaser.Scene {
   // ---------- movement ----------
 
   onPlaceTap(id) {
-    if (this.finished || this.inEncounter) return;
+    if (this.finished || this.inEncounter || this.homeRun) return;
     this.stopIntro?.();
     sfx.tap();
     if (id === this.pikoAt && !this.walking) {
@@ -508,6 +508,7 @@ export class MissionScene extends Phaser.Scene {
           this.finish();
           return;
         }
+        if (this.startHomeRun()) return;
         // An unsolved gate on the way always opens its scene.
         if (this.unsolvedTaskAt(next)) {
           this.walking = false;
@@ -517,6 +518,47 @@ export class MissionScene extends Phaser.Scene {
         this.step();
       },
     });
+  }
+
+  /**
+   * The last stretch: once nothing stands between the child and the parents (and at least one
+   * task is solved), the rest of the way is walked by itself. Piko runs ahead, hopping, to his
+   * parents; the child's character follows. Returns true when it started.
+   */
+  startHomeRun() {
+    if (this.homeRun || this.finished || this.solved.size === 0) return false;
+    const path = this.graph.freePath(this.pikoAt, this.mission.goal, this.solved);
+    if (!path || path.length < 2) return false;
+    this.homeRun = true;
+    this.follower = null; // Piko does not follow any more, he runs ahead
+    const points = path.slice(1).map((id) => this.pos(id));
+    const goal = points[points.length - 1];
+    points[points.length - 1] = { x: goal.x - 34, y: goal.y + 6 }; // next to the parents
+    let at = { x: this.piko.x, y: this.piko.y };
+    const run = (i) => {
+      if (i >= points.length) return;
+      const to = points[i];
+      const dist = Math.hypot(to.x - at.x, to.y - at.y);
+      const duration = Math.max(200, dist / (WALK_SPEED * 2.2));
+      this.piko.scaleX = Math.abs(this.piko.scaleX) * (to.x >= at.x ? 1 : -1);
+      this.tweens.add({ targets: this.piko.body, y: -22, duration: 150, yoyo: true, repeat: Math.max(1, Math.round(duration / 300)) });
+      this.tweens.add({
+        targets: this.piko,
+        x: to.x,
+        y: to.y,
+        duration,
+        onUpdate: () => this.piko.setDepth(this.piko.y + 1),
+        onComplete: () => {
+          at = to;
+          run(i + 1);
+        },
+      });
+    };
+    run(0);
+    this.target = this.mission.goal;
+    this.walking = false;
+    this.time.delayedCall(250, () => this.step());
+    return true;
   }
 
   unsolvedTaskAt(nodeId) {
@@ -581,6 +623,7 @@ export class MissionScene extends Phaser.Scene {
       });
       // Carry on to where the child wanted to go.
       this.time.delayedCall(1200, () => {
+        if (this.startHomeRun()) return;
         if (this.target && this.target !== this.pikoAt) this.step();
       });
     } else {
