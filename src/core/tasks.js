@@ -8,6 +8,9 @@
  *   skills: string[],              skills it trains
  *   attachTo: ('station'|'bridge'|'crossing')[],  where in the graph it can live
  *   generate({ difficulty, rng, region }) -> params   pure, serialisable
+ *   helper: 'guard'|'bridgeKeeper'   the character who asks (see the region data)
+ *   needsSource: boolean           the items the child needs lie nearby (region.source)
+ *   lines: { ask: key[], thanks: key, other: key[] }   what the character says; on success only `thanks`
  *   View: class (see src/tasks/README.md)       optional, the Phaser presentation
  * }
  */

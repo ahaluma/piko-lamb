@@ -162,14 +162,76 @@ Parents create one profile per child on the parent page: name, age, gender, pict
 - **Parent page** (portrait): profiles, learning report (skill levels, recent tasks and how much help they needed, play time of the last 7 days), "play yourself", install as an app, technical notes.
 - **Game** (landscape, fullscreen where the device allows it).
 
-## 10. Extensibility (required by design)
+## 10. Rules for nodes and edges
+
+Every new place on the map (a node such as a station, or an edge such as a bridge) follows
+these rules. Where a rule can be checked by a machine, `test/rules.test.js` checks it (the test
+names start with the rule number); the other rules are checked by playing.
+
+**Setup**
+
+1. **A character asks.** Every node and edge has a character, a guard or a helper such as the
+   beaver. The character wants something or asks for help, and the task comes from that
+   situation. *(Test: every task type names its `helper`, and every region has that character.)*
+2. **Every task trains a skill from skills.md,** with levels, prerequisites and a minimum age.
+   *(Test: every task type's skills exist in `skills.json` with `maxLevel`, `needs` and
+   `fromAge`, and every level generates a task.)*
+3. **What the child needs lies visibly nearby,** like the apple tree next to the guard.
+   *(Test: task types with `needsSource` only attach to stations, and every region has a source.)*
+
+**Feedback**
+
+4. **The result is visible and needs no judgement.** For example, the tray has exactly as many
+   places as requested, clearly marked with digits. *(Test: count tasks have numbered slots on
+   the lower levels, and the number of slots is the number asked for.)*
+5. **No "wrong", no points, no stars.** The situation itself is the reward.
+6. **After solving, the character only says "thank you" and the way opens.** Piko says nothing
+   and hops twice. *(Test: the success path speaks only the task type's `thanks` line, and the
+   scene says nothing when a task is solved.)*
+
+**Language**
+
+7. **Few, spoken-only sentences in very simple language; no text to read.** *(Test: the game
+   only draws digits as text, apart from Piko's sleeping "z z z".)*
+8. **Every line has several equal variants,** one is picked at random. *(Test: every line a
+   character says has at least two variants, in every language.)*
+9. **No sound words** such as "Mmh", "Hmm" or "Psst" that a voice spells out letter by letter.
+   *(Test, in every language.)*
+10. **Lines always come one after another and never overlap.** *(Tests: `speech.test.js`.)*
+11. **Every line is in the language files for German, English and Nepali,** with correct number
+    words and plurals. *(Tests: `languages.test.js`; here: every key a task type uses exists in
+    every language.)*
+
+**Help**
+
+12. **Help levels:** first a hint without words, then simplify or count along, then Piko splits
+    up, takes over a part or shows it, and finally he shows the detour. *(Tests: `help.test.js`.)*
+13. **Every item is counted exactly once, never twice.** *(Test: when the guard checks the tray,
+    no number is said again.)*
+
+**Route and generator**
+
+14. **The hard route has fewer places than the easy detour.** The generator checks this for every
+    round. *(Tests: `generator.test.js`.)*
+15. **Opened places and ways stay open, and the child can go back.** *(Tests: `graph.test.js`,
+    edges work in both directions; here: a solved task stays solved.)*
+16. **The result goes into the learner model:** solved, solved with help, or avoided.
+    *(Tests: `learner.test.js`.)*
+
+**Controls**
+
+17. **Only tap and drag.** Targets are big, and a scene view of its own opens at the place.
+    *(Test: draggable and tappable objects get a hit area of at least 44 px radius in the task
+    views.)*
+
+## 11. Extensibility (required by design)
 
 - **Multiple missions:** we start with Piko's mission, but missions are interchangeable templates.
 - **Arbitrary task types:** we start with early math for young children. New kinds, such as arithmetic problems or other subjects, are added as new task types without changing the core.
-- **Multiple languages:** we start with German. All texts and voice recordings live in language files.
+- **Multiple languages:** German, English and Nepali so far. All texts and voice recordings live in language files.
 - **Data, not code:** missions, tasks and skills are described as data, not hard-coded.
 
-## 11. Plan
+## 12. Plan
 
 1. Learner model, skills, catalog of task patterns, and generator rules.
 2. Prototype of one mission with 2 to 3 task types.

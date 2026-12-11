@@ -26,9 +26,9 @@
     "Super!"
   ],
   "piko.oops": [
-    "Oops-a-daisy!",
     "Oh dear!",
-    "Whoa!"
+    "Oh no!",
+    "Oh my!"
   ],
   "piko.hmm": "Oh!",
   "piko.thisWay": [
@@ -77,7 +77,7 @@
   ],
   "guard.lessOne": [
     "Oh, that's too many! I only want {item}.",
-    "Whoa, that's too much! Just {item}, please.",
+    "Oh, that's too much! Just {item}, please.",
     "That's too much! I only want {item}."
   ],
   "guard.requestOne": [
@@ -88,7 +88,7 @@
   ],
   "guard.less": [
     "Oh, that's too many! I only want {n} {items}.",
-    "Whoa, that's too much! Just {n} {items}, please.",
+    "Oh, that's too much! Just {n} {items}, please.",
     "That's more than {n}! I only want {n} {items}."
   ],
   "piko.bye": "Bye-bye!",
@@ -143,7 +143,7 @@
   ],
   "piko.sleeping": [
     "Piko is already asleep. We'll play again tomorrow!",
-    "Shh, Piko is asleep. We'll go on tomorrow!"
+    "Quiet, Piko is asleep. We'll go on tomorrow!"
   ],
   "ui.title": "Piko",
   "ui.tagline": "Piko the little lamb is lost. Help Piko get home!",

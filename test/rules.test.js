@@ -1,0 +1,153 @@
+/**
+ * Checks the "Rules for nodes and edges" (concept.md, section 10) where a machine can check them.
+ * Test names start with the rule number. A new task type is checked automatically once it is
+ * listed in TASK_TYPES below (the same list as src/tasks/index.js).
+ */
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { countCollect, countComplete, countNumeral } from '../src/tasks/count-collect/logic.js';
+import { patternBridge } from '../src/tasks/pattern-bridge/logic.js';
+import { numberBridge } from '../src/tasks/number-bridge/logic.js';
+import { createRng } from '../src/core/random.js';
+import { Graph } from '../src/core/graph.js';
+import { generateMission } from '../src/core/generator.js';
+import { createLearner } from '../src/core/learner.js';
+import { languages } from '../src/data/lang/index.js';
+import skills from '../src/data/skills.json';
+import template from '../src/data/missions/piko-lost.json';
+import meadow from '../src/data/regions/meadow.json';
+import forest from '../src/data/regions/forest.json';
+
+const TASK_TYPES = [countCollect, countComplete, countNumeral, patternBridge, numberBridge];
+const REGIONS = { meadow, forest };
+const VIEWS = ['src/tasks/count-collect/view.js', 'src/tasks/pattern-bridge/view.js', 'src/tasks/number-bridge/view.js'];
+const src = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+const variants = (v) => (Array.isArray(v) ? v : [v]);
+const linesOf = (type) => [...type.lines.ask, type.lines.thanks, ...type.lines.other];
+
+/** The body of a method `name(...) {` in a source file (up to the closing brace at the same indent). */
+function methodBody(code, name) {
+  const m = code.match(new RegExp(`\\n([ \\t]*)(?:async )?${name}\\([^)]*\\) \\{\\n`));
+  if (!m) return null;
+  const start = m.index + m[0].length;
+  const end = code.indexOf(`\n${m[1]}}\n`, start);
+  return code.slice(start, end);
+}
+
+describe('rules for nodes and edges', () => {
+  it('1: every task type has a character who asks, and every region has that character', () => {
+    for (const type of TASK_TYPES) {
+      expect(['guard', 'bridgeKeeper'], type.id).toContain(type.helper);
+      expect(type.helper === 'guard' ? type.attachTo : ['bridge'], type.id).toEqual(type.attachTo);
+      for (const [id, region] of Object.entries(REGIONS)) {
+        const has = type.helper === 'guard' ? region.guards?.length > 0 : Boolean(region.bridgeKeeper);
+        expect(has, `${type.id} in ${id}`).toBe(true);
+      }
+    }
+  });
+
+  it('2: every task trains a known skill with levels, prerequisites and a minimum age', () => {
+    for (const type of TASK_TYPES) {
+      for (const skill of type.skills) {
+        const def = skills[skill];
+        expect(def, `${type.id}: ${skill}`).toBeDefined();
+        expect(def.maxLevel).toBeGreaterThanOrEqual(1);
+        expect(Array.isArray(def.needs)).toBe(true);
+        expect(def.fromAge).toBeGreaterThanOrEqual(2);
+        for (let level = 1; level <= def.maxLevel; level++) {
+          for (let seed = 0; seed < 20; seed++) {
+            const params = type.generate({ difficulty: level, rng: createRng(seed), region: meadow });
+            expect(JSON.parse(JSON.stringify(params))).toEqual(params); // plain data
+          }
+        }
+      }
+    }
+  });
+
+  it('3: what the child needs lies nearby: tasks with a source only at stations, every region has one', () => {
+    for (const type of TASK_TYPES) if (type.needsSource) expect(type.attachTo, type.id).toEqual(['station']);
+    for (const region of Object.values(REGIONS)) expect(region.source?.item?.id).toBeTruthy();
+  });
+
+  it('4: the lower count levels show exactly as many numbered places as asked for', () => {
+    for (const type of [countCollect, countComplete]) {
+      for (const level of [1, 2]) {
+        for (let seed = 0; seed < 50; seed++) {
+          const p = type.generate({ difficulty: level, rng: createRng(seed), region: forest });
+          expect(p.slots, `${type.id} level ${level}`).toBe(true);
+          expect(p.items).toBeGreaterThan(p.count - (p.prefilled ?? 0)); // enough on the tree, with some left over
+        }
+      }
+    }
+    const view = src('src/tasks/count-collect/view.js');
+    expect(methodBody(view, 'buildTray')).toMatch(/for \(let i = 0; i < n; i\+\+\)[\s\S]*digits\(i \+ 1\)/);
+  });
+
+  it('6: on success only the thank-you is said, and Piko says nothing', () => {
+    for (const file of VIEWS) {
+      const body = methodBody(src(file), 'succeed');
+      if (body === null) continue; // the view inherits succeed()
+      const calls = body.match(/\b(speak|speakNumber|say|keeperSay|pikoSay)\(/g) ?? [];
+      expect(calls, file).toHaveLength(1);
+      expect(body, file).toMatch(/speak\('guard\.thanks'|keeperSay\(this\.lines\.thanks/);
+    }
+    for (const type of TASK_TYPES) expect(type.lines.thanks, type.id).toMatch(/\.thanks$/);
+    const solved = methodBody(src('src/scenes/EncounterScene.js'), 'onSolved');
+    expect(solved).not.toMatch(/\b(speak|say|pikoSay)\(/);
+    expect(solved).toMatch(/repeat: 1/); // two hops
+  });
+
+  it('7: the game draws no text to read, only digits (and Piko\'s sleeping "z z z")', () => {
+    for (const file of [...VIEWS, 'src/view/draw.js', 'src/scenes/MissionScene.js', 'src/scenes/EncounterScene.js', 'src/scenes/HudScene.js']) {
+      const calls = src(file).match(/\.text\([^,]+,[^,]+,[^,]+/g) ?? [];
+      for (const c of calls) expect(c, file).toMatch(/digits\(|'z z z'/);
+    }
+  });
+
+  it('8 + 11: every line a character says exists in every language, with at least two variants', () => {
+    for (const type of TASK_TYPES) {
+      for (const key of linesOf(type)) {
+        for (const [code, lang] of Object.entries(languages)) {
+          expect(lang[key], `${code} ${key}`).toBeDefined();
+          expect(variants(lang[key]).length, `${code} ${key}`).toBeGreaterThanOrEqual(2);
+        }
+      }
+    }
+  });
+
+  it('9: no sound words that a voice spells out, in any language', () => {
+    const bad = /(^|[\s,.!?¡¿])(m+h+|h+m+|hm|ps+t|sh+|ups|äh+m*|öh+|grr+|brr+|uh+|um+|whoa)(?=$|[\s,.!?])/i;
+    for (const [code, lang] of Object.entries(languages)) {
+      for (const [key, value] of Object.entries(lang)) {
+        if (!/^(piko|guard|intro|end|bridge)\./.test(key)) continue;
+        for (const s of variants(value)) expect(s, `${code} ${key}`).not.toMatch(bad);
+      }
+    }
+  });
+
+  it('13: when the guard checks the tray, no number is said again', () => {
+    const body = methodBody(src('src/tasks/count-collect/view.js'), 'guardCounts');
+    expect(body).toBeTruthy();
+    expect(body).not.toMatch(/speakNumber|number\./);
+  });
+
+  it('15: a solved task keeps its way open, in both directions', () => {
+    const l = createLearner(skills);
+    l.missionsCompleted = 10;
+    for (let seed = 0; seed < 30; seed++) {
+      const m = generateMission({ template, regions: REGIONS, learner: l, taskTypes: TASK_TYPES, skills, seed });
+      const g = new Graph(m);
+      const solved = new Set(Object.keys(m.tasks));
+      const there = g.findPath(m.start, m.goal, { solved });
+      const back = g.findPath(m.goal, m.start, { solved });
+      expect(there?.length, `seed ${seed}`).toBeGreaterThan(1);
+      expect(back?.length, `seed ${seed}`).toBeGreaterThan(1);
+    }
+  });
+
+  it('17: everything a child taps or drags in a task has a big hit area', () => {
+    for (const file of [...VIEWS, 'src/scenes/EncounterScene.js', 'src/scenes/HudScene.js']) {
+      for (const m of src(file).matchAll(/makeHit\([^,]+,\s*(\d+)/g)) expect(Number(m[1]), file).toBeGreaterThanOrEqual(44);
+    }
+  });
+});
