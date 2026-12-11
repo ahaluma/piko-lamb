@@ -51,8 +51,6 @@ The game switches between two views.
    - At a seesaw bridge, the far basket holds a few things that stay where they are. The child puts the same things, in the same number, into the near basket until the beam lies level. A higher level mixes two kinds in different numbers.
 3. **Back to the map:** once the task is solved, with or without help, only the helper says thank you and Piko hops twice. The child and Piko walk through the open gate or over the bridge until both have left the picture, and the map comes back with the way open. There they go through the gate or cross the bridge, and continue to where the child wanted to go (rule 24).
 
-**Going in and out:** the map camera moves in on the place and the picture goes dark; the scene opens in a growing circle around the spot where the child and Piko walk in. Leaving, the circle closes onto the way they went, and the map starts close to the place and moves out to the whole map, so the child sees the gate open or the bridge mended.
-
 If the child needs help level 4 (avoid) and another way exists, a signpost in the scene points back to the map, where the start of the other way is highlighted.
 
 ## 5. Graphics and offline use

@@ -10,7 +10,6 @@ import { drawSheep, makeHit, pulse } from '../view/draw.js';
 import { drawHero } from '../view/hero.js';
 import { Follower } from '../view/follow.js';
 import { ensureFullscreen } from '../view/screen.js';
-import { irisOpen, irisClose } from '../view/iris.js';
 
 const PIKO_SCALE = 1.8;
 const WALK_SPEED = 0.35; // px per ms
@@ -37,6 +36,7 @@ export class EncounterScene extends Phaser.Scene {
     this.ready = false;
     this.maxHelp = 0;
     this.detourSign = null; // the scene object is reused for every encounter
+    this.cameras.main.fadeIn(450, 255, 255, 255);
 
     // The scene is laid out for one screen size. If the device is turned, build it again
     // (progress inside the task is kept through onProgress).
@@ -94,8 +94,6 @@ export class EncounterScene extends Phaser.Scene {
     const spot = this.view.pikoSpot();
     this.hero.y = spot.y;
     this.follower.reset({ x: -1, y: 0 });
-    // The picture opens around the spot where the two will stand while they walk in.
-    irisOpen(this, { x: spot.x + 60, y: spot.y - 60 });
     await this.walkPiko(spot);
     await this.view.intro();
     if (this.closed) return;
@@ -184,10 +182,8 @@ export class EncounterScene extends Phaser.Scene {
       recordTask(app.learner, app.skills, { skill: t.skill, taskType: t.type, difficulty: t.difficulty, solved: false, mistakes: this.view.mistakes, maxHelp: this.maxHelp });
       app.saveLearner();
     }
-    // The picture closes onto the way they went (or onto them, when they take another way).
-    const { width: W } = this.scale;
-    const at = result.solved ? { x: W - 90, y: this.view.exitSpot().y - 60 } : { x: Math.max(60, Math.min(W - 60, this.hero.x)), y: this.hero.y - 60 };
-    irisClose(this, at).then(() => this.d.onClose(result));
+    this.cameras.main.fadeOut(400, 255, 255, 255);
+    this.cameras.main.once('camerafadeoutcomplete', () => this.d.onClose(result));
   }
 
   update(_time, delta) {
