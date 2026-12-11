@@ -2,8 +2,8 @@ import config from '../../data/tasks/count-collect.json';
 
 /**
  * Count and collect: a guard at a station wants N items from the nearby source.
- * Level 1-2: the tray has exactly N slots, so the child sees when it is right.
- * Level 3: no slots, the guard shows N dots and counts what the child hands over.
+ * The tray always has exactly N numbered slots (1 to N), so the child sees when it is right.
+ * Higher levels ask for more items and put more extra items on the tree.
  */
 export const countCollect = {
   id: 'count-collect',

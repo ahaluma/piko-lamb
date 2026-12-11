@@ -95,8 +95,13 @@ export class CountCollectView extends TaskView {
     const { scene } = this;
     this.tray?.destroy();
     const n = this.params.count;
-    const w = this.slots ? n * SLOT + 30 : Math.max(4, Math.min(this.params.items, n + 2)) * ROW + 40;
+    const slot = n >= 5 ? SLOT - 10 : SLOT;
+    const w = this.slots ? n * slot + 30 : Math.max(4, Math.min(this.params.items, n + 2)) * ROW + 40;
     this.trayW = w;
+    // Keep a long tray clear of the tree on the left and the guard on the right.
+    const minX = this.treePos.x + 170 + w / 2;
+    const maxX = this.guardPos.x - 140 - w / 2;
+    this.trayPos.x = Math.max(Math.min(this.W * 0.42, maxX), Math.min(minX, maxX));
     this.tray = scene.add.container(this.trayPos.x, this.trayPos.y).setDepth(this.trayPos.y - 20);
     const g = scene.add.graphics();
     g.fillStyle(0x000000, 0.15);
@@ -108,9 +113,15 @@ export class CountCollectView extends TaskView {
     this.tray.add(g);
     this.slotSpots = [];
     if (this.slots) {
+      // Clearly visible places with their number, 1 to N, from left to right.
       for (let i = 0; i < n; i++) {
-        const sx = -w / 2 + 15 + SLOT / 2 + i * SLOT;
-        this.tray.add(scene.add.circle(sx, 0, 30, 0x8d6e63, 0.3).setStrokeStyle(4, 0x8d6e63, 0.6));
+        const sx = -w / 2 + 15 + slot / 2 + i * slot;
+        this.tray.add(scene.add.circle(sx, 0, 30, 0xfffbf0, 1).setStrokeStyle(5, 0x6d4c41, 1));
+        this.tray.add(
+          scene.add
+            .text(sx, 1, String(i + 1), { fontFamily: 'Arial Rounded MT Bold, Arial, sans-serif', fontSize: '34px', fontStyle: 'bold', color: '#6d4c41' })
+            .setOrigin(0.5),
+        );
         this.slotSpots.push({ x: this.trayPos.x + sx, y: this.trayPos.y });
       }
     }
