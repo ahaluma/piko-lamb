@@ -48,6 +48,7 @@ export class MissionScene extends Phaser.Scene {
     this.idle = 0;
     this.finished = false;
     this.homeRun = false; // the scene object is reused for the next round
+    this.wantBridge = null; // a bridge the child tapped (or a place next to it)
 
     this.computeRivers();
     this.drawWorld();
@@ -420,6 +421,10 @@ export class MissionScene extends Phaser.Scene {
       const ky = a.y + (b.y - a.y) * 0.1 + ny * side * 60;
       keeper = drawGuard(this, kx, ky, this.region.bridgeKeeper).setScale(0.6).setDepth(ky);
     }
+    // The bridge itself can be tapped too.
+    const zone = this.add.zone((a.x + b.x) / 2, (a.y + b.y) / 2, 110, 110).setDepth(Math.min(a.y, b.y) - 100);
+    zone.setInteractive({ hitArea: new Phaser.Geom.Circle(55, 55, 55), hitAreaCallback: Phaser.Geom.Circle.Contains, useHandCursor: true });
+    zone.on('pointerdown', () => this.onBridgeTap(edge));
     return {
       open: (animate = true) => {
         if (animate && keeper) this.tweens.add({ targets: keeper, y: keeper.y - 14, duration: 160, yoyo: true, repeat: 2 });
@@ -459,10 +464,12 @@ export class MissionScene extends Phaser.Scene {
 
   // ---------- movement ----------
 
-  onPlaceTap(id) {
+  onPlaceTap(id, bridgeTask = null) {
     if (this.finished || this.inEncounter || this.homeRun) return;
     this.stopIntro?.();
     sfx.tap();
+    // A place at either end of a broken bridge: the bridge opens once Piko is there (rule 25).
+    this.wantBridge = bridgeTask ?? this.bridgeAt(id)?.taskId ?? null;
     if (id === this.pikoAt && !this.walking) {
       this.arrive(null);
       return;
@@ -565,6 +572,24 @@ export class MissionScene extends Phaser.Scene {
     return true;
   }
 
+  /** An unsolved bridge (a task on an edge) that starts or ends at this place, or null. */
+  bridgeAt(nodeId) {
+    return this.mission.edges.find((e) => e.taskId && !this.solved.has(e.taskId) && (e.from === nodeId || e.to === nodeId)) ?? null;
+  }
+
+  /** A tap on the bridge itself: go to the nearer end, and the bridge opens there. */
+  onBridgeTap(edge) {
+    if (this.finished || this.inEncounter || this.homeRun || this.solved.has(edge.taskId)) return;
+    // Steps to an end over open ways only (the broken bridge itself is not open).
+    const steps = (id) => {
+      const path = this.graph.findPath(this.pikoAt, id, { solved: this.solved });
+      const open = path && this.graph.walkable(path, this.solved).walk.length === path.length;
+      return open ? path.length : Infinity;
+    };
+    const end = steps(edge.from) <= steps(edge.to) ? edge.from : edge.to;
+    this.onPlaceTap(end, edge.taskId);
+  }
+
   unsolvedTaskAt(nodeId) {
     const node = this.graph.node(nodeId);
     return node.taskId && !this.solved.has(node.taskId) ? node.taskId : null;
@@ -579,6 +604,8 @@ export class MissionScene extends Phaser.Scene {
     }
     let taskId = this.unsolvedTaskAt(this.pikoAt);
     if (!taskId && blockedBy) taskId = blockedBy.requires.find((t) => !this.solved.has(t)) ?? null;
+    // The child tapped a place next to a broken bridge (or the bridge): open it from this side too.
+    if (!taskId && this.wantBridge && this.bridgeAt(this.pikoAt)?.taskId === this.wantBridge) taskId = this.wantBridge;
     if (taskId) this.openEncounter(taskId);
   }
 
@@ -587,6 +614,7 @@ export class MissionScene extends Phaser.Scene {
   openEncounter(taskId) {
     if (this.inEncounter) return;
     this.inEncounter = true;
+    this.wantBridge = null;
     const task = this.mission.tasks[taskId];
     const node = this.mission.nodes.find((n) => n.taskId === taskId);
     const edge = this.mission.edges.find((e) => e.taskId === taskId);

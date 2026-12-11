@@ -248,3 +248,15 @@ describe('through the opened way', () => {
     expect(pass).toMatch(/besideNode\(this\.pikoAt/); // a gate is walked through
   });
 });
+
+describe('bridges', () => {
+  it('25: a bridge opens from either bank and from the bridge itself, for every kind of bridge', () => {
+    const code = src('src/scenes/MissionScene.js');
+    // Any task on an edge counts as a bridge, whatever its type.
+    expect(methodBody(code, 'bridgeAt')).toMatch(/edges\.find\(\(e\) => e\.taskId/);
+    expect(methodBody(code, 'onPlaceTap')).toMatch(/this\.wantBridge = bridgeTask \?\? this\.bridgeAt\(id\)/);
+    expect(methodBody(code, 'arrive')).toMatch(/this\.wantBridge/);
+    expect(methodBody(code, 'bridgeMarker')).toMatch(/onBridgeTap\(edge\)/);
+    expect(methodBody(code, 'onBridgeTap')).toMatch(/onPlaceTap\(end, edge\.taskId\)/);
+  });
+});
