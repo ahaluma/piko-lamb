@@ -34,28 +34,28 @@
     "Da fehlen noch welche. Ich möchte {n} {items}."
   ],
   "guard.thanks": [
-    "Danke!",
-    "Danke schön!",
-    "Vielen Dank!"
+    "Danke! Hier ist dein Ticket.",
+    "Danke schön! Hier, dein Ticket.",
+    "Vielen Dank! Hier ist dein Ticket."
   ],
   "item.apple.one": "einen Apfel",
   "item.apple.many": "Äpfel",
   "item.berry.one": "eine Beere",
   "item.berry.many": "Beeren",
   "guard.request": [
-    "Bring mir {n} {items}!",
-    "Ich möchte {n} {items}.",
-    "Gibst du mir {n} {items}?"
+    "Das Ticket kostet {n} {items}.",
+    "Ein Ticket kostet {n} {items}.",
+    "Hilf mir! Das Ticket kostet {n} {items}."
   ],
   "guard.want": [
-    "{n} {items}, bitte.",
-    "Ich möchte {n} {items}.",
-    "Bitte {n} {items}."
+    "Das Ticket kostet {n} {items}.",
+    "Für das Ticket: {n} {items}, bitte.",
+    "{n} {items} für das Ticket, bitte."
   ],
   "guard.wantOne": [
-    "{item}, bitte.",
-    "Ich möchte {item}.",
-    "Bitte {item}."
+    "Das Ticket kostet {item}.",
+    "Für das Ticket: {item}, bitte.",
+    "{item} für das Ticket, bitte."
   ],
   "guard.lessOne": [
     "Zu viele! Nur {item}.",
@@ -63,9 +63,9 @@
     "Zu viele! Ich möchte nur {item}."
   ],
   "guard.requestOne": [
-    "Bring mir {item}!",
-    "Ich möchte {item}.",
-    "Gibst du mir {item}?"
+    "Das Ticket kostet {item}.",
+    "Ein Ticket kostet {item}.",
+    "Hilf mir! Das Ticket kostet {item}."
   ],
   "guard.less": [
     "Zu viele! Nur {n} {items}.",
@@ -207,9 +207,9 @@
     "Vielen Dank!"
   ],
   "guard.requestComplete": [
-    "Ich möchte {n} {items}. Bring den Rest!",
-    "{n} {items}, bitte. Ein paar sind schon da.",
-    "Bring den Rest. Ich möchte {n} {items}."
+    "Das Ticket kostet {n} {items}. Bring den Rest!",
+    "Ticket kostet {n} {items}. Ein paar sind schon da.",
+    "Bring den Rest! Das Ticket kostet {n} {items}."
   ],
   "guard.completeRest": [
     "Und jetzt der Rest!",
@@ -217,9 +217,9 @@
     "Jetzt der Rest!"
   ],
   "guard.requestNumeral": [
-    "Schau auf meine Zahl! So viele {items}, bitte.",
-    "So viele {items}, wie die Zahl zeigt!",
-    "Bring so viele {items}, wie die Zahl zeigt."
+    "Schau die Zahl! So viele {items} kostet das Ticket.",
+    "Das Ticket kostet so viele {items} wie meine Zahl.",
+    "So viele {items}, wie die Zahl zeigt!"
   ],
   "bridge.hintNumbers": [
     "Zähl mit! Welche Zahl fehlt?",
