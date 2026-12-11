@@ -20,9 +20,28 @@ Every push to `main` builds the game and deploys `dist/` to GitHub Pages
 **Source: GitHub Actions**. Serving the branch directly does not work, because the
 browser cannot run the unbuilt source.
 
+## Pages and profiles
+
+- **Landing page** (portrait): Piko, "who plays?" and one big round picture per child.
+  Tapping the picture starts the game. That tap is also the user gesture that browsers need
+  before they allow sound, speech and fullscreen.
+- **Parent page** (`#eltern`, portrait, behind a multiplication question): create and edit child
+  profiles (name, age, gender, picture: an animal or a photo, counts safely up to, play minutes
+  per day), a learning report per child, "play yourself" (a guest round that saves nothing),
+  install as app, and technical notes.
+- **Play time:** counted per child and day while the game is visible. When it is used up, Piko
+  gets sleepy after the current task and the game goes back to the landing page; the child's
+  picture shows a moon until the next day.
+- **Privacy:** profiles, photos and reports stay in the browser's localStorage on this device.
+  There is no account and no server.
+- **Android and iOS:** Android/Chrome gets fullscreen and landscape lock in the game and an
+  install button. iPhone/iPad have no fullscreen API and no orientation lock; installed via
+  "Add to Home Screen" the game runs without browser bars, and a picture asks to turn the
+  device where the orientation is wrong (landscape for the game, portrait for the pages on phones).
+
 ## How to play (prototype)
 
-- Tap the lamb or the green button to start a round.
+- Tap your picture on the landing page to start a round.
 - The map shows the whole way to Piko's parents. Tap a place and Piko walks there.
 - At a gate or a broken bridge, a scene opens. The guard asks for some apples or berries
   (and shows the amount as dots): drag them from the tree onto the tray. Without slots on the
@@ -30,8 +49,6 @@ browser cannot run the unbuilt source.
 - At a broken bridge, drag the plank that continues the pattern into each gap.
 - When the task is solved, Piko walks on and the map comes back.
 - The house button goes home. The round is kept and continues next time.
-- Parent area: hold two fingers on the start screen for 2 seconds (on a computer: hold the P key).
-  It shows progress and can reset it.
 
 The network grows with the child: the first rounds have one gate, after 2 rounds a bridge and a
 detour appear, after 4 rounds two gates and a choice. Task difficulty follows the learner model.
@@ -44,6 +61,8 @@ src/
     graph.js      path network: nodes, edges, locks, routes
     generator.js  builds a mission from a template, regions, learner model and task types
     learner.js    learner model: skill levels, history
+    profiles.js   child profiles: fields, validation, starting level
+    playtime.js   play seconds per day, daily limit
     help.js       help ladder: hint, simplify, demonstrate, avoid
     tasks.js      task type registry
     i18n.js       language files and speech (the child never sees text)
@@ -55,7 +74,9 @@ src/
     lang/         one JSON file per language (German first)
     skills.json
   tasks/        task types, one folder each (logic.js + view.js), see src/tasks/README.md
-  scenes/       Start, Mission (map view), Encounter (scene view), Hud (Phaser)
+  ui/           landing page, parent page, install, avatars (plain DOM, no Phaser)
+  game.js       starts and stops the Phaser game for a profile
+  scenes/       Mission (map view), Encounter (scene view), Hud (Phaser)
   view/         2.5D projection, procedural drawings, scene landscape
 test/           vitest unit tests
 ```
@@ -73,4 +94,5 @@ test/           vitest unit tests
 
 - Graphics are drawn in code (see ASSETS.md), voice uses the browser's speech synthesis (German voice if installed).
 - Piko does not yet make deliberate mistakes for the child to correct.
-- Only one mission template and one child profile.
+- Only one mission template.
+- Profiles live on one device; there is no sync between devices.

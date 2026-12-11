@@ -1,5 +1,5 @@
 // Offline support: every file the game loads is cached on first use and served from the cache afterwards.
-const CACHE = 'piko-v1';
+const CACHE = 'piko-v2';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));

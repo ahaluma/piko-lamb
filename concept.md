@@ -58,7 +58,7 @@ If the child needs help level 4 (avoid) and another way exists, a signpost in th
 - **Visible affordances:** things that can be tapped or dragged wiggle or shine when the child hesitates.
 - **Error tolerant:** accidental taps do no harm, and a dragged item snaps back if it doesn't fit.
 - **No menus for the child,** only a Home button.
-- **Protected parent area,** for example opened with a two-finger long press.
+- **Protected parent area,** reached from the landing page through a question only adults can answer (a multiplication).
 
 ## 7. Language and text
 
@@ -136,6 +136,16 @@ New skills are added as new task types.
 ### Learner model
 
 The learner model belongs to the child, not to the world. It drives the generator and is updated after every task.
+
+### Child profiles and play time
+
+Parents create one profile per child on the parent page: name, age, gender, picture (an animal or a photo), how far the child counts safely, and play minutes per day. "Counts safely up to" sets the starting level of the counting skill. Each profile has its own learner model, saved mission and play time. When the daily minutes are used up, Piko gets sleepy after the current task and the game ends; the child's picture shows a moon until the next day. All profile data stays on the device. Parents can also play a guest round that saves nothing.
+
+### Pages
+
+- **Landing page** (portrait): the children's pictures as big start buttons. The tap that starts the game also unlocks sound and speech, which browsers block until the user taps.
+- **Parent page** (portrait): profiles, learning report (skill levels, recent tasks and how much help they needed, play time of the last 7 days), "play yourself", install as an app, technical notes.
+- **Game** (landscape, fullscreen where the device allows it).
 
 ## 10. Extensibility (required by design)
 
