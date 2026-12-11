@@ -4,7 +4,7 @@ import { Graph } from '../core/graph.js';
 import { RIVER } from '../core/generator.js';
 import { completeMission } from '../core/learner.js';
 import { createRng } from '../core/random.js';
-import { speak } from '../core/i18n.js';
+import { speak, stopSpeech } from '../core/i18n.js';
 import { sfx } from '../core/sfx.js';
 import { ensureFullscreen } from '../view/screen.js';
 import { drawHero, HERO_FACE } from '../view/hero.js';
@@ -117,7 +117,7 @@ export class MissionScene extends Phaser.Scene {
   }
 
   introLost(onEnd) {
-    speak('intro.lost', { interrupt: false, onEnd });
+    speak('intro.lost', { onEnd });
     // Piko looks left and right.
     const s = Math.abs(this.piko.scaleX);
     this.tweens.add({ targets: this.piko, scaleX: { from: s, to: -s }, duration: 160, yoyo: true, repeat: 2, hold: 350, onComplete: () => (this.piko.scaleX = s) });
@@ -125,7 +125,7 @@ export class MissionScene extends Phaser.Scene {
   }
 
   introParents(key, onEnd) {
-    speak(key, { interrupt: false, onEnd });
+    speak(key, { onEnd });
     const g = this.pos(this.mission.goal);
     ring(this, g.x, g.y, { color: 0xffffff, repeat: 3 });
     this.parents.forEach((p) => pulse(this, p, { scale: 1.12, repeat: 2 }));
@@ -133,7 +133,7 @@ export class MissionScene extends Phaser.Scene {
   }
 
   introTap(key, onEnd, next) {
-    if (key) speak(key, { interrupt: false, onEnd });
+    if (key) speak(key, { onEnd });
     else onEnd();
     if (next) tapHand(this, next.x, next.y, { taps: key ? 3 : 2 });
   }
@@ -618,16 +618,16 @@ export class MissionScene extends Phaser.Scene {
           hearts();
         },
         (done) => {
-          speak(name ? { key: 'end.parentsThanksName', params: { name } } : 'end.parentsThanks', { interrupt: false, onEnd: done });
+          speak(name ? { key: 'end.parentsThanksName', params: { name } } : 'end.parentsThanks', { onEnd: done });
           this.parents.forEach((p) => pulse(this, p, { scale: 1.1, repeat: 2 }));
           hearts(5);
         },
         (done) => {
-          speak('end.pikoThanks', { interrupt: false, onEnd: done });
+          speak('end.pikoThanks', { onEnd: done });
           jump([this.piko, this.hero], 2);
         },
         (done) => {
-          speak('end.bye', { interrupt: false, onEnd: done });
+          speak('end.bye', { onEnd: done });
           family.forEach((t, i) => this.tweens.add({ targets: t, angle: { from: -10, to: 10 }, duration: 260, delay: i * 80, yoyo: true, repeat: 4, onComplete: () => (t.angle = 0) }));
         },
         () => {
@@ -642,7 +642,7 @@ export class MissionScene extends Phaser.Scene {
   goHome() {
     this.save();
     if (this.scene.isActive('Encounter')) this.scene.stop('Encounter');
-    globalThis.speechSynthesis?.cancel();
+    stopSpeech();
     app.onExit();
   }
 

@@ -5,7 +5,7 @@ import { EncounterScene } from './scenes/EncounterScene.js';
 import { HudScene } from './scenes/HudScene.js';
 import { enterGameScreen, leaveGameScreen } from './view/screen.js';
 import { unlockAudio } from './core/sfx.js';
-import { speak } from './core/i18n.js';
+import { speak, stopSpeech } from './core/i18n.js';
 import { heroFaceDataUrl, heroColor } from './view/hero.js';
 
 let game = null;
@@ -58,6 +58,7 @@ function launch() {
 }
 
 function stopGame() {
+  stopSpeech();
   if (game) for (const key of ['Encounter', 'Hud', 'Mission']) game.scene.stop(key);
   container().hidden = true;
   document.body.classList.replace('mode-game', 'mode-page');
