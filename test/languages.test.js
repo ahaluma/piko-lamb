@@ -1,0 +1,88 @@
+import { describe, it, expect, afterAll } from 'vitest';
+import { setLanguage, setVariantPicker, t, digits } from '../src/core/i18n.js';
+import { languages, matchLanguage } from '../src/data/lang/index.js';
+import { validateProfile, newProfile } from '../src/core/profiles.js';
+
+const de = languages.de;
+const variants = (v) => (Array.isArray(v) ? v : [v]);
+const placeholders = (s) => [...new Set([...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]))].sort().join(',');
+
+describe.each(Object.entries(languages))('language %s', (code, lang) => {
+  afterAll(() => setLanguage(de));
+
+  it('has every key of the German file and no other', () => {
+    expect(Object.keys(lang).sort()).toEqual(Object.keys(de).sort());
+  });
+
+  it('has a voice, a name and number words 1 to 10', () => {
+    expect(lang.meta.voice).toMatch(/^[a-z]{2}-[A-Z]{2}$/);
+    expect(lang.meta.name).toBeTruthy();
+    for (let n = 1; n <= 10; n++) expect(lang[`number.${n}`]).toBeTruthy();
+  });
+
+  it('uses the same placeholders as German in every variant', () => {
+    for (const [key, value] of Object.entries(lang)) {
+      if (key === 'meta') continue;
+      const want = placeholders(variants(de[key])[0]);
+      for (const v of variants(value)) expect(placeholders(v), `${code} ${key}: ${v}`).toBe(want);
+    }
+  });
+
+  it('every spoken line has at least as many variants as German', () => {
+    for (const [key, value] of Object.entries(de)) {
+      if (!/^(piko|guard|intro|end|bridge)\./.test(key)) continue;
+      expect(variants(lang[key]).length, `${code} ${key}`).toBeGreaterThanOrEqual(variants(value).length);
+    }
+  });
+
+  it('builds guard lines without raw keys for every amount and item', () => {
+    setLanguage(lang);
+    for (let pick = 0; pick < 4; pick++) {
+      setVariantPicker((n) => Math.min(pick, n - 1));
+      for (const id of ['apple', 'berry'])
+        for (let n = 1; n <= 10; n++)
+          for (const [many, one] of [['guard.request', 'guard.requestOne'], ['guard.less', 'guard.lessOne'], ['guard.more', 'guard.want'], ['guard.want', 'guard.wantOne'], ['guard.requestComplete', 'guard.requestOne']]) {
+            const s = n === 1 ? t(one, { item: { key: `item.${id}.one` } }) : t(many, { n: { key: `number.${n}` }, items: { key: `item.${id}.many` } });
+            expect(s).not.toMatch(/[{}]|\b(number|item|guard)\./);
+          }
+    }
+    setVariantPicker((n) => Math.floor(Math.random() * n));
+  });
+});
+
+describe('language details', () => {
+  afterAll(() => setLanguage(de));
+
+  it('English and Nepali say amounts naturally', () => {
+    setVariantPicker(() => 1);
+    setLanguage(languages.en);
+    expect(t('guard.want', { n: { key: 'number.5' }, items: { key: 'item.apple.many' } })).toBe('five apples, please.');
+    expect(t('guard.wantOne', { item: { key: 'item.berry.one' } })).toBe('one berry, please.');
+    setVariantPicker(() => 0);
+    setLanguage(languages.ne);
+    expect(t('guard.want', { n: { key: 'number.5' }, items: { key: 'item.apple.many' } })).toBe('मलाई पाँचवटा स्याउ चाहियो।');
+    expect(t('guard.wantOne', { item: { key: 'item.apple.one' } })).toBe('मलाई एउटा स्याउ चाहियो।');
+  });
+
+  it('writes Nepali digits in Devanagari, the others in Latin digits', () => {
+    setLanguage(languages.ne);
+    expect(digits(7)).toBe('७');
+    expect(digits(10)).toBe('१०');
+    setLanguage(languages.en);
+    expect(digits(10)).toBe('10');
+  });
+
+  it('picks the page language from the browser', () => {
+    expect(matchLanguage(['ne-NP', 'en-US'])).toBe('ne');
+    expect(matchLanguage(['en-GB'])).toBe('en');
+    expect(matchLanguage(['fr-FR'])).toBe('de');
+  });
+
+  it('a profile keeps its language and only known languages are valid', () => {
+    const p = { ...newProfile('a', 'ne'), name: 'Asha' };
+    expect(p.lang).toBe('ne');
+    expect(validateProfile(p)).toEqual([]);
+    expect(validateProfile({ ...p, lang: 'xx' })).toContain('parent.error.lang');
+    expect(validateProfile({ ...p, lang: undefined })).toEqual([]);
+  });
+});

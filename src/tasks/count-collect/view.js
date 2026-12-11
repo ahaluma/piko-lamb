@@ -1,7 +1,7 @@
 import { TaskView } from '../TaskView.js';
 import { countCollect } from './logic.js';
 import { drawGuard, drawItem, drawSource, makeHit, wiggle, pulse, ring, heart } from '../../view/draw.js';
-import { speak, speakNumber } from '../../core/i18n.js';
+import { speak, speakNumber, digits } from '../../core/i18n.js';
 import { sfx } from '../../core/sfx.js';
 
 const SLOT = 84;
@@ -93,7 +93,7 @@ export class CountCollectView extends TaskView {
     if (this.params.numeral) {
       // The digit, big; a row of small dots below it shows up only as help.
       this.digit = scene.add
-        .text(0, -18, String(this.params.count), { fontFamily: FONT, fontSize: '96px', fontStyle: 'bold', color: '#5d4037' })
+        .text(0, -18, digits(this.params.count), { fontFamily: FONT, fontSize: '96px', fontStyle: 'bold', color: '#5d4037' })
         .setOrigin(0.5);
       this.bubble.add(this.digit);
       const n = this.params.count;
@@ -140,7 +140,7 @@ export class CountCollectView extends TaskView {
         this.tray.add(scene.add.circle(sx, 0, 30, 0xfffbf0, 1).setStrokeStyle(5, 0x6d4c41, 1));
         this.tray.add(
           scene.add
-            .text(sx, 1, String(i + 1), { fontFamily: 'Arial Rounded MT Bold, Arial, sans-serif', fontSize: '34px', fontStyle: 'bold', color: '#6d4c41' })
+            .text(sx, 1, digits(i + 1), { fontFamily: 'Arial Rounded MT Bold, Arial, sans-serif', fontSize: '34px', fontStyle: 'bold', color: '#6d4c41' })
             .setOrigin(0.5),
         );
         this.slotSpots.push({ x: this.trayPos.x + sx, y: this.trayPos.y });

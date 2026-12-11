@@ -6,6 +6,7 @@ import { HudScene } from './scenes/HudScene.js';
 import { enterGameScreen, leaveGameScreen } from './view/screen.js';
 import { unlockAudio } from './core/sfx.js';
 import { speak, stopSpeech } from './core/i18n.js';
+import { useLanguage, useUiLanguage, uiLanguage } from './ui/language.js';
 import { heroFaceDataUrl, heroColor } from './view/hero.js';
 
 let game = null;
@@ -17,6 +18,8 @@ const container = () => document.getElementById('game');
  */
 export function startGame(profile, { guest = false, onExit }) {
   unlockAudio();
+  // Piko speaks the child's language; a guest hears the language of the pages.
+  useLanguage(!guest && profile?.lang ? profile.lang : uiLanguage());
   speak(profile?.name ? { key: 'piko.helloName', params: { name: profile.name } } : 'piko.hello');
   enterGameScreen();
   app.useProfile(profile, { guest });
@@ -59,6 +62,7 @@ function launch() {
 
 function stopGame() {
   stopSpeech();
+  useUiLanguage();
   if (game) for (const key of ['Encounter', 'Hud', 'Mission']) game.scene.stop(key);
   container().hidden = true;
   document.body.classList.replace('mode-game', 'mode-page');

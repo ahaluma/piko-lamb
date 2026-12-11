@@ -5,6 +5,9 @@ import { secondsToday, lastDays } from '../core/playtime.js';
 import { startGame } from '../game.js';
 import { h, mount, showPage } from './dom.js';
 import { avatarHtml, animalSvg, photoFromFile } from './avatars.js';
+import { languageSwitch, languageCodes, languageName, uiLanguage } from './language.js';
+import { hasVoice } from '../core/i18n.js';
+import { languages } from '../data/lang/index.js';
 import { isIos, isInstalled, canPrompt, promptInstall, onInstallChange } from './install.js';
 
 /**
@@ -66,7 +69,7 @@ function renderList() {
       'div',
       { class: 'card profile' },
       h('span', { class: 'avatar small', html: avatarHtml(p.avatar) }),
-      h('div', { class: 'grow' }, h('strong', {}, p.name), h('div', { class: 'muted' }, `${p.age} · ${t(`parent.gender.${p.gender}`)}`), h('div', { class: 'muted' }, t('parent.today', { m: minutes, max: p.dailyMinutes }))),
+      h('div', { class: 'grow' }, h('strong', {}, p.name), h('div', { class: 'muted' }, `${p.age} · ${t(`parent.gender.${p.gender}`)} · ${languageName(p.lang ?? 'de')}`), h('div', { class: 'muted' }, t('parent.today', { m: minutes, max: p.dailyMinutes }))),
       h(
         'div',
         { class: 'actions' },
@@ -82,6 +85,7 @@ function renderList() {
     h(
       'main',
       { class: 'column' },
+      languageSwitch(() => renderParents()),
       h('section', {}, h('h2', {}, t('parent.profiles')), cards, h('button', { class: 'btn primary wide', onclick: () => renderParents({ name: 'edit', profile: null }) }, '+ ', t('parent.add'))),
       h('section', { class: 'card' }, h('h2', {}, t('parent.tryTitle')), h('p', {}, t('parent.tryText')), h('button', { class: 'btn primary', onclick: () => startGame(null, { guest: true, onExit: () => renderParents() }) }, '▶ ', t('parent.tryButton'))),
       installSection(),
@@ -108,7 +112,8 @@ function installSection() {
 
 function renderForm(existing) {
   const isNew = !existing;
-  const p = structuredClone(existing ?? newProfile());
+  const p = structuredClone(existing ?? newProfile(undefined, uiLanguage()));
+  p.lang ??= 'de'; // profiles from before languages existed
   const errors = h('div', { class: 'error', role: 'alert' });
 
   const range = ([a, b]) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
@@ -118,6 +123,21 @@ function renderForm(existing) {
   if (!minuteOptions.includes(p.dailyMinutes)) minuteOptions.push(p.dailyMinutes);
 
   const field = (labelKey, control, hintKey) => h('label', { class: 'field' }, h('span', { class: 'label' }, t(labelKey)), control, hintKey ? h('small', { class: 'muted' }, t(hintKey)) : null);
+
+  // The child's language, with a hint when this device has no voice for it.
+  const voiceHint = h('small', { class: 'warn', role: 'status' });
+  const checkVoice = async () => {
+    voiceHint.textContent = '';
+    const code = p.lang;
+    const ok = await hasVoice(languages[code].meta.voice);
+    if (ok === false && p.lang === code) voiceHint.textContent = t('parent.voiceMissing', { lang: languageName(code) });
+  };
+  const langSelect = h(
+    'select',
+    { onchange: (e) => ((p.lang = e.target.value), checkVoice()) },
+    languageCodes.map((c) => h('option', { value: c, selected: c === p.lang }, languageName(c))),
+  );
+  checkVoice();
 
   const name = h('input', { type: 'text', value: p.name, maxlength: '30', autocomplete: 'off', oninput: (e) => (p.name = e.target.value) });
 
@@ -199,6 +219,7 @@ function renderForm(existing) {
         { class: 'card form', onsubmit: save, novalidate: true },
         field('parent.field.name', name),
         field('parent.field.age', select('age', range(LIMITS.age))),
+        h('label', { class: 'field' }, h('span', { class: 'label' }, t('parent.field.lang')), langSelect, h('small', { class: 'muted' }, t('parent.field.langHint')), voiceHint),
         h('fieldset', { class: 'field' }, h('legend', { class: 'label' }, t('parent.field.gender')), genders),
         h('fieldset', { class: 'field' }, h('legend', { class: 'label' }, t('parent.field.avatar')), avatars, fileInput, h('small', { class: 'muted' }, t('parent.avatar.photoHint'))),
         field('parent.field.countsTo', select('countsTo', range(LIMITS.countsTo)), 'parent.field.countsToHint'),

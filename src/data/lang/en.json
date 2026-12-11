@@ -1,0 +1,281 @@
+{
+  "meta": {
+    "voice": "en-GB",
+    "name": "English",
+    "digits": "latin"
+  },
+  "number.1": "one",
+  "number.2": "two",
+  "number.3": "three",
+  "number.4": "four",
+  "number.5": "five",
+  "number.6": "six",
+  "number.7": "seven",
+  "number.8": "eight",
+  "number.9": "nine",
+  "number.10": "ten",
+  "piko.hello": [
+    "Hello!",
+    "Hello, there you are!",
+    "How nice that you are here!"
+  ],
+  "piko.yay": [
+    "Yay!",
+    "Hooray!",
+    "Great!",
+    "Super!"
+  ],
+  "piko.oops": [
+    "Oops-a-daisy!",
+    "Oh dear!",
+    "Whoa!"
+  ],
+  "piko.hmm": "Oh!",
+  "piko.thisWay": [
+    "This way?",
+    "Over here?",
+    "Shall we go this way?"
+  ],
+  "piko.together": [
+    "Together!",
+    "Let's do it together!",
+    "Come on, we can do it together!"
+  ],
+  "piko.parents": [
+    "Mummy! Daddy!",
+    "Mummy! Daddy! There you are!"
+  ],
+  "guard.more": [
+    "That's not enough yet. I would like {n} {items}.",
+    "Some are still missing. I would like {n} {items}.",
+    "Not enough yet! {n} {items}, please."
+  ],
+  "guard.thanks": [
+    "Yummy! Thank you! Now you may pass.",
+    "Thank you! That tastes good. You may pass!",
+    "Just right! Thank you! Come on, go through."
+  ],
+  "item.apple.one": "one apple",
+  "item.apple.many": "apples",
+  "item.berry.one": "one berry",
+  "item.berry.many": "berries",
+  "guard.request": [
+    "Hello! I'm hungry. Bring me {n} {items}, then you may pass!",
+    "Hello! I would like {n} {items}. Then you may pass!",
+    "Only those who bring me {n} {items} may pass!",
+    "I'm so very hungry! Will you give me {n} {items}? Then you may pass."
+  ],
+  "guard.want": [
+    "I would like {n} {items}.",
+    "{n} {items}, please.",
+    "I need {n} {items}."
+  ],
+  "guard.wantOne": [
+    "I would like {item}.",
+    "{item}, please.",
+    "I need {item}."
+  ],
+  "guard.lessOne": [
+    "Oh, that's too many! I only want {item}.",
+    "Whoa, that's too much! Just {item}, please.",
+    "That's too much! I only want {item}."
+  ],
+  "guard.requestOne": [
+    "Hello! I'm hungry. Bring me {item}, then you may pass!",
+    "Hello! I would like {item}. Then you may pass!",
+    "Only those who bring me {item} may pass!",
+    "I'm so very hungry! Will you give me {item}? Then you may pass."
+  ],
+  "guard.less": [
+    "Oh, that's too many! I only want {n} {items}.",
+    "Whoa, that's too much! Just {n} {items}, please.",
+    "That's more than {n}! I only want {n} {items}."
+  ],
+  "piko.bye": "Bye-bye!",
+  "piko.helloName": [
+    "Hello {name}!",
+    "Hello {name}, how nice that you are here!",
+    "Hello {name}! Piko is so happy to see you."
+  ],
+  "intro.lost": [
+    "Oh no! Piko is lost.",
+    "Oh dear! Piko doesn't know the way home any more.",
+    "Oh no! Piko walked too far and can't find the way home."
+  ],
+  "intro.parents": [
+    "There are Mummy and Daddy. Bring Piko to them!",
+    "Look, Mummy and Daddy are waiting there. Bring Piko to them!",
+    "Mummy and Daddy are over there. Help Piko get to them!"
+  ],
+  "intro.tap": [
+    "Tap here. Then you walk off, and Piko comes along!",
+    "Tap on this place. Then you go, and Piko follows you!",
+    "Tap here, and off we go. Piko comes along!"
+  ],
+  "intro.again": [
+    "Piko wants to go to Mummy and Daddy. Will you help?",
+    "You're back! Shall we bring Piko further home?",
+    "Let's go on! Piko wants to get to Mummy and Daddy."
+  ],
+  "end.parentsThanksName": [
+    "Thank you, {name}! You brought Piko home.",
+    "Thank you so much, {name}! Now Piko is back with us.",
+    "Thank you, {name}! How lovely that Piko is back."
+  ],
+  "end.parentsThanks": [
+    "Thank you! You brought Piko home.",
+    "Thank you so much! Now Piko is back with us.",
+    "Thank you! How lovely that Piko is back."
+  ],
+  "end.pikoThanks": [
+    "Thank you!",
+    "Thank you very much!",
+    "Thank you for helping me!"
+  ],
+  "end.bye": [
+    "Bye-bye! See you soon!",
+    "Bye-bye! See you next time!",
+    "Goodbye! See you soon!"
+  ],
+  "piko.sleepy": [
+    "Piko is tired. See you tomorrow!",
+    "Piko is yawning. Time to sleep now. See you tomorrow!"
+  ],
+  "piko.sleeping": [
+    "Piko is already asleep. We'll play again tomorrow!",
+    "Shh, Piko is asleep. We'll go on tomorrow!"
+  ],
+  "ui.title": "Piko",
+  "ui.tagline": "Piko the little lamb is lost. Help Piko get home!",
+  "ui.whoPlays": "Who is playing?",
+  "ui.noProfiles": "No child profile yet. Parents create one in the parent area.",
+  "ui.forParents": "For parents",
+  "ui.install": "Install as an app",
+  "ui.installIos": "To install: in Safari tap Share, then “Add to Home Screen”.",
+  "ui.sleeping": "That's all for today",
+  "ui.landscapeHint": "Please hold the device upright.",
+  "ui.gate.title": "For adults only",
+  "ui.gate.question": "What is {a} times {b}?",
+  "ui.gate.ok": "Continue",
+  "ui.gate.wrong": "Sorry, that's wrong. Please try again.",
+  "ui.back": "Back",
+  "parent.title": "Parent area",
+  "parent.profiles": "Child profiles",
+  "parent.add": "Add profile",
+  "parent.edit": "Edit",
+  "parent.report": "Learning report",
+  "parent.save": "Save",
+  "parent.cancel": "Cancel",
+  "parent.delete": "Delete profile",
+  "parent.deleteConfirm": "Really delete? Tap again.",
+  "parent.resetProgress": "Reset progress",
+  "parent.resetConfirm": "Really reset? Tap again.",
+  "parent.done": "Done.",
+  "parent.saved": "Saved.",
+  "parent.storageFull": "Can't save: the browser's storage is full. Please choose a smaller picture.",
+  "parent.field.name": "Name",
+  "parent.field.age": "Age (years)",
+  "parent.field.gender": "Gender",
+  "parent.gender.girl": "Girl",
+  "parent.gender.boy": "Boy",
+  "parent.gender.diverse": "Diverse",
+  "parent.gender.none": "Not specified",
+  "parent.field.avatar": "Profile picture",
+  "parent.avatar.photo": "Choose a photo",
+  "parent.avatar.photoHint": "The photo stays on this device only.",
+  "parent.field.countsTo": "Counts reliably up to",
+  "parent.field.countsToHint": "The game then starts at the right level.",
+  "parent.field.minutes": "Play time per day (minutes)",
+  "parent.field.minutesHint": "When the time is up, Piko gets tired and goes to sleep.",
+  "parent.error.name": "Please enter a name (at most 30 characters).",
+  "parent.error.age": "Age between 2 and 8 years.",
+  "parent.error.countsTo": "Number between 0 and 20.",
+  "parent.error.minutes": "Play time between 5 and 120 minutes.",
+  "parent.error.gender": "Please choose an option.",
+  "parent.missions": "Rounds finished: {n}",
+  "parent.today": "Played today: {m} of {max} minutes",
+  "parent.week": "Play time in the last 7 days",
+  "parent.skills": "Skills",
+  "parent.skill.count": "Counting",
+  "parent.skill.pattern": "Patterns",
+  "parent.level": "Level {level} of {max}",
+  "parent.recent": "Recent tasks",
+  "parent.noHistory": "No tasks played yet.",
+  "parent.result.alone": "solved alone",
+  "parent.result.help": "solved with help (level {h})",
+  "parent.result.left": "took another way (help level {h})",
+  "parent.helpNeeded": "Needs help right now with: {list}",
+  "parent.helpNone": "Recently solved everything without much help.",
+  "parent.tryTitle": "Play yourself",
+  "parent.tryText": "Try the game yourself. Your game is not saved and does not count for a child.",
+  "parent.tryButton": "Play yourself",
+  "parent.installTitle": "Install the app",
+  "parent.installText": "Once installed, Piko starts like an app, in full screen and also without internet.",
+  "parent.installAndroid": "Android (Chrome): the “Install as an app” button, or menu ⋮ → “Install app” or “Add to Home screen”.",
+  "parent.installIos": "iPhone and iPad (Safari): Share icon → “Add to Home Screen”. Only then does Piko run in full screen on the iPhone.",
+  "parent.installDone": "Piko is installed on this device.",
+  "parent.techTitle": "Technical notes",
+  "parent.tech.offline": "Offline: after the first visit, Piko also works without internet.",
+  "parent.tech.privacy": "Privacy: profiles, photos and learning reports stay on this device only. There is no account and no server. Clearing the browser data deletes them.",
+  "parent.tech.sound": "Sound: browsers only play sound after a tap. That's why Piko starts when the profile picture is tapped. Set the volume on the device; on an iPhone, turn off the silent switch.",
+  "parent.tech.voice": "Voice: Piko speaks with the device's text-to-speech. If there is no voice for the child's language, download one in the settings under Language or Accessibility → Spoken Content.",
+  "parent.tech.screen": "Screen: the start page and the parent area are made for portrait, the game runs in landscape. On Android the game switches to full screen and landscape by itself.",
+  "parent.tech.lock": "Tip: with “Screen pinning” (Android) or “Guided Access” (iPhone/iPad) the child stays in Piko.",
+  "parent.tech.update": "Updates: Piko loads new versions by itself when there is internet. The start page then reloads once; a running game is not interrupted.",
+  "parent.version": "Version: {v}",
+  "parent.tech.devices": "Works on current Android devices (Chrome) and iPhone/iPad (Safari, iOS 16 or later).",
+  "parent.privacyTitle": "Privacy",
+  "bridge.ask": [
+    "Hello! I'm the beaver. Some planks are missing from my bridge. Will you help me?",
+    "Oh dear, my bridge has holes! Will you put the right planks in?",
+    "Hello! I build bridges. A few planks are missing here. Will you help me fix it?"
+  ],
+  "bridge.hint": [
+    "Watch how the planks hop. Which one comes next?",
+    "One after another. Which plank fits in the hole?",
+    "Look at the planks. What comes next?"
+  ],
+  "bridge.wrong": [
+    "That doesn't fit here. Try another one!",
+    "Oh, that's not the right plank. Try again!",
+    "That plank doesn't fit. Which one goes here?"
+  ],
+  "bridge.thanks": [
+    "Thank you! Now the bridge is whole again. You may cross!",
+    "Well done! The bridge is strong. Go ahead and cross!",
+    "Thank you so much! Now you can get to the other side."
+  ],
+  "guard.requestComplete": [
+    "Hello! I would like {n} {items}. Some are already on the tray. Will you bring me the rest?",
+    "Hello! I need {n} {items}. Look, some are already here. Will you fetch the rest?",
+    "I'm hungry! I would like {n} {items}. Some are already on the tray. Bring me the others!"
+  ],
+  "guard.completeRest": [
+    "How many are still missing?",
+    "And now the rest!",
+    "Now bring the others."
+  ],
+  "guard.requestNumeral": [
+    "Hello! Look at my number. That's how many {items} I would like!",
+    "Hello! Can you see the number? That's how many {items} I need.",
+    "I'm hungry! Bring me as many {items} as the number shows."
+  ],
+  "bridge.hintNumbers": [
+    "Count along! Which number is missing?",
+    "Let's count together. Which plank comes now?",
+    "Count the planks. Which number goes in the hole?"
+  ],
+  "bridge.wrongNumbers": [
+    "That's a different number. Count again!",
+    "This number doesn't fit here. Try another plank!",
+    "Oh, that's not the right number. Try again!"
+  ],
+  "parent.skill.complete": "Completing",
+  "parent.skill.numeral-set": "Digit and amount",
+  "parent.skill.number-sequence": "Number order",
+  "parent.field.lang": "Child's language",
+  "parent.field.langHint": "Piko talks to the child in this language.",
+  "parent.voiceMissing": "No voice for {lang} was found on this device. Please download a voice for {lang} in the settings, otherwise Piko stays silent.",
+  "ui.language": "Language",
+  "parent.error.lang": "Please choose a language."
+}

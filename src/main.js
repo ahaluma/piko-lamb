@@ -1,13 +1,12 @@
 import './ui/style.css';
-import { setLanguage } from './core/i18n.js';
-import { languages, defaultLanguage } from './data/lang/index.js';
+import { useUiLanguage } from './ui/language.js';
 import { registerAllTaskTypes } from './tasks/index.js';
 import { renderLanding } from './ui/landing.js';
 import { renderParents, lockParents } from './ui/parents.js';
 import { preferPortrait } from './view/screen.js';
 import './ui/install.js';
 
-setLanguage(languages[defaultLanguage]);
+useUiLanguage();
 registerAllTaskTypes();
 
 /** Two pages, chosen by the address: '#eltern' is the parent page, anything else the landing page. */
