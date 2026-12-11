@@ -3,7 +3,7 @@ import { useUiLanguage } from './ui/language.js';
 import { registerAllTaskTypes } from './tasks/index.js';
 import { renderLanding } from './ui/landing.js';
 import { renderParents, lockParents } from './ui/parents.js';
-import { preferPortrait } from './view/screen.js';
+import { keepAppLandscape } from './view/screen.js';
 import './ui/install.js';
 
 useUiLanguage();
@@ -20,7 +20,7 @@ function route() {
 }
 window.addEventListener('hashchange', route);
 route();
-preferPortrait();
+keepAppLandscape();
 
 // Offline: network first, cache as fallback (see public/sw.js). Skipped in dev and where not allowed.
 try {

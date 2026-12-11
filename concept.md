@@ -73,7 +73,7 @@ If the child needs help level 4 (avoid) and another way exists, a signpost in th
 - **Error tolerant:** accidental taps do no harm, and a dragged item snaps back if it doesn't fit.
 - **No menus for the child,** only a Home button.
 - **Protected parent area,** reached from the landing page through a question only adults can answer (a multiplication).
-- **Landscape only:** the game runs in landscape. If the phone is held upright (for example after coming back to the app, which ends fullscreen), a picture asks to turn it, and the game and its speech wait. A tap on the picture asks for fullscreen and landscape again.
+- **Landscape only:** the game runs in landscape. The installed app stays in landscape everywhere, including the start and parent pages, and turns back to landscape when it comes back to the foreground, so on Android the turn picture is not needed there. If the phone is held upright (for example after coming back to the app, which ends fullscreen), a picture asks to turn it, and the game and its speech wait. A tap on the picture asks for fullscreen and landscape again.
 
 ## 7. Language and text
 
@@ -165,8 +165,8 @@ Parents create one profile per child on the parent page: name, age, gender, pict
 
 ### Pages
 
-- **Landing page** (portrait): the children's pictures as big start buttons. The tap that starts the game also unlocks sound and speech, which browsers block until the user taps.
-- **Parent page** (portrait): profiles, learning report (skill levels, recent tasks and how much help they needed, play time of the last 7 days), "play yourself", install as an app, technical notes.
+- **Landing page** (portrait in a browser, landscape in the installed app): the children's pictures as big start buttons. The tap that starts the game also unlocks sound and speech, which browsers block until the user taps.
+- **Parent page** (portrait in a browser, landscape in the installed app): profiles, learning report (skill levels, recent tasks and how much help they needed, play time of the last 7 days), "play yourself", install as an app, technical notes.
 - **Game** (landscape, fullscreen where the device allows it).
 
 ## 10. Rules for nodes and edges

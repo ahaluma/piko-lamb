@@ -23,4 +23,12 @@ describe('turn the phone', () => {
     expect(code).toMatch(/if \(isAppFullscreen\(\)\) \{\s*lock\('landscape'\);\s*return;/);
     expect(code).toMatch(/!document\.fullscreenElement && !isAppFullscreen\(\)/);
   });
+
+  it('the installed app is landscape everywhere, so the turn picture is not needed there', () => {
+    expect(JSON.parse(src('public/manifest.webmanifest')).orientation).toBe('landscape');
+    const code = src('src/view/screen.js');
+    expect(code).not.toMatch(/lock\('portrait'/);
+    expect(code).toMatch(/visibilitychange[\s\S]*lock\('landscape'\)/);
+    expect(src('src/main.js')).toMatch(/keepAppLandscape\(\)/);
+  });
 });

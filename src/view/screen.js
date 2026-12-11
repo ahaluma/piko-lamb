@@ -1,6 +1,6 @@
 /**
- * Screen modes. The game runs in landscape and fullscreen; the landing page and the
- * parent page are made for portrait.
+ * Screen modes. The game runs in landscape and fullscreen. In a browser tab the landing page
+ * and the parent page are portrait; the installed app is landscape everywhere.
  *
  * Browsers only allow fullscreen from a tap, so enterGameScreen() is called from tap handlers.
  * Installed app (manifest "display": "fullscreen"): the app is fullscreen from the start, so the
@@ -8,7 +8,8 @@
  * landscape. In a browser tab that notice comes from the browser and can't be turned off.
  * Android (Chrome): fullscreen and orientation lock work.
  * iPhone (Safari): no fullscreen API and no orientation lock; installed to the home screen
- * the page runs without browser bars. Where the orientation can't be locked, a picture asks
+ * the page runs without browser bars. The installed app is landscape everywhere (manifest), so
+ * on Android the "turn the phone" picture only shows in a browser tab; iPhone can't lock it. Where the orientation can't be locked, a picture asks
  * to turn the device (see index.html).
  */
 export function enterGameScreen() {
@@ -40,19 +41,38 @@ export function leaveGameScreen() {
   } catch {
     // ignore
   }
-  // Installed as an app (Android), the pages can be held in portrait; elsewhere this fails and we unlock.
-  lock('portrait', () => {
+  // The installed app stays in landscape everywhere (manifest "orientation": "landscape"), so the
+  // phone never has to be turned between the pages and the game. In a browser tab we unlock.
+  if (isInstalledApp()) lock('landscape');
+  else {
     try {
       globalThis.screen?.orientation?.unlock?.();
     } catch {
       // ignore
     }
+  }
+}
+
+/**
+ * Installed app: landscape from the start and again whenever the app comes back to the
+ * foreground, so the "turn the phone" picture never has to show.
+ */
+export function keepAppLandscape() {
+  if (!isInstalledApp()) return;
+  lock('landscape');
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') lock('landscape');
   });
 }
 
-/** Installed app on Android: keep the landing page in portrait from the start. */
-export function preferPortrait() {
-  lock('portrait');
+/** True when the page runs as the installed app (not in a browser tab). */
+export function isInstalledApp() {
+  try {
+    const mm = (q) => !!globalThis.matchMedia?.(q).matches;
+    return mm('(display-mode: fullscreen)') || mm('(display-mode: standalone)') || globalThis.navigator?.standalone === true;
+  } catch {
+    return false;
+  }
 }
 
 /** For Phaser scenes: called on taps, brings fullscreen back if the child left it. */
