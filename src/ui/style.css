@@ -141,3 +141,7 @@ section > .card + .card { margin-top: 10px; }
   #landing .btn.link, #landing .who { justify-self: center; }
   .player .avatar { width: 104px; height: 104px; }
 }
+
+/* Language switch on the pages */
+.lang-switch { display: flex; align-items: center; justify-content: center; gap: 0.4rem; margin: 0.8rem auto 0; font-size: 0.95rem; }
+.lang-switch select { font: inherit; padding: 0.3rem 0.5rem; border-radius: 0.5rem; }

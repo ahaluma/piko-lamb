@@ -4,6 +4,7 @@ import { unlockAudio } from '../core/sfx.js';
 import { startGame } from '../game.js';
 import { h, mount, showPage } from './dom.js';
 import { avatarHtml, animalSvg } from './avatars.js';
+import { languageSwitch, useLanguage, useUiLanguage } from './language.js';
 import { isIos, isInstalled, canPrompt, promptInstall, onInstallChange } from './install.js';
 
 /**
@@ -35,7 +36,10 @@ export function renderLanding() {
             onclick: () => {
               if (app.timeUpFor(p)) {
                 unlockAudio();
+                // Said in the child's language (the line is taken when it is queued).
+                useLanguage(p.lang);
                 speak('piko.sleeping');
+                useUiLanguage();
                 return;
               }
               startGame(p, { onExit: renderLanding });
@@ -63,7 +67,7 @@ export function renderLanding() {
 
   mount(
     'landing',
-    h('main', { class: 'column' }, hero, title, tagline, profiles.length ? h('h2', { class: 'who' }, t('ui.whoPlays')) : null, players, install, parents),
+    h('main', { class: 'column' }, hero, title, tagline, profiles.length ? h('h2', { class: 'who' }, t('ui.whoPlays')) : null, players, install, parents, languageSwitch(renderLanding)),
   );
 }
 

@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { digits } from '../core/i18n.js';
 
 /**
  * Procedural drawings, so the prototype needs no image assets.
@@ -187,7 +188,7 @@ function drawNumberToken(scene, x, y, token, size) {
   } else {
     c.add(
       scene.add
-        .text(0, 1, String(token.number), { fontFamily: 'Arial Rounded MT Bold, Arial, sans-serif', fontSize: `${Math.round(size * 0.62)}px`, fontStyle: 'bold', color: '#5d4037' })
+        .text(0, 1, digits(token.number), { fontFamily: 'Arial Rounded MT Bold, Arial, sans-serif', fontSize: `${Math.round(size * 0.62)}px`, fontStyle: 'bold', color: '#5d4037' })
         .setOrigin(0.5),
     );
   }

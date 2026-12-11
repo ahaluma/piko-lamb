@@ -24,6 +24,49 @@ export function setLanguage(data, audioFiles = {}) {
   audio = audioFiles;
 }
 
+const DEVANAGARI = '०१२३४५६७८९';
+
+/** A number written with the digits of the current language (Nepali: ०१२...). */
+export function digits(n) {
+  const s = String(n);
+  return dict.meta?.digits === 'devanagari' ? s.replace(/[0-9]/g, (d) => DEVANAGARI[d]) : s;
+}
+
+/**
+ * The device voice for a language such as 'ne-NP': an exact match first, then the same
+ * language in another region. null when there is none (or no list of voices yet).
+ */
+export function findVoice(lang) {
+  try {
+    const voices = globalThis.speechSynthesis?.getVoices?.() ?? [];
+    const norm = (l) => String(l).toLowerCase().replace('_', '-');
+    const want = norm(lang);
+    return voices.find((v) => norm(v.lang) === want) ?? voices.find((v) => norm(v.lang).split('-')[0] === want.split('-')[0]) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Whether the device has a voice for `lang`. Resolves true or false, or null when the
+ * browser has no speech output at all. Browsers load the list of voices late, so this waits
+ * a moment for it.
+ */
+export function hasVoice(lang, waitMs = 1500) {
+  const synth = globalThis.speechSynthesis;
+  if (!synth?.getVoices) return Promise.resolve(null);
+  if (synth.getVoices().length) return Promise.resolve(Boolean(findVoice(lang)));
+  return new Promise((resolve) => {
+    const done = () => {
+      synth.removeEventListener?.('voiceschanged', done);
+      clearTimeout(timer);
+      resolve(Boolean(findVoice(lang)));
+    };
+    const timer = setTimeout(done, waitMs);
+    synth.addEventListener?.('voiceschanged', done);
+  });
+}
+
 /**
  * Text of a key. A param is a plain value, or { key } for a word from the language file,
  * for example t('guard.request', { n: { key: 'number.5' }, items: { key: 'item.apple.many' } }).
@@ -70,7 +113,7 @@ export function speak(keys, { rate = 0.9, pitch = 1.3, onEnd, flush = false } = 
     if (onEnd) waiting.onEnd.push(onEnd);
     return;
   }
-  queue.push({ text, file, rate, pitch, onEnd: onEnd ? [onEnd] : [] });
+  queue.push({ text, file, rate, pitch, lang: voiceLang, onEnd: onEnd ? [onEnd] : [] });
   if (!current) playNext();
 }
 
@@ -153,7 +196,9 @@ function playNext() {
     const synth = globalThis.speechSynthesis;
     if (!synth || !globalThis.SpeechSynthesisUtterance) return finish();
     const u = new SpeechSynthesisUtterance(item.text);
-    u.lang = voiceLang;
+    u.lang = item.lang;
+    const voice = findVoice(item.lang);
+    if (voice) u.voice = voice;
     u.rate = item.rate;
     u.pitch = item.pitch;
     u.onend = finish;

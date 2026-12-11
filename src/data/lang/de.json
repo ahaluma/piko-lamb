@@ -1,6 +1,8 @@
 {
   "meta": {
-    "voice": "de-DE"
+    "voice": "de-DE",
+    "name": "Deutsch",
+    "digits": "latin"
   },
   "number.1": "eins",
   "number.2": "zwei",
@@ -216,7 +218,7 @@
   "parent.tech.offline": "Offline: Nach dem ersten Öffnen funktioniert Piko auch ohne Internet.",
   "parent.tech.privacy": "Datenschutz: Profile, Fotos und Lernberichte bleiben nur auf diesem Gerät. Es gibt kein Konto und keinen Server. Beim Löschen der Browserdaten gehen sie verloren.",
   "parent.tech.sound": "Ton: Browser spielen Ton erst nach einem Tippen ab. Deshalb startet Piko mit dem Tippen auf das Profilbild. Lautstärke am Gerät einstellen, auf dem iPhone den Stummschalter ausschalten.",
-  "parent.tech.voice": "Stimme: Piko spricht mit der Sprachausgabe des Geräts. Fehlt eine deutsche Stimme, in den Einstellungen unter Sprache bzw. Bedienungshilfen → Gesprochene Inhalte eine deutsche Stimme laden.",
+  "parent.tech.voice": "Stimme: Piko spricht mit der Sprachausgabe des Geräts. Fehlt eine Stimme für die Sprache des Kindes, in den Einstellungen unter Sprache bzw. Bedienungshilfen → Gesprochene Inhalte eine Stimme laden.",
   "parent.tech.screen": "Bildschirm: Die Startseite und der Elternbereich sind für Hochformat gemacht, das Spiel läuft im Querformat. Auf Android wechselt das Spiel selbst in Vollbild und Querformat.",
   "parent.tech.lock": "Tipp: Mit „Bildschirm anheften“ (Android) oder „Geführter Zugriff“ (iPhone/iPad) bleibt das Kind in Piko.",
   "parent.tech.update": "Updates: Neue Versionen lädt Piko von selbst, sobald Internet da ist. Die Startseite lädt dann einmal neu; ein laufendes Spiel wird nicht unterbrochen.",
@@ -270,5 +272,10 @@
   ],
   "parent.skill.complete": "Ergänzen",
   "parent.skill.numeral-set": "Ziffer und Menge",
-  "parent.skill.number-sequence": "Zahlenreihe"
+  "parent.skill.number-sequence": "Zahlenreihe",
+  "parent.field.lang": "Sprache des Kindes",
+  "parent.field.langHint": "In dieser Sprache spricht Piko mit dem Kind.",
+  "parent.voiceMissing": "Auf diesem Gerät wurde keine Stimme für {lang} gefunden. Bitte in den Einstellungen eine Stimme für {lang} laden, sonst bleibt Piko stumm.",
+  "ui.language": "Sprache",
+  "parent.error.lang": "Bitte eine Sprache wählen."
 }
