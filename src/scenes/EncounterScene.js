@@ -41,8 +41,11 @@ export class EncounterScene extends Phaser.Scene {
     // The scene is laid out for one screen size. If the device is turned, build it again
     // (progress inside the task is kept through onProgress).
     let resizeTimer = null;
-    const onResize = () => {
+    const builtFor = { w: this.scale.width, h: this.scale.height };
+    const onResize = (size) => {
       if (this.closed) return;
+      // Only a real change of size: a refresh with the same size must not start the scene again.
+      if (Math.round(size.width) === Math.round(builtFor.w) && Math.round(size.height) === Math.round(builtFor.h)) return;
       resizeTimer?.remove();
       resizeTimer = this.time.delayedCall(250, () => this.scene.restart(this.d));
     };
@@ -92,11 +95,15 @@ export class EncounterScene extends Phaser.Scene {
   }
 
   async run() {
+    globalThis.__piko && (globalThis.__piko.encounterStarts = (globalThis.__piko.encounterStarts ?? 0) + 1);
+    this.stage = 'walk-in'; // for the play-through tests' failure log
     const spot = this.view.pikoSpot();
     this.hero.y = spot.y;
     this.follower.reset({ x: -1, y: 0 });
     await this.walkPiko(spot);
+    this.stage = 'intro';
     await this.view.intro();
+    this.stage = 'intro-done';
     if (this.closed) return;
     this.view.activate();
     this.ready = true;

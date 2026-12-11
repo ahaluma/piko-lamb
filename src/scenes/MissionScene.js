@@ -37,7 +37,7 @@ export class MissionScene extends Phaser.Scene {
   }
 
   create() {
-    this.mission = app.currentMission();
+    this.mission = app.newMission();
     this.graph = new Graph(this.mission);
     this.solved = new Set(this.mission.state.solved);
     this.region = app.regions[this.mission.regionId];
@@ -49,6 +49,10 @@ export class MissionScene extends Phaser.Scene {
     this.finished = false;
     this.homeRun = false; // the scene object is reused for the next round
     this.wantBridge = null; // a bridge the child tapped (or a place next to it)
+
+    // The camera is kept when the scene starts again (next round): clear the fade and zoom.
+    this.cameras.main.resetFX();
+    this.cameras.main.fadeIn(450, 255, 255, 255);
 
     this.computeRivers();
     this.drawWorld();
@@ -76,14 +80,14 @@ export class MissionScene extends Phaser.Scene {
 
   /**
    * Start of a round, in few words (see core/story.js): the story and the controls only in the
-   * first rounds of a child, later one short line, and a resumed round without words. The
+   * first rounds of a child, later one short line. The
    * pictures show the rest: Piko looks around, the parents glow, a hand shows where to tap.
    * A tap ends the intro.
    */
   intro() {
     if (this.finished || this.inEncounter || this.walking) return;
     const next = this.nextPlace();
-    const lines = introLines({ missionsCompleted: app.learner.missionsCompleted, resumed: !!this.mission.state.introDone });
+    const lines = introLines({ missionsCompleted: app.learner.missionsCompleted });
     const steps = lines.map((key) => {
       if (key === 'intro.lost') return (done) => this.introLost(done);
       if (key === 'intro.tap') return (done) => this.introTap(key, done, next);
@@ -94,8 +98,6 @@ export class MissionScene extends Phaser.Scene {
       this.idle = 0; // the idle hint starts counting after the intro
       done();
     });
-    this.mission.state.introDone = true;
-    this.save();
     this.stopIntro = this.sequence(steps);
   }
 
@@ -514,7 +516,6 @@ export class MissionScene extends Phaser.Scene {
         body.y = 0;
         this.pikoAt = next;
         this.mission.state.pikoAt = next;
-        this.save();
         if (next === this.mission.goal) {
           this.finish();
           return;
@@ -632,7 +633,6 @@ export class MissionScene extends Phaser.Scene {
         hasDetour: !!this.detourAround(taskId),
         onProgress: (p) => {
           this.mission.state.progress[taskId] = p;
-          this.save();
         },
         onClose: (result) => this.closeEncounter(taskId, result),
       });
@@ -648,7 +648,6 @@ export class MissionScene extends Phaser.Scene {
     if (solved) {
       this.solved.add(taskId);
       this.mission.state.solved = [...this.solved];
-      this.save();
       this.time.delayedCall(450, () => {
         this.markers.get(taskId)?.open(true);
         sfx.chime();
@@ -717,7 +716,6 @@ export class MissionScene extends Phaser.Scene {
         if (reach) {
           this.pikoAt = reach;
           this.mission.state.pikoAt = reach;
-          this.save();
           if (reach === this.mission.goal) return this.finish();
           if (this.target === reach) this.target = null;
         }
@@ -777,24 +775,31 @@ export class MissionScene extends Phaser.Scene {
           this.time.delayedCall(1800, done);
         },
         () => {
-          this.cameras.main.fadeOut(700, 255, 255, 255);
-          this.time.delayedCall(800, () => this.goHome());
+          // The daily limit is only checked here, at the end of a round: Piko gets sleepy.
+          // Otherwise the map stays, and a big "next" button starts a new round.
+          if (app.timeUp()) return this.sleepyEnd();
+          // The whole map again, with the family at home, and the button.
+          const v = this.baseView;
+          this.cameras.main.pan(v.x, v.y, 800, 'Sine.easeInOut');
+          this.cameras.main.zoomTo(v.zoom, 800, 'Sine.easeInOut');
+          this.time.delayedCall(800, () => this.scene.get('Hud').showNext(() => this.nextRound()));
         },
       ],
       { gap: 200 },
     );
   }
 
+  /** A new round on a new map, without going back to the start page. */
+  nextRound() {
+    stopSpeech();
+    this.cameras.main.fadeOut(450, 255, 255, 255);
+    this.cameras.main.once('camerafadeoutcomplete', () => this.scene.restart());
+  }
+
   goHome() {
-    this.save();
     if (this.scene.isActive('Encounter')) this.scene.stop('Encounter');
     stopSpeech();
     app.onExit();
-  }
-
-  save() {
-    if (this.mission.state.done) return;
-    app.saveMission(this.mission);
   }
 
   // ---------- camera ----------
@@ -808,13 +813,15 @@ export class MissionScene extends Phaser.Scene {
     const maxY = Math.max(...pts.map((p) => p.y)) + 70;
     const { width: W, height: H } = this.scale;
     const cam = this.cameras.main;
-    cam.setZoom(Math.min(1.4, W / (maxX - minX + 60), H / (maxY - minY + 60)));
-    cam.centerOn((minX + maxX) / 2, (minY + maxY) / 2);
+    // Kept, so the end of a round can move back to the whole map.
+    this.baseView = { zoom: Math.min(1.4, W / (maxX - minX + 60), H / (maxY - minY + 60)), x: (minX + maxX) / 2, y: (minY + maxY) / 2 };
+    cam.setZoom(this.baseView.zoom);
+    cam.centerOn(this.baseView.x, this.baseView.y);
   }
 
   // ---------- loop ----------
 
-  /** The daily play time is used up: Piko gets sleepy and the game ends. The round is kept for tomorrow. */
+  /** At the end of a round the daily play time is used up: Piko gets sleepy and the game ends. */
   sleepyEnd() {
     this.finished = true;
     this.stopIntro?.();
@@ -828,11 +835,8 @@ export class MissionScene extends Phaser.Scene {
 
   update(_time, delta) {
     this.follower?.update(delta);
+    // The daily limit is not checked during a round, only at its end (see finish()).
     if (this.finished || this.walking || this.inEncounter) return;
-    if (app.timeUp()) {
-      this.sleepyEnd();
-      return;
-    }
     // After a while without a tap, show where to go next.
     this.idle += delta;
     if (this.idle > IDLE_HINT_MS) {

@@ -56,10 +56,36 @@ function launch() {
     });
     globalThis.__piko = { game, app };
     watchOrientation(() => game);
+    for (const ev of ['resize', 'orientationchange', 'fullscreenchange']) {
+      (ev === 'fullscreenchange' ? document : globalThis).addEventListener(ev, () => fitSoon());
+    }
   } else {
-    game.scale.refresh();
+    fitGame();
     game.scene.start('Mission');
+    fitSoon();
   }
+}
+
+/**
+ * Sizes the canvas to the screen again. While the pages show, the game is hidden and Phaser
+ * measures its box as 0 x 0. Phaser's own resize handler can then take the new size without
+ * redrawing, so the canvas stayed 0 x 0 and only the green page background showed. So we
+ * measure first and then refresh, and do it again a little later, after fullscreen and the
+ * turn to landscape have settled.
+ */
+function fitGame() {
+  if (!game || container().hidden) return;
+  const s = game.scale;
+  const changed = s.getParentBounds();
+  // EXPAND fills the box in at least one direction; if neither fits, the canvas is stale (0 x 0).
+  const stale = Math.round(s.displaySize.width) !== Math.round(s.parentSize.width) && Math.round(s.displaySize.height) !== Math.round(s.parentSize.height);
+  if (changed || stale) s.refresh();
+}
+
+function fitSoon() {
+  requestAnimationFrame(fitGame);
+  setTimeout(fitGame, 300);
+  setTimeout(fitGame, 1000);
 }
 
 function stopGame() {
