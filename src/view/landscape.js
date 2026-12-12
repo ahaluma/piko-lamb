@@ -5,7 +5,8 @@ import { keys } from './art.js';
  * Detailed, living background for the scene view: sky, sun, drifting clouds, hills,
  * a meadow with flowers, butterflies and birds. Clouds, trees, bushes, grass and flowers are
  * Kenney pictures (see art.js); sky, sun, hills and meadow are drawn, region data sets the colors.
- * Returns { groundY } and, with a river, { river: { x1, x2 } }.
+ * `river`: false, true, or { x1, x2 } as parts of the screen width (a place template sets it).
+ * Returns { groundY } and, with a river, { river: { x1, x2 } } in pixels.
  */
 export function drawLandscape(scene, region, { river = false } = {}) {
   const { width: W, height: H } = scene.scale;
@@ -88,8 +89,8 @@ export function drawLandscape(scene, region, { river = false } = {}) {
 
   let riverInfo = null;
   if (river) {
-    const x1 = W * 0.36;
-    const x2 = W * 0.64;
+    const x1 = W * (river.x1 ?? 0.36);
+    const x2 = W * (river.x2 ?? 0.64);
     const water = scene.add.graphics().setDepth(-65);
     const pts = [];
     for (let i = 0; i <= 10; i++) pts.push({ x: x1 + Math.sin(i * 0.8) * 14 - (i / 10) * 30, y: groundY + (i / 10) * (H - groundY) });

@@ -81,6 +81,11 @@ export function t(key, params = {}) {
   });
 }
 
+/** True when the current language has this key. */
+export function hasKey(key) {
+  return Object.prototype.hasOwnProperty.call(dict, key);
+}
+
 export function numberWord(n) {
   return t(`number.${n}`);
 }

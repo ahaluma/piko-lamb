@@ -28,12 +28,12 @@
     "Wir machen das zusammen!",
     "Komm, zusammen geht es!"
   ],
-  "guard.more": [
+  "count.more": [
     "Noch mehr! Ich möchte {n} {items}.",
     "Zu wenig. {n} {items}, bitte.",
     "Da fehlen noch welche. Ich möchte {n} {items}."
   ],
-  "guard.thanks": [
+  "gate.thanks": [
     "Danke! Hier ist dein Ticket.",
     "Danke schön! Hier, dein Ticket.",
     "Vielen Dank! Hier ist dein Ticket."
@@ -42,32 +42,32 @@
   "item.apple.many": "Äpfel",
   "item.berry.one": "eine Beere",
   "item.berry.many": "Beeren",
-  "guard.request": [
+  "gate.count.request": [
     "Das Ticket kostet {n} {items}.",
     "Ein Ticket kostet {n} {items}.",
     "Hilf mir! Das Ticket kostet {n} {items}."
   ],
-  "guard.want": [
+  "gate.count.want": [
     "Das Ticket kostet {n} {items}.",
     "Für das Ticket: {n} {items}, bitte.",
     "{n} {items} für das Ticket, bitte."
   ],
-  "guard.wantOne": [
+  "gate.count.wantOne": [
     "Das Ticket kostet {item}.",
     "Für das Ticket: {item}, bitte.",
     "{item} für das Ticket, bitte."
   ],
-  "guard.lessOne": [
+  "count.lessOne": [
     "Zu viele! Nur {item}.",
     "Das ist zu viel. Nur {item}, bitte.",
     "Zu viele! Ich möchte nur {item}."
   ],
-  "guard.requestOne": [
+  "gate.count.requestOne": [
     "Das Ticket kostet {item}.",
     "Ein Ticket kostet {item}.",
     "Hilf mir! Das Ticket kostet {item}."
   ],
-  "guard.less": [
+  "count.less": [
     "Zu viele! Nur {n} {items}.",
     "Das ist zu viel. Nur {n} {items}, bitte.",
     "Zu viele! Ich möchte nur {n} {items}."
@@ -186,17 +186,17 @@
   "parent.version": "Version: {v}",
   "parent.tech.devices": "Geeignet für aktuelle Android-Geräte (Chrome) und iPhone/iPad (Safari, ab iOS 16).",
   "parent.privacyTitle": "Datenschutz",
-  "bridge.ask": [
+  "row.ask": [
+    "Hier fehlen Bretter. Hilfst du?",
     "Hilfst du mir? Hier fehlen Bretter.",
-    "Meine Brücke hat Löcher. Hilfst du mir?",
-    "Hier fehlen Bretter. Hilfst du?"
+    "Da fehlen Bretter. Hilfst du mir?"
   ],
-  "bridge.hint": [
+  "row.hint": [
     "Welches Brett kommt jetzt?",
     "Was kommt als Nächstes?",
     "Welches passt ins Loch?"
   ],
-  "bridge.wrong": [
+  "row.wrong": [
     "Das passt nicht. Probier ein anderes!",
     "Ein anderes Brett!",
     "Nicht dieses. Probier noch mal!"
@@ -206,27 +206,27 @@
     "Danke schön!",
     "Vielen Dank!"
   ],
-  "guard.requestComplete": [
+  "gate.count.requestComplete": [
     "Das Ticket kostet {n} {items}. Bring den Rest!",
     "Ticket kostet {n} {items}. Ein paar sind schon da.",
     "Bring den Rest! Das Ticket kostet {n} {items}."
   ],
-  "guard.completeRest": [
+  "count.completeRest": [
     "Und jetzt der Rest!",
     "Bring den Rest!",
     "Jetzt der Rest!"
   ],
-  "guard.requestNumeral": [
+  "gate.count.requestNumeral": [
     "Schau die Zahl! So viele {items} kostet das Ticket.",
     "Das Ticket kostet so viele {items} wie meine Zahl.",
     "So viele {items}, wie die Zahl zeigt!"
   ],
-  "bridge.hintNumbers": [
+  "row.hintNumbers": [
     "Zähl mit! Welche Zahl fehlt?",
     "Welche Zahl fehlt?",
     "Zähl mit! Was kommt jetzt?"
   ],
-  "bridge.wrongNumbers": [
+  "row.wrongNumbers": [
     "Das passt nicht. Zähl noch mal!",
     "Eine andere Zahl!",
     "Nicht diese Zahl. Zähl mit!"
@@ -250,9 +250,9 @@
     "Schön, dass ihr da seid!"
   ],
   "balance.ask": [
-    "Meine Brücke ist schief. Leg hier gleich viele {items} hin!",
-    "Hier so viele {items} wie drüben, dann ist sie gerade!",
-    "Mach die Brücke gerade: gleich viele {items} hier!"
+    "Leg hier gleich viele {items} hin!",
+    "Hier so viele {items} wie drüben, bitte!",
+    "Mach die Wippe gerade: gleich viele {items} hier!"
   ],
   "balance.hint": [
     "Zähl drüben mit. Wie viele sind es?",
@@ -274,5 +274,35 @@
     "Fast! Schau genau, was drüben liegt.",
     "Gleich viele, aber nicht das Gleiche. Schau rüber!",
     "Noch nicht. Zähl jede Sorte drüben!"
+  ],
+  "count.request": [
+    "Ich brauche {n} {items}.",
+    "Bring mir {n} {items}, bitte.",
+    "Hilfst du? Ich brauche {n} {items}."
+  ],
+  "count.requestOne": [
+    "Ich brauche {item}.",
+    "Bring mir {item}, bitte.",
+    "Hilfst du? Ich brauche {item}."
+  ],
+  "count.want": [
+    "Ich brauche {n} {items}.",
+    "Bring mir {n} {items}.",
+    "Ich möchte {n} {items}, bitte."
+  ],
+  "count.wantOne": [
+    "Ich brauche {item}.",
+    "Bring mir {item}.",
+    "Ich möchte {item}, bitte."
+  ],
+  "count.requestComplete": [
+    "Ich brauche {n} {items}. Bring den Rest!",
+    "Ich brauche {n} {items}. Ein paar sind schon da.",
+    "Bring den Rest! Ich brauche {n} {items}."
+  ],
+  "count.requestNumeral": [
+    "Schau die Zahl! So viele {items}, bitte.",
+    "Ich brauche so viele {items} wie meine Zahl.",
+    "So viele {items}, wie die Zahl zeigt!"
   ]
 }

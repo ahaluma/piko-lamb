@@ -53,15 +53,21 @@ browser cannot run the unbuilt source.
 - Tap your picture on the landing page to start a round.
 - You play your own character, with your profile picture as its head. The map shows the
   whole way to Piko's parents. Tap a place and your character walks there; Piko follows.
-- At a gate or a bridge, a scene opens and the helper (on your side) greets you and asks.
-  A bridge opens from either bank, or when you tap the bridge itself.
-- **Gate:** the ticket costs some apples or berries (the guard shows the amount as dots, or as a
-  digit): drag them from the tree onto the tray. Without slots on the tray, the guard takes it
-  when you pause, or when you tap the guard. Some trays already hold a few. The guard hands you a
-  ticket; you put it into the box on the gate post, the lamp turns green and the gate opens.
-- **Broken bridge:** drag the plank that continues the pattern (colours or numbers) into each gap.
-- **Seesaw bridge:** put as many things of the same kind into the near basket as lie in the
-  far one, until the bridge is level. Harder: two kinds in different numbers.
+- At a place (a gate or a bridge), a scene opens and the helper (on your side) greets you and
+  asks. A bridge opens from either bank, or when you tap the bridge itself.
+- **Places** are templates: the place brings the structure, the helper, the reward and the way
+  out; the math task is a separate part, and every task can be played at every place.
+  - **Gate:** the guard hands you a ticket; you put it into the box on the gate post, the lamp
+    turns green and the gate opens.
+  - **Bridge:** the middle planks are missing; they fly in, and you walk over the bridge.
+- **Tasks** (the math):
+  - **Count:** bring some apples or berries (the helper shows the amount as dots, or as a digit):
+    drag them from the tree onto the tray. Without slots on the tray, the helper takes it when
+    you pause, or when you tap the helper. Some trays already hold a few.
+  - **Pattern row / number row:** drag the plank that continues the pattern (colours or
+    numbers) into each gap.
+  - **Seesaw:** put as many things of the same kind into your basket as lie in the one over
+    there, until the seesaw is level. Harder: two kinds in different numbers.
 - When the task is solved, only the helper says thank you. You and Piko walk through the gate
   or over the bridge, and the map comes back.
 - When no task is left on the way, the last stretch walks by itself and Piko runs home to his
@@ -88,18 +94,21 @@ src/
     profiles.js   child profiles: fields, validation, starting level
     playtime.js   play seconds per day, daily limit
     help.js       help ladder: hint, simplify, demonstrate, avoid
-    tasks.js      task type registry
+    tasks.js      task type registry (the math part of a scene)
+    places.js     place templates (gate, bridge): helper, thank-you, slot in the graph
     i18n.js       language files and speech (the child never sees text)
     random.js, storage.js, sfx.js
   data/         content as data
     missions/     mission templates (growth table: which segments a round has)
     regions/      look, guards, sources, decoration
     tasks/        difficulty tables per task type
+    places/       place templates as data
     lang/         one JSON file per language: de, en, ne (each written natively)
     skills.json
   tasks/        task types, one folder each (logic.js + view.js), see src/tasks/README.md:
-                count-collect (also count-complete, count-numeral), pattern-bridge,
-                number-bridge, balance-bridge (seesaw)
+                count-collect (also count-complete, count-numeral), pattern-row,
+                number-row, balance (seesaw)
+  places/       place views (gate, bridge): structure, helper, reward, way out, see src/places/README.md
   ui/           landing page, parent page, install, avatars (plain DOM, no Phaser)
   game.js       starts and stops the Phaser game for a profile
   scenes/       Mission (map view), Encounter (scene view), Hud (Phaser)
@@ -111,8 +120,12 @@ test/           vitest unit tests
 
 - **New task type:** add a folder under `src/tasks/`, register it in `src/tasks/index.js`,
   add its skill to `src/data/skills.json`, and list it in `test/rules.test.js`. It must keep the
-  rules in `concept.md` section 10 (the tests check them). The generator uses it wherever its `attachTo` place
-  (station, bridge) appears.
+  rules in `concept.md` section 10 (the tests check them). It draws only its own props in the
+  free area the place gives it and talks through the place's helper. The generator uses it at
+  every place in its `attachTo` (station, bridge).
+- **New place:** add `src/data/places/<id>.json`, list it in `src/core/places.js`, add a view
+  under `src/places/<id>/` (a `PlaceView`) and register it in `src/places/index.js`, and list it
+  in `test/rules.test.js`. See `src/places/README.md`.
 - **New mission:** add a template to `src/data/missions/`.
 - **New language:** add `src/data/lang/<code>.json` and list it in `src/data/lang/index.js`.
   Recorded audio can replace speech synthesis per key (see `src/core/i18n.js`).

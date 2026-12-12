@@ -2,15 +2,15 @@
  * Task type registry. The core only knows this interface, so new task types
  * (arithmetic, other subjects, ...) are added without touching the core.
  *
- * A task type is:
+ * A task type is the math part of a scene. It is played at a place (a gate, a bridge; see
+ * core/places.js), which brings the helper, the thank-you and the way out:
  * {
  *   id: string,
  *   skills: string[],              skills it trains
- *   attachTo: ('station'|'bridge'|'crossing')[],  where in the graph it can live
+ *   attachTo: ('station'|'bridge')[],  graph slots (places) it can be played at
  *   generate({ difficulty, rng, region }) -> params   pure, serialisable
- *   helper: 'guard'|'bridgeKeeper'   the character who asks (see the region data)
- *   needsSource: boolean           the items the child needs lie nearby (region.source)
- *   lines: { ask: key[], thanks: key, other: key[] }   what the character says; on success only `thanks`
+ *   needsSource: boolean           the task shows the region's source (the apple tree) next to it
+ *   lines: { ask: key[], other: key[] }   what the helper says for this task (never on success)
  *   View: class (see src/tasks/README.md)       optional, the Phaser presentation
  * }
  */

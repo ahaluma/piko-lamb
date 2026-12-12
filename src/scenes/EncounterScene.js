@@ -3,6 +3,8 @@ import { app } from '../app.js';
 import { HelpLadder, HELP } from '../core/help.js';
 import { recordTask } from '../core/learner.js';
 import { getTaskType } from '../core/tasks.js';
+import { PLACES } from '../core/places.js';
+import { PLACE_VIEWS } from '../places/index.js';
 import { speak } from '../core/i18n.js';
 import { sfx } from '../core/sfx.js';
 import { drawLandscape } from '../view/landscape.js';
@@ -15,8 +17,9 @@ const PIKO_SCALE = 1.8;
 const WALK_SPEED = 0.35; // px per ms
 
 /**
- * The scene view at a gate or a bridge: a detailed landscape where the task is played
- * with large, simple elements. The map scene sleeps meanwhile.
+ * The scene view at a place (a gate, a bridge): a detailed landscape where the task is played
+ * with large, simple elements. It puts together the place template (structure, helper, reward,
+ * way out; src/places) and the task (the math; src/tasks). The map scene sleeps meanwhile.
  *
  * data = { task, node?, edge?, region, progress, hasDetour, onProgress(p), onClose({ solved }) }
  */
@@ -52,12 +55,14 @@ export class EncounterScene extends Phaser.Scene {
     this.scale.on('resize', onResize);
     this.events.once('shutdown', () => this.scale.off('resize', onResize));
 
-    const land = drawLandscape(this, d.region, { river: !!d.edge });
+    const placeDef = PLACES[d.task.place ?? (d.edge ? 'bridge' : 'gate')];
+    const land = drawLandscape(this, d.region, { river: placeDef.river ?? false });
     // The child's character walks in first, Piko follows behind it.
     this.hero = drawHero(this, -100, H * 0.8, { scale: PIKO_SCALE, color: app.hero?.color }).setDepth(H * 0.8);
     this.piko = drawSheep(this, -100, H * 0.8, { scale: PIKO_SCALE * 0.9 });
     this.follower = new Follower(this.hero, this.piko, { gap: 95 });
 
+    this.place = new PLACE_VIEWS[placeDef.id](this, { def: placeDef, region: d.region, node: d.node, edge: d.edge, land, hero: this.hero });
     const View = getTaskType(d.task.type).View;
     this.view = new View(this, {
       task: d.task,
@@ -65,6 +70,9 @@ export class EncounterScene extends Phaser.Scene {
       edge: d.edge,
       region: d.region,
       land,
+      place: placeDef.id,
+      area: this.place.area(),
+      helper: this.place.helper,
       progress: d.progress,
       piko: { say: (k) => this.pikoSay(k) },
       hero: this.hero,
@@ -76,6 +84,7 @@ export class EncounterScene extends Phaser.Scene {
       },
       onSolved: (r) => this.onSolved(r),
     });
+    this.place.onHelperTap = () => this.view.onHelperTap();
 
     this.ladder = new HelpLadder({
       onLevel: (level) => {
@@ -97,11 +106,12 @@ export class EncounterScene extends Phaser.Scene {
   async run() {
     globalThis.__piko && (globalThis.__piko.encounterStarts = (globalThis.__piko.encounterStarts ?? 0) + 1);
     this.stage = 'walk-in'; // for the play-through tests' failure log
-    const spot = this.view.pikoSpot();
+    const spot = this.place.pikoSpot();
     this.hero.y = spot.y;
     this.follower.reset({ x: -1, y: 0 });
     await this.walkPiko(spot);
     this.stage = 'intro';
+    await this.place.intro();
     await this.view.intro();
     this.stage = 'intro-done';
     if (this.closed) return;
@@ -170,13 +180,15 @@ export class EncounterScene extends Phaser.Scene {
     recordTask(app.learner, app.skills, { skill: t.skill, taskType: t.type, difficulty: t.difficulty, solved: true, mistakes, maxHelp: this.maxHelp });
     app.saveLearner();
     this.ready = false;
-    // Piko only hops for joy; the helper's thank-you is the only line now.
+    // Piko only hops for joy; the place's thank-you is the only line now.
     this.tweens.add({ targets: this.piko.body, y: -24, duration: 150, yoyo: true, repeat: 1 });
+    this.stage = 'reward';
+    await this.place.reward(t); // the ticket, or the planks fly into the bridge
     // Both go through the opened gate (or over the bridge) and out of the picture, Piko too.
-    const path = this.view.exitPath();
+    const path = this.place.exitPath();
     for (const [i, p] of path.entries()) {
       await this.walkPiko(p);
-      await this.view.atExitPoint?.(i); // e.g. the ticket goes into the box, then the gate opens
+      await this.place.atExitPoint(i); // e.g. the ticket goes into the box, then the gate opens
     }
     const last = path[path.length - 1];
     await this.walkPiko({ x: last.x + 140, y: last.y });

@@ -1,9 +1,8 @@
 import { TaskView } from '../TaskView.js';
 import { countCollect } from './logic.js';
-import { drawGuard, drawItem, drawSource, makeHit, wiggle, pulse, ring, heart, dotRows } from '../../view/draw.js';
-import { speak, speakNumber, digits } from '../../core/i18n.js';
+import { drawItem, drawSource, makeHit, wiggle, pulse, ring, dotRows } from '../../view/draw.js';
+import { speakNumber, digits } from '../../core/i18n.js';
 import { sfx } from '../../core/sfx.js';
-import { Pointer } from '../../view/pointer.js';
 
 const SLOT = 84;
 const ROW = 62;
@@ -21,8 +20,8 @@ const DOT_POS = {
 const FONT = 'Arial Rounded MT Bold, Arial, sans-serif';
 
 /**
- * Count and collect, scene view: the guard at the gate asks for N items,
- * the tree appears, and the child drags items onto the tray.
+ * Count and collect, scene view: the helper asks for N items, the tree appears, and the child
+ * drags items onto the tray. Plays at any place; the helper's speech bubble shows the amount.
  *
  * The same view serves two more task types (see logic.js):
  * - `prefilled` (complete): some items already lie on the tray; the child brings the rest.
@@ -31,20 +30,12 @@ const FONT = 'Arial Rounded MT Bold, Arial, sans-serif';
 export class CountCollectView extends TaskView {
   constructor(scene, ctx) {
     super(scene, ctx);
-    const { W, H } = this;
+    const { W, H, area } = this;
     this.slots = this.params.slots;
-    this.gatePos = { x: W * 0.66, y: H * 0.8 };
-    this.guardPos = { x: W * 0.84, y: H * 0.86 };
-    this.treePos = { x: W * 0.2, y: H * 0.84 };
+    this.helper = ctx.helper;
+    this.treePos = { x: area.x0 + W * 0.16, y: H * 0.84 };
     this.trayPos = { x: W * 0.42, y: H * 0.92 };
 
-    this.buildGate();
-    this.buildTicketBox();
-    const def = ctx.region.guards.find((g) => g.id === ctx.node.guard) ?? ctx.region.guards[0];
-    this.guard = drawGuard(scene, this.guardPos.x, this.guardPos.y, def).setScale(2.1).setDepth(this.guardPos.y);
-    makeHit(this.guard, 60, { offsetY: -45 });
-    this.guard.on('pointerdown', () => this.onGuardTap());
-    this.pointer = new Pointer(scene, this.guard, { offsetY: -120 });
     this.buildBubble();
     this.buildTray();
     this.items = [];
@@ -52,115 +43,12 @@ export class CountCollectView extends TaskView {
     this.setInput(false);
   }
 
-  pikoSpot() {
-    return { x: this.W * 0.48, y: this.H * 0.8 };
-  }
-
-  exitSpot() {
-    return { x: this.W + 140, y: this.H * 0.8 };
-  }
-
-  /** First to the ticket box in front of the closed gate, then through the gate and out. */
-  exitPath() {
-    return [this.boxSpot(), this.exitSpot()];
-  }
-
-  /** Where the child stands to put the ticket into the box. */
-  boxSpot() {
-    return { x: this.boxPos.x - 60, y: this.H * 0.8 };
-  }
-
-  /** At the box: the ticket goes in, the lamp turns green, and only now the gate opens. */
-  async atExitPoint(i) {
-    if (i !== 0 || !this.ticket) return;
-    const { scene, ticket } = this;
-    this.ticketHeld = false;
-    await this.tween({ targets: ticket, x: this.boxPos.x, y: this.boxPos.y - 6, angle: 90, duration: 450, ease: 'Sine.easeInOut' });
-    await this.tween({ targets: ticket, y: this.boxPos.y + 10, scaleY: 0.2, alpha: 0, duration: 250 });
-    ticket.destroy();
-    this.ticket = null;
-    sfx.pop();
-    this.lampBlink?.stop();
-    this.lamp.setFillStyle(0x66bb6a).setScale(1);
-    sfx.chime();
-    pulse(scene, this.lamp, { scale: 1.6, repeat: 0 });
-    await this.tween({ targets: this.bar, angle: -80, duration: 700, ease: 'Back.easeOut' });
-    await this.wait(150);
-  }
-
-  tween(config) {
-    return new Promise((resolve) => this.scene.tweens.add({ ...config, onComplete: resolve }));
-  }
-
   // ---------- building ----------
 
-  buildGate() {
-    const { scene, gatePos: p } = this;
-    this.gate = scene.add.container(p.x, p.y).setDepth(p.y - 5);
-    const g = scene.add.graphics();
-    g.fillStyle(0x000000, 0.12);
-    g.fillEllipse(0, 6, 200, 26);
-    g.fillStyle(0x8d6e63, 1);
-    g.fillRoundedRect(-92, -190, 22, 194, 8);
-    g.fillRoundedRect(70, -190, 22, 194, 8);
-    g.fillStyle(0x6d4c41, 1);
-    g.fillCircle(-81, -194, 17);
-    g.fillCircle(81, -194, 17);
-    this.bar = scene.add.graphics({ x: -81, y: -120 });
-    this.bar.fillStyle(0xef5350, 1);
-    this.bar.fillRoundedRect(0, -14, 168, 28, 12);
-    this.bar.fillStyle(0xffffff, 1);
-    for (let i = 0; i < 3; i++) this.bar.fillRect(28 + i * 46, -14, 20, 28);
-    this.gate.add([g, this.bar]);
-  }
-
-  /** The ticket box on the left gate post: a slit for the ticket and a lamp (red, green once the ticket is in). */
-  buildTicketBox() {
-    const { scene, gatePos: p } = this;
-    this.boxPos = { x: p.x - 81, y: p.y - 70 };
-    this.box = scene.add.container(this.boxPos.x, this.boxPos.y).setDepth(p.y - 4);
-    const g = scene.add.graphics();
-    g.fillStyle(0x000000, 0.15);
-    g.fillRoundedRect(-30, -30, 64, 74, 12);
-    g.fillStyle(0x546e7a, 1);
-    g.fillRoundedRect(-32, -34, 64, 74, 12);
-    g.fillStyle(0x263238, 1);
-    g.fillRoundedRect(-20, 2, 40, 8, 4);
-    this.box.add(g);
-    this.lamp = scene.add.circle(0, -16, 10, 0xef5350).setStrokeStyle(3, 0xffffff, 0.9);
-    this.box.add(this.lamp);
-  }
-
-  /** A ticket: a yellow card with notches and the item the child paid with. */
-  makeTicket(x, y) {
-    const { scene } = this;
-    const t = scene.add.container(x, y).setDepth(9400);
-    const g = scene.add.graphics();
-    g.fillStyle(0x000000, 0.15);
-    g.fillRoundedRect(-34, -20, 72, 46, 8);
-    g.fillStyle(0xffca28, 1);
-    g.fillRoundedRect(-36, -23, 72, 46, 8);
-    g.fillStyle(0xfff3c4, 1);
-    g.fillCircle(-36, 0, 8);
-    g.fillCircle(36, 0, 8);
-    g.lineStyle(3, 0xf57f17, 1);
-    g.strokeRoundedRect(-28, -16, 56, 32, 6);
-    t.add(g);
-    t.add(drawItem(scene, 0, 0, this.params.item, 11));
-    return t;
-  }
-
-  /** The ticket stays in the child's hand while they walk. */
-  holdTicket() {
-    const hero = this.ctx.hero;
-    if (!this.ticketHeld || !this.ticket || !hero) return;
-    this.ticket.setPosition(hero.x + 44, hero.y - 56);
-  }
-
-  /** Speech bubble above the guard: it shows the wanted amount as dots. */
+  /** Speech bubble above the helper: it shows the wanted amount as dots. */
   buildBubble() {
     const { scene } = this;
-    this.bubble = scene.add.container(this.guardPos.x - 30, this.H * 0.27).setDepth(5000);
+    this.bubble = scene.add.container(this.helper.x - 30, this.H * 0.27).setDepth(5000);
     const g = scene.add.graphics();
     g.fillStyle(0x000000, 0.1);
     g.fillRoundedRect(-102, -78, 212, 162, 30);
@@ -196,9 +84,9 @@ export class CountCollectView extends TaskView {
     const slot = n >= 5 ? SLOT - 10 : SLOT;
     const w = this.slots ? n * slot + 30 : Math.max(4, Math.min(this.params.items + (this.params.prefilled ?? 0), n + 2)) * ROW + 40;
     this.trayW = w;
-    // Keep a long tray clear of the tree on the left and the guard on the right.
+    // Keep a long tray clear of the tree on the left and of the place on the right.
     const minX = this.treePos.x + 170 + w / 2;
-    const maxX = this.guardPos.x - 140 - w / 2;
+    const maxX = this.area.floorX1 - w / 2;
     this.trayPos.x = Math.max(Math.min(this.W * 0.42, maxX), Math.min(minX, maxX));
     this.tray = scene.add.container(this.trayPos.x, this.trayPos.y).setDepth(this.trayPos.y - 20);
     const g = scene.add.graphics();
@@ -269,7 +157,6 @@ export class CountCollectView extends TaskView {
   // ---------- flow ----------
 
   async intro() {
-    wiggle(this.scene, this.guard, { angle: 6, repeat: 3 });
     this.scene.tweens.add({ targets: this.bubble, scale: 1, duration: 400, ease: 'Back.easeOut' });
     this.helperSay(this.requestLine(), { point: () => (this.params.numeral ? [this.bubblePoint()] : [this.bubblePoint(), this.trayPoint()]) });
     await this.wait(2400);
@@ -284,7 +171,7 @@ export class CountCollectView extends TaskView {
         650,
       );
       this.updateDots();
-      this.helperSay('guard.completeRest', { point: () => [this.trayPoint()] });
+      this.helperSay('count.completeRest', { point: () => [this.trayPoint()] });
       await this.wait(600);
     }
     this.showTree();
@@ -294,10 +181,10 @@ export class CountCollectView extends TaskView {
   /** The first request. With a digit (numeral) the number is only said on the easiest level. */
   requestLine() {
     if (this.params.numeral && !this.params.sayNumber) {
-      return { key: 'guard.requestNumeral', params: { items: { key: `item.${this.params.item.id}.many` } } };
+      return { key: 'count.requestNumeral', params: { items: { key: `item.${this.params.item.id}.many` } } };
     }
-    if (this.params.prefilled) return this.guardLine('guard.requestComplete', 'guard.requestOne');
-    return this.guardLine('guard.request', 'guard.requestOne');
+    if (this.params.prefilled) return this.helperLine('count.requestComplete', 'count.requestOne');
+    return this.helperLine('count.request', 'count.requestOne');
   }
 
   activate() {
@@ -307,10 +194,10 @@ export class CountCollectView extends TaskView {
   }
 
   /**
-   * A guard sentence with the amount and the right word form: "einen Apfel", "fünf Äpfel",
+   * A helper sentence with the amount and the right word form: "einen Apfel", "fünf Äpfel",
    * "eine Beere", "drei Beeren". `oneKey` is the sentence used for exactly one item.
    */
-  guardLine(manyKey, oneKey) {
+  helperLine(manyKey, oneKey) {
     const id = this.params.item.id;
     const n = this.params.count;
     if (n === 1) return { key: oneKey, params: { item: { key: `item.${id}.one` } } };
@@ -334,7 +221,6 @@ export class CountCollectView extends TaskView {
 
   setInput(on) {
     for (const it of this.items) if (it.obj.input && !it.fixed) it.obj.input.enabled = on && !this.solved;
-    if (this.guard.input) this.guard.input.enabled = on && !this.solved;
   }
 
   freeSlot() {
@@ -418,7 +304,7 @@ export class CountCollectView extends TaskView {
     if (inTray && this.placeInTray(item)) {
       // Piko counts along.
       speakNumber(this.trayItems().length);
-      if (this.slots && this.trayItems().length === this.params.count) this.guardCounts();
+      if (this.slots && this.trayItems().length === this.params.count) this.checkTray();
       else if (!this.slots) this.scheduleHandover();
       return;
     }
@@ -426,13 +312,13 @@ export class CountCollectView extends TaskView {
     this.sendHome(item, inTray);
   }
 
-  /** Without slots, the guard takes the tray when the child pauses. Tapping the guard does it right away. */
+  /** Without slots, the helper takes the tray when the child pauses. Tapping the helper does it right away. */
   scheduleHandover() {
     this.cancelHandover();
     if (!this.trayItems().length) return;
     this.handoverTimer = this.scene.time.delayedCall(HANDOVER_PAUSE_MS, () => {
       this.handoverTimer = null;
-      if (this.active && !this.busy && !this.solved && this.trayItems().length) this.guardCounts();
+      if (this.active && !this.busy && !this.solved && this.trayItems().length) this.checkTray();
     });
   }
 
@@ -441,23 +327,23 @@ export class CountCollectView extends TaskView {
     this.handoverTimer = null;
   }
 
-  onGuardTap() {
+  onHelperTap() {
     if (!this.active || this.busy || this.solved) return;
     this.ctx.onActivity();
     if (!this.trayItems().length) {
-      wiggle(this.scene, this.guard);
+      this.helper.wiggle();
       this.dots.forEach((d) => pulse(this.scene, d));
-      this.helperSay(this.guardLine('guard.want', 'guard.wantOne'), { point: () => [this.bubblePoint(), this.trayPoint()] });
+      this.helperSay(this.helperLine('count.want', 'count.wantOne'), { point: () => [this.bubblePoint(), this.trayPoint()] });
       return;
     }
-    this.guardCounts();
+    this.checkTray();
   }
 
   /**
-   * The guard looks at the tray: the items hop one after another, without counting aloud
+   * The helper looks at the tray: the items hop one after another, without counting aloud
    * (they were already counted when they were put on the tray, so nothing is counted twice).
    */
-  async guardCounts() {
+  async checkTray() {
     this.cancelHandover();
     this.busy = true;
     const given = this.trayItems();
@@ -474,68 +360,28 @@ export class CountCollectView extends TaskView {
     this.mistake();
     if (result === 'less') {
       // Too many: the extra items jump back to the tree.
-      this.helperSay(this.guardLine('guard.less', 'guard.lessOne'), { point: () => [this.trayPoint()] });
+      this.helperSay(this.helperLine('count.less', 'count.lessOne'), { point: () => [this.trayPoint()] });
       given.slice(this.params.count).forEach((it) => this.sendHome(it, true));
     } else {
       // Too few: the dots that are still dark blink.
-      this.helperSay(this.guardLine('guard.more', 'guard.want'), { point: () => [this.trayPoint()] });
+      this.helperSay(this.helperLine('count.more', 'count.want'), { point: () => [this.trayPoint()] });
       this.dots.slice(given.length).forEach((d) => pulse(this.scene, d, { scale: 1.5, repeat: 2 }));
     }
     this.scene.time.delayedCall(800, () => (this.busy = false));
   }
 
+  /** Solved: the items go to the helper. No line here; the place says thank you (rule 6). */
   succeed() {
     this.solved = true;
     this.busy = false;
     this.setInput(false);
     sfx.chime();
-    // Only the thank-you, then the gate opens: no other line at this moment.
-    speak('guard.thanks', { flush: true });
+    const h = this.helper;
     for (const it of this.trayItems()) {
-      this.scene.tweens.add({ targets: it.obj, x: this.guard.x, y: this.guard.y - 100, scale: 0.2, alpha: 0, duration: 600, onComplete: () => it.obj.setVisible(false) });
+      this.scene.tweens.add({ targets: it.obj, x: h.x, y: h.y - 100, scale: 0.2, alpha: 0, duration: 600, onComplete: () => it.obj.setVisible(false) });
     }
-    this.scene.tweens.add({ targets: this.guard, y: this.guard.y - 40, duration: 200, yoyo: true, repeat: 2 });
-    for (let i = 0; i < 4; i++) {
-      const h = heart(this.scene, this.guard.x + (i - 1.5) * 40, this.guard.y - 200).setDepth(9500).setScale(1.6);
-      this.scene.tweens.add({ targets: h, y: h.y - 90, alpha: 0, delay: i * 120, duration: 1000, onComplete: () => h.destroy() });
-    }
-    // The guard hands over the ticket; the gate stays closed until the ticket is in the box.
-    this.scene.time.delayedCall(700, () => this.giveTicket());
-    this.scene.tweens.add({ targets: this.bubble, scale: 0, duration: 300, delay: 700 });
-    this.scene.time.delayedCall(2600, () => this.ctx.onSolved({ mistakes: this.mistakes }));
-  }
-
-  giveTicket() {
-    const { scene } = this;
-    const hero = this.ctx.hero;
-    const to = hero ? { x: hero.x + 44, y: hero.y - 56 } : { x: this.boxPos.x, y: this.boxPos.y };
-    this.ticket = this.makeTicket(this.guard.x - 30, this.guard.y - 130).setScale(0);
-    scene.tweens.add({ targets: this.ticket, scale: 1.3, duration: 300, ease: 'Back.easeOut' });
-    scene.tweens.add({ targets: this.ticket, x: to.x, duration: 900, delay: 350, ease: 'Sine.easeInOut' });
-    scene.tweens.add({
-      targets: this.ticket,
-      y: Math.min(to.y, this.guard.y - 130) - 90,
-      duration: 450,
-      delay: 350,
-      ease: 'Sine.easeOut',
-      yoyo: false,
-      onComplete: () =>
-        scene.tweens.add({
-          targets: this.ticket,
-          y: to.y,
-          scale: 1,
-          duration: 450,
-          ease: 'Sine.easeIn',
-          onComplete: () => {
-            sfx.pop();
-            this.ticketHeld = true;
-            scene.events.on('update', this.holdTicket, this);
-            scene.events.once('shutdown', () => scene.events.off('update', this.holdTicket, this));
-          },
-        }),
-    });
-    // The lamp on the box blinks: that is where the ticket goes.
-    this.lampBlink = scene.tweens.add({ targets: this.lamp, scale: 1.35, duration: 350, yoyo: true, repeat: -1, delay: 1300 });
+    this.scene.tweens.add({ targets: this.bubble, scale: 0, duration: 300, delay: 400 });
+    this.scene.time.delayedCall(700, () => this.ctx.onSolved({ mistakes: this.mistakes }));
   }
 
   // ---------- help ----------
@@ -549,10 +395,10 @@ export class CountCollectView extends TaskView {
       loose.forEach((it, i) => this.scene.time.delayedCall(i * 90, () => wiggle(this.scene, it.obj)));
       this.dots.forEach((d) => pulse(this.scene, d, { scale: 1.4 }));
       ring(this.scene, this.trayPos.x, this.trayPos.y + 10, { repeat: 2 }).setScale(2);
-      this.helperSay(this.guardLine('guard.want', 'guard.wantOne'), { point: () => [this.bubblePoint(), this.trayPoint()] });
+      this.helperSay(this.helperLine('count.want', 'count.wantOne'), { point: () => [this.bubblePoint(), this.trayPoint()] });
     } else if (level === 2) {
       if (!this.slots) {
-        // Simplify: the tray gets exactly as many slots as the guard wants.
+        // Simplify: the tray gets exactly as many slots as the helper wants.
         this.slots = true;
         const inTray = this.trayItems();
         inTray.forEach((it) => {
@@ -562,7 +408,7 @@ export class CountCollectView extends TaskView {
         this.buildTray();
         inTray.forEach((it) => (this.placeInTray(it) ? null : this.sendHome(it, true)));
         pulse(this.scene, this.tray, { scale: 1.1 });
-        if (this.trayItems().length === this.params.count) this.guardCounts();
+        if (this.trayItems().length === this.params.count) this.checkTray();
       } else {
         // Simplify: half of the work is already done.
         this.autoPlace(Math.floor(this.params.count / 2));

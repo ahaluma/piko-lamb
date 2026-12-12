@@ -1,4 +1,4 @@
-import config from '../../data/tasks/balance-bridge.json';
+import config from '../../data/tasks/balance.json';
 import meadow from '../../data/regions/meadow.json';
 import forest from '../../data/regions/forest.json';
 
@@ -6,22 +6,20 @@ import forest from '../../data/regions/forest.json';
 const ITEMS = [meadow.source.item, forest.source.item];
 
 /**
- * Balance bridge: the bridge is a seesaw. On the far end a basket holds items that stay there;
- * the child puts the same items, in the same number, into the near basket until the bridge
- * lies level. The tilt shows "more", "fewer" and "the same" without words.
+ * Balance: a seesaw. On the far end a basket holds items that stay there; the child puts the
+ * same items, in the same number, into the near basket until the seesaw lies level. The tilt shows "more", "fewer" and "the same" without words.
  *
  * Level 1: one kind, up to 3, only that kind in the pile.
  * Level 2: one kind, up to 5, and a second kind in the pile that does not belong (it rolls back).
  * Level 3: two kinds in different numbers on the far side (for example 2 apples and 3 berries);
  *          each kind has to match.
  */
-export const balanceBridge = {
-  id: 'balance-bridge',
+export const balance = {
+  id: 'balance',
   skills: ['compare-sets'],
-  attachTo: ['bridge'],
-  helper: 'bridgeKeeper',
+  attachTo: ['station', 'bridge'],
   needsSource: false,
-  lines: { ask: ['helper.hello', 'balance.ask', 'balance.askMixed'], thanks: 'bridge.thanks', other: ['balance.hint', 'balance.wrongKind', 'balance.notSame'] },
+  lines: { ask: ['balance.ask', 'balance.askMixed'], other: ['balance.hint', 'balance.wrongKind', 'balance.notSame'] },
   generate({ difficulty, rng, region }) {
     const lvl = config.levels[difficulty] ?? config.levels[1];
     const main = region?.source?.item ?? ITEMS[0];

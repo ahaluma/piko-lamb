@@ -1,14 +1,14 @@
-import { PatternBridgeView } from '../pattern-bridge/view.js';
+import { PatternRowView } from '../pattern-row/view.js';
 import { ring } from '../../view/draw.js';
 import { speakNumber } from '../../core/i18n.js';
 import { sfx } from '../../core/sfx.js';
 
 /**
- * Number bridge, scene view: the pattern bridge with numbered planks.
+ * Number row, scene view: the pattern row with numbered planks.
  * Instead of a rhythm, the planks are counted aloud up to the first gap.
  */
-export class NumberBridgeView extends PatternBridgeView {
-  static lines = { hint: 'bridge.hintNumbers', wrong: 'bridge.wrongNumbers' };
+export class NumberRowView extends PatternRowView {
+  static lines = { hint: 'row.hintNumbers', wrong: 'row.wrongNumbers' };
 
   /** Counts the planks aloud from the start; stops with a ring at the first open gap. Returns the time it takes. */
   rhythm(_count, gap = 700) {

@@ -1,20 +1,19 @@
-import config from '../../data/tasks/number-bridge.json';
+import config from '../../data/tasks/number-row.json';
 
 /**
- * Number bridge: the planks of the bridge are numbered in order (1, 2, _, 4, 5) and some are
+ * Number row: the planks of a row are numbered in order (1, 2, _, 4, 5) and some are
  * missing. The child drags the plank with the missing number into each gap.
  * Level 1 shows dots on the planks, later levels show digits.
  *
- * The params have the same shape as pattern-bridge (sequence of token indices, gaps, choices,
- * tokens), so the bridge view can be shared.
+ * The params have the same shape as pattern-row (sequence of token indices, gaps, choices,
+ * tokens), so the row view can be shared.
  */
-export const numberBridge = {
-  id: 'number-bridge',
+export const numberRow = {
+  id: 'number-row',
   skills: ['number-sequence'],
-  attachTo: ['bridge'],
-  helper: 'bridgeKeeper',
+  attachTo: ['station', 'bridge'],
   needsSource: false,
-  lines: { ask: ['helper.hello', 'bridge.ask'], thanks: 'bridge.thanks', other: ['bridge.hintNumbers', 'bridge.wrongNumbers'] },
+  lines: { ask: ['row.ask'], other: ['row.hintNumbers', 'row.wrongNumbers'] },
   generate({ difficulty, rng }) {
     const lvl = config.levels[difficulty] ?? config.levels[1];
     const first = rng.int(lvl.firstMin, lvl.firstMax);
