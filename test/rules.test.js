@@ -72,6 +72,10 @@ describe('rules for nodes and edges', () => {
     // From the tree only into the backpack; from the backpack into the machine.
     expect(drop).toMatch(/item\.where === 'tree'[\s\S]*at === 'bag'[\s\S]*item\.where = 'bag'/);
     expect(drop).toMatch(/at === 'slot'\) \{\n\s+this\.insert\(item\)/);
+    // The tree stands apart: picking only at the tree, paying only at the machine, the child walks between them.
+    expect(methodBody(count, 'dropTargets')).toMatch(/if \(this\.at === 'tree'\) return \[bag, target\.box\('tree'/);
+    expect(count).toMatch(/canDrag: \(it\) => [^\n]*this\.at === 'tree'/);
+    expect(methodBody(count, 'goTo')).toMatch(/this\.ctx\.walk/);
     // The backpack holds every item there is, so too many is possible ...
     expect(methodBody(count, 'capacity')).toMatch(/this\.params\.items/);
     // ... the picking is measured at the first item of a trip, and the machine is done at the last one it wants.
@@ -148,8 +152,11 @@ describe('rules for nodes and edges', () => {
     }
     const view = src('src/tasks/count-collect/view.js');
     expect(methodBody(view, 'buildBag')).toMatch(/if \(this\.slots\)[\s\S]*for \(let i = 0; i < cap; i\+\+\)[\s\S]*digits\(i \+ 1\)/);
-    // One dot lights up on the machine per item it took.
-    expect(methodBody(view, 'insert')).toMatch(/this\.dots\[this\.inserted - 1\]\?\.setFillStyle/);
+    // One of the wanted things lights up on the machine per item it took.
+    expect(methodBody(view, 'insert')).toMatch(/this\.lightDot\(this\.inserted - 1\)/);
+    // The screen shows the things themselves, not dots.
+    expect(methodBody(view, 'buildDisplay')).toMatch(/drawItem\(scene, x, y, this\.params\.item/);
+    expect(methodBody(view, 'buildDisplay')).not.toMatch(/add\.circle/);
   });
 
   it('6: on success nothing is said: the way opens and Piko hops twice', () => {

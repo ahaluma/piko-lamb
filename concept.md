@@ -47,7 +47,7 @@ The game switches between two views.
 1. **Map view:** the whole map of the mission is visible, with Piko, the paths, the places and the goal (his parents). The child always sees where Piko has to go. On the map the child only taps the next place, and Piko walks there. Gates and bridges show whether they are still closed or broken. The child and Piko stop in front of a closed gate. A broken bridge opens its scene from either bank, and a tap on the bridge itself works too (rule 25).
 2. **Scene view:** when Piko reaches a place with a task (a gate with a ticket machine, a broken bridge), a separate, detailed scene opens. It shows a beautiful landscape with sky, hills, flowers, butterflies and birds, and the task is played there with large, simple elements:
    - A scene is put together from two templates: the **place** (section 4a) and the **task**. The place draws the structure and its one broken part (the **fixture**: the gate's ticket machine, the bridge's missing deck); the task is played on that fixture, with its other props (the tree, the pile of planks) in a free area. So a scene always shows exactly one problem.
-   - At a gate, the child and Piko walk in, the screen of the ticket machine lights up, and Piko says the price, for example "The ticket costs three apples.", with the amount shown as dots on the screen. When the machine has what it wants, it gives out the ticket by itself, like a real machine. The child walks to the box on the gate post, the ticket goes into its slot, the lamp turns green, and only then does the gate open.
+   - At a gate, the child meets first the ticket machine, then the closed gate behind it. The child and Piko walk in, the screen lights up, and Piko says the price, for example "The ticket costs three apples.", while the screen and the tree glow. The screen shows the price as the things themselves (three pale apples, or the digit 3 with three small apples), not as dots. When the machine has what it wants, it gives out the ticket by itself, like a real machine. The child walks to the box on the gate post, the ticket goes into its slot, the lamp turns green, and only then does the gate open.
    - At a bridge, the river has posts and rails but no deck; the empty deck lights up and Piko says what is missing. The task is the deck: the planks of a pattern or number row lie over the river with gaps in it, or a seesaw spans the river, the child's basket on the near bank and the other on the far bank. Once the task is solved, the bridge holds (a chime and a bounce), and the child and Piko walk over it. Bridges need no machine.
    - The tasks: pick apples from the tree into the backpack, then put them into the machine one by one (count, complete, digit and amount; section 4b); drag the plank that continues a pattern of colours or numbers into each gap of the bridge's deck; put the same things, in the same number, into the child's basket of the seesaw bridge as lie in the basket over there, until it lies level (a higher level mixes two kinds in different numbers).
 3. **Back to the map:** once the task is solved, with or without help, nobody speaks: the place rewards with a sound and a small animation (the ticket comes out, the bridge bounces once), and Piko hops twice. The child and Piko walk through the open gate or over the bridge until both have left the picture, and the map comes back with the way open. There they go through the gate; after a bridge they already stand on the far bank, because they crossed it in the scene. Then they continue to where the child wanted to go (rule 24).
@@ -67,8 +67,12 @@ A scene is a **place** plus a **task**: a seesaw bridge and a pattern bridge dif
 
 The count tasks (count, complete, digit and amount) are played in two steps, so the child can make a mistake while picking:
 
-1. **Pick:** the child drags apples from the tree into the backpack. Piko counts along with each one. Apples can also be put back on the tree.
-2. **Put in:** the child drags them from the backpack into the slot of the machine, one at a time. The screen lights one dot for each apple it takes. At the Nth apple the machine gives out the ticket (or the bridge is mended), like a real machine.
+The tree stands a little away from the machine, so the two steps happen at two places:
+
+1. **Walk and pick:** the child taps the tree and walks there (Piko follows, the backpack goes along), then drags apples from the tree into the backpack. Piko counts along with each one. Apples can also be put back on the tree.
+2. **Walk back and put in:** the child taps the machine and walks back, then drags the apples from the backpack into the machine's hole, one at a time. The hole is big, dark and framed in yellow with arrows pointing into it. Each apple the machine takes lights up one of the pale apples on its screen. At the Nth apple the machine gives out the ticket, like a real machine.
+
+**Piko shows the next step** when it becomes the next step: his hand taps the tree at the start, drags an apple into the backpack when the child arrives at the tree with an empty backpack, and drags an apple into the hole when the child is back at the machine. He shows the action, never the answer: how many to pick and when to go back are the child's decisions.
 
 The skill is measured while picking, because the machine can't react to too many: the first apple put in after a trip to the tree checks how many are in the backpack. Too few is a mistake, and the child has to go back to the tree ("More! We need five apples."). Too many is also a mistake, and the extra apples are left over in the backpack at the end. This setup belongs to the count tasks only; other tasks bring their own.
 
@@ -209,8 +213,8 @@ names start with the rule number); the other rules are checked by playing.
 2. **Every task trains a skill from skills.md,** with levels, prerequisites and a minimum age.
    *(Test: every task type's skills exist in `skills.json` with `maxLevel`, `needs` and
    `fromAge`, and every level generates a task.)*
-3. **What the child needs lies visibly nearby,** like the apple tree above the backpack, at every
-   place. *(Test: every region has a source, and the counting view grows it in the scene.)*
+3. **What the child needs lies visibly nearby,** in the same scene, like the apple tree a short
+   walk from the ticket machine, at every place. *(Test: every region has a source, and the counting view grows it in the scene.)*
 
 **Feedback**
 
@@ -317,11 +321,13 @@ names start with the rule number); the other rules are checked by playing.
 
 26. **The things a line is about glow while Piko says it.** Every line Piko says about things in
     the scene (the screen, the tree, the backpack, the gaps, the basket) makes them glow one after
-    another, starting with the line, not before. There is no pointing hand or helper; the glow
-    and Piko's hop show who speaks and what about. *(Test: Piko's lines in a scene start the glow,
+    another, starting with the line, not before. There is no helper character; the glow and
+    Piko's hop show who speaks and what about. Besides, Piko shows the next action with his hand
+    (a tap or a drag) when it becomes the next step, never the answer (section 4b). *(Test: Piko's lines in a scene start the glow,
     and every line a task has Piko say is said with something to point at.)*
 
-27. **A number is always shown with its dots.** Wherever a digit appears (the machine's screen, the
+27. **A number is always shown with its amount.** On the machine's screen the amount is the things
+    themselves (the digit with small apples below it). Wherever else a digit appears (the
     numbered places in the backpack, the numbered planks), the matching dots are shown with it, in
     rows of up to five, so the child can count when the digit is not known yet. *(Test: every
     place that draws a digit also draws `dotRows` for the same number.)*

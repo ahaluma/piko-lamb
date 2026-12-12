@@ -1,5 +1,5 @@
 /**
- * Gate, map marker: a closed gate with its ticket machine beside it (nobody stands there).
+ * Gate, map marker: the ticket machine, then the closed gate (nobody stands there).
  * at = { node, pos(id) }. Returns { open(animate) }: the bar swings up.
  */
 export function gateMarker(scene, { node, pos }) {
@@ -15,7 +15,7 @@ export function gateMarker(scene, { node, pos }) {
   bar.fillStyle(0xffffff, 1);
   for (let i = 0; i < 3; i++) bar.fillRect(12 + i * 24, -6, 9, 12);
   c.add([g, bar]);
-  const m = scene.add.graphics({ x: p.x + 66, y: p.y + 4 }).setDepth(p.y + 4);
+  const m = scene.add.graphics({ x: p.x - 70, y: p.y + 4 }).setDepth(p.y + 4);
   m.fillStyle(0x1e88e5, 1);
   m.fillRoundedRect(-17, -62, 34, 62, 6);
   m.fillStyle(0xffffff, 1);
