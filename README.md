@@ -53,27 +53,31 @@ browser cannot run the unbuilt source.
 - Tap your picture on the landing page to start a round.
 - You play your own character, with your profile picture as its head. The map shows the
   whole way to Piko's parents. Tap a place and your character walks there; Piko follows.
-- At a place (a gate or a bridge), a scene opens. There are no characters: the place shows
-  what it needs, and Piko says the question while the things it is about glow. A bridge opens
-  from either bank, or when you tap the bridge itself.
-- **Places** are templates: the place brings the structure, its one broken part (the
-  fixture: a machine or a missing deck), a free area, a silent reward and the way out. The math
-  task is a separate part and is played on the fixture, so a scene always shows one problem.
-  - **Gate:** a ticket machine shows the price. When it has what it wants, it gives out the
-    ticket; you put it into the box on the gate post, the lamp turns green and the gate opens.
-  - **Bridge:** the deck over the river is missing. The task is the deck (the planks of a
-    pattern, or a seesaw over the river); solved, the bridge holds and you walk over it.
+- At a place (a gate or a bridge), a scene opens. No helper explains: the place shows what it
+  needs, with one short line at most. A bridge opens from either bank, or when you tap the
+  bridge itself.
+- **Places** are templates: the place brings the structure, its one need (the fixture: a
+  hungry animal or a missing deck), a free area, the reward and the way out. The math task is a
+  separate part and is played on the fixture, so a scene always shows one problem.
+  - **Gate:** a hungry bear sits in front of it: "I'm hungry! Bring me five apples, and I'll
+    open the gate." Its thought bubble shows the apples. Fed with exactly that many, it says
+    thank you, steps aside, and the gate opens.
+  - **Bridge:** Piko says only "The bridge is broken." The deck over the river is missing. The
+    task is the deck (the planks of a pattern, or a seesaw over the river); solved, the bridge
+    holds and you walk over it.
 - **Tasks** (the math):
-  - **Count:** the machine's screen shows the amount as the apples themselves, or as a digit
-    with small apples. Tap the tree to walk there, pick apples or berries into your backpack
-    (Piko counts along), tap the machine to walk back, and put them into its hole one by one.
-    Piko's hand shows each next step. Too few: back to the tree. Too many: they are left over. Counting is
-    played at gates. Some backpacks already hold a few.
+  - **Count:** tap the tree to walk there, pick apples or berries into your basket (nobody
+    counts along), tap the animal to walk back, and drag the basket to it. It takes the basket
+    only with exactly the right amount; otherwise it says "That's too many" or "too few" and
+    gives it back. Some baskets already hold a few. Counting is played at gates.
   - **Pattern row / number row** (bridge): drag the plank that continues the pattern (colours or
     numbers) into each gap.
   - **Seesaw** (bridge): put as many things of the same kind into your basket as lie in the one over
     there, until the seesaw is level. Harder: two kinds in different numbers.
-- When the task is solved, nobody speaks: the ticket comes out or the planks drop in. You and
+- No help at the start. Only after a pause or a mistake does Piko show the next step with his
+  hand.
+- When the task is solved, Piko says nothing (only the fed animal says thank you): the animal
+  steps aside and the gate opens, or the bridge bounces. You and
   Piko walk through the gate or over the bridge, and the map comes back.
 - When no task is left on the way, the last stretch walks by itself and Piko runs home to his
   parents.
@@ -123,7 +127,7 @@ src/
   ui/           landing page, parent page, install, avatars (plain DOM, no Phaser)
   game.js       starts and stops the Phaser game for a profile
   scenes/       Mission (map view), Encounter (scene view), Hud (Phaser)
-  view/         building blocks: 2.5D projection, drawings, machine (panel.js), drag and
+  view/         building blocks: 2.5D projection, drawings, hungry animal (animal.js), drag and
                 drop (drag.js), glow
                 (highlight.js), scene landscape, turn-the-phone picture
 test/           vitest unit tests
@@ -138,8 +142,9 @@ shared building blocks to reuse, and what each new part implements on its own. I
 - **New task type:** add a folder under `src/tasks/`, register it in `src/tasks/index.js`,
   add its skill to `src/data/skills.json`, and list it in `test/rules.test.js`. It must keep the
   rules in `concept.md` section 10 (the tests check them). It draws only its own props in the
-  free area the place gives it, is played on the place's fixture (`fixtures`: `machine`,
-  `deck`), and has Piko say the question (always with `point`). The generator uses it at the
+  free area the place gives it, is played on the place's fixture (`fixtures`: `animal`,
+  `deck`), and says nothing beyond the fixture's wish (any line with `point`); help only after
+  a pause or mistakes. The generator uses it at the
   places in its `attachTo` (station, bridge), which must have one of its fixtures.
 - **New place:** add `src/data/places/<id>.json`, list it in `src/core/places.js`, add a view
   under `src/places/<id>/` (a `PlaceView`) and register it in `src/places/index.js`, and list it

@@ -10,7 +10,7 @@ export const patternRow = {
   attachTo: ['bridge'],
   fixtures: ['deck'], // played on the place's missing deck (see PlaceView.fixture)
   needsSource: false,
-  lines: { ask: ['row.ask'], other: ['row.hint', 'row.wrong'] },
+  lines: { ask: [], other: [] }, // wordless: the bridge's own line says it is broken (rule 28)
   generate({ difficulty, rng }) {
     const lvl = config.levels[difficulty] ?? config.levels[1];
     const unit = rng.pick(lvl.units);

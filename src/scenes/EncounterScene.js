@@ -19,7 +19,7 @@ const WALK_SPEED = 0.35; // px per ms
 
 /**
  * The scene view at a place (a gate, a bridge): a detailed landscape where the task is played
- * with large, simple elements. It puts together the place template (structure, panel, reward,
+ * with large, simple elements. It puts together the place template (structure, its need, reward,
  * way out; src/places) and the task (the math; src/tasks). The map scene sleeps meanwhile.
  *
  * data = { task, node?, edge?, region, progress, hasDetour, onProgress(p), onClose({ solved }) }
@@ -63,7 +63,7 @@ export class EncounterScene extends Phaser.Scene {
     this.piko = drawSheep(this, -100, H * 0.8, { scale: PIKO_SCALE * 0.9 });
     this.follower = new Follower(this.hero, this.piko, { gap: 95 });
 
-    this.place = new PLACE_VIEWS[placeDef.id](this, { def: placeDef, region: d.region, node: d.node, edge: d.edge, land, hero: this.hero });
+    this.place = new PLACE_VIEWS[placeDef.id](this, { def: placeDef, region: d.region, node: d.node, edge: d.edge, land, hero: this.hero, say: (k, o) => this.pikoSay(k, o) });
     const View = getTaskType(d.task.type).View;
     this.view = new View(this, {
       task: d.task,
@@ -74,7 +74,7 @@ export class EncounterScene extends Phaser.Scene {
       place: placeDef.id,
       area: this.place.area(),
       fixture: this.place.fixture(),
-      panel: this.place.panel(),
+      animal: this.place.animal(),
       deck: this.place.deck(),
       progress: d.progress,
       piko: { say: (k, o) => this.pikoSay(k, o), hop: () => this.pikoHop() },
@@ -194,15 +194,15 @@ export class EncounterScene extends Phaser.Scene {
     recordTask(app.learner, app.skills, { skill: t.skill, taskType: t.type, difficulty: t.difficulty, solved: true, mistakes, maxHelp: this.maxHelp });
     app.saveLearner();
     this.ready = false;
-    // Piko only hops for joy; nobody says anything (rule 6).
+    // Piko only hops for joy and says nothing (rule 6).
     this.tweens.add({ targets: this.piko.body, y: -24, duration: 150, yoyo: true, repeat: 1 });
     this.stage = 'reward';
-    await this.place.reward(t); // the machine prints the ticket, or the planks drop into the bridge
+    await this.place.reward(t); // the animal steps aside and the gate opens, or the bridge bounces
     // Both go through the opened gate (or over the bridge) and out of the picture, Piko too.
     const path = this.place.exitPath();
     for (const [i, p] of path.entries()) {
       await this.walkPiko(p);
-      await this.place.atExitPoint(i); // e.g. the ticket goes into the box, then the gate opens
+      await this.place.atExitPoint(i);
     }
     const last = path[path.length - 1];
     await this.walkPiko({ x: last.x + 140, y: last.y });
@@ -213,7 +213,6 @@ export class EncounterScene extends Phaser.Scene {
     if (this.closed) return;
     this.closed = true;
     this.ready = false;
-    this.view.cancelHandover?.();
     if (!result.solved && this.maxHelp >= HELP.SIMPLIFY) {
       const t = this.d.task;
       recordTask(app.learner, app.skills, { skill: t.skill, taskType: t.type, difficulty: t.difficulty, solved: false, mistakes: this.view.mistakes, maxHelp: this.maxHelp });

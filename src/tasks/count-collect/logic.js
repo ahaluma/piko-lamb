@@ -9,17 +9,17 @@ function check(params, given) {
 }
 
 /**
- * Count and collect: the helper wants N items from the source that grows nearby.
+ * Count and collect: the hungry animal wants N items from the source that grows nearby.
  * Level 1-3: the tray has numbered slots, so the child sees when it is right.
- * Without slots, the helper shows N dots and counts what the child hands over.
+ * Without slots, the child counts alone; the animal takes the basket only with exactly N.
  */
 export const countCollect = {
   id: 'count-collect',
   skills: ['count'],
   attachTo: ['station'],
-  fixtures: ['machine'], // played on the place's ticket machine (see PlaceView.fixture)
+  fixtures: ['animal'], // played on the place's hungry animal (see PlaceView.fixture)
   needsSource: true,
-  lines: { ask: ['count.request', 'count.requestOne'], other: ['count.want', 'count.wantOne', 'count.less', 'count.lessOne', 'count.more'] },
+  lines: { ask: ['count.request', 'count.requestOne'], other: ['count.hungry', 'count.tooMany', 'count.tooManyOne', 'count.tooFew', 'count.tooFewOne', 'count.thanks'] },
   generate({ difficulty, rng, region }) {
     const lvl = config.levels[difficulty] ?? config.levels[1];
     const count = rng.int(lvl.min, lvl.max);
@@ -36,9 +36,9 @@ export const countComplete = {
   id: 'count-complete',
   skills: ['complete'],
   attachTo: ['station'],
-  fixtures: ['machine'], // played on the place's ticket machine (see PlaceView.fixture)
+  fixtures: ['animal'], // played on the place's hungry animal (see PlaceView.fixture)
   needsSource: true,
-  lines: { ask: ['count.requestComplete', 'count.requestOne'], other: ['count.want', 'count.wantOne', 'count.less', 'count.lessOne', 'count.more', 'count.completeRest'] },
+  lines: { ask: ['count.request', 'count.requestOne'], other: ['count.hungry', 'count.tooMany', 'count.tooManyOne', 'count.tooFew', 'count.tooFewOne', 'count.thanks'] },
   generate({ difficulty, rng, region }) {
     const lvl = completeConfig.levels[difficulty] ?? completeConfig.levels[1];
     const count = rng.int(lvl.min, lvl.max);
@@ -56,9 +56,9 @@ export const countNumeral = {
   id: 'count-numeral',
   skills: ['numeral-set'],
   attachTo: ['station'],
-  fixtures: ['machine'], // played on the place's ticket machine (see PlaceView.fixture)
+  fixtures: ['animal'], // played on the place's hungry animal (see PlaceView.fixture)
   needsSource: true,
-  lines: { ask: ['count.requestNumeral', 'count.request', 'count.requestOne'], other: ['count.want', 'count.wantOne', 'count.less', 'count.lessOne', 'count.more'] },
+  lines: { ask: ['count.requestNumeral', 'count.request', 'count.requestOne'], other: ['count.hungry', 'count.tooMany', 'count.tooManyOne', 'count.tooFew', 'count.tooFewOne', 'count.thanks'] },
   generate({ difficulty, rng, region }) {
     const lvl = numeralConfig.levels[difficulty] ?? numeralConfig.levels[1];
     const count = rng.int(lvl.min, lvl.max);

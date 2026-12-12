@@ -9,7 +9,7 @@
  *   id: string,
  *   skills: string[],              skills it trains
  *   attachTo: ('station'|'bridge')[],  graph slots (places) it can be played at
- *   fixtures: ('machine'|'deck')[],    the broken parts it can be played on; every place in
+ *   fixtures: ('animal'|'deck')[],     the needs it can be played on; every place in
  *                                      attachTo must have one of them (rules test 1)
  *   generate({ difficulty, rng, region }) -> params   pure, serialisable
  *   needsSource: boolean           the task shows the region's source (the apple tree) next to it

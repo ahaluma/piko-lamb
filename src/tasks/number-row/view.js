@@ -5,11 +5,9 @@ import { sfx } from '../../core/sfx.js';
 
 /**
  * Number row, scene view: the pattern row with numbered planks.
- * Instead of a rhythm, the planks are counted aloud up to the first gap.
+ * As help, instead of a rhythm, the planks are counted aloud up to the first gap.
  */
 export class NumberRowView extends PatternRowView {
-  static lines = { hint: 'row.hintNumbers', wrong: 'row.wrongNumbers' };
-
   /** Counts the planks aloud from the start; stops with a ring at the first open gap. Returns the time it takes. */
   rhythm(_count, gap = 700) {
     gap = Math.max(gap, 650); // a number word needs time

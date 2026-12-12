@@ -26,7 +26,7 @@ import forest from '../src/data/regions/forest.json';
 
 const TASK_TYPES = [countCollect, countComplete, countNumeral, patternRow, numberRow, balance];
 const REGIONS = { meadow, forest };
-/** Task views (the math part of a scene) and place views (structure, panel, reward, way out). */
+/** Task views (the math part of a scene) and place views (structure, its need, reward, way out). */
 const VIEWS = ['src/tasks/count-collect/view.js', 'src/tasks/pattern-row/view.js', 'src/tasks/number-row/view.js', 'src/tasks/balance/view.js'];
 const PLACE_VIEWS = { gate: 'src/places/gate/view.js', bridge: 'src/places/bridge/view.js' };
 const PLACE_BASE = 'src/places/PlaceView.js';
@@ -39,8 +39,8 @@ const variants = (v) => (Array.isArray(v) ? v : [v]);
 const linesOf = (type) => [...type.lines.ask, ...type.lines.other];
 /** Every task line in a place's own wording, where the place has one. */
 const placeLines = (lang) => Object.values(PLACES).flatMap((p) => TASK_TYPES.flatMap(linesOf).map((k) => `${p.id}.${k}`).filter((k) => k in lang));
-/** Everything that draws a scene or a map: nobody stands there to ask (rule 1). */
-const ALL_DRAWING = [...VIEWS, ...Object.values(PLACE_VIEWS), ...Object.values(PLACE_MARKERS), PLACE_BASE, 'src/view/draw.js', 'src/view/panel.js', 'src/scenes/MissionScene.js', 'src/scenes/EncounterScene.js'];
+/** Everything that draws a scene or a map: no helper stands there to explain (rule 1). */
+const ALL_DRAWING = [...VIEWS, ...Object.values(PLACE_VIEWS), ...Object.values(PLACE_MARKERS), PLACE_BASE, 'src/view/draw.js', 'src/view/animal.js', 'src/scenes/MissionScene.js', 'src/scenes/EncounterScene.js'];
 
 /** The body of a method `name(...) {` in a source file (up to the closing brace at the same indent). */
 function methodBody(code, name) {
@@ -52,7 +52,7 @@ function methodBody(code, name) {
 }
 
 describe('rules for nodes and edges', () => {
-  it('1: the place explains itself: nobody stands there to ask, and every task has a place', () => {
+  it('1: the place explains itself: no helper explains, and every task has a place', () => {
     for (const file of ALL_DRAWING) expect(src(file), file).not.toMatch(/drawGuard|placeHelper|Pointer|bridgeKeeper|\.guards\b/);
     for (const region of Object.values(REGIONS)) {
       expect(region.guards, region.id).toBeUndefined();
@@ -62,34 +62,34 @@ describe('rules for nodes and edges', () => {
       expect(place.helper, place.id).toBeUndefined();
       expect(PLACE_VIEWS[place.id], place.id).toBeTruthy();
     }
-    // The gate's ticket machine shows the price; counting uses it and never puts up a machine of its own (bridges need none).
-    expect(src(PLACE_VIEWS.gate)).toMatch(/this\.machine = new Panel\(scene/);
-    expect(src('src/tasks/count-collect/view.js')).not.toMatch(/new Panel\(/);
-    expect(src('src/tasks/count-collect/view.js')).toMatch(/this\.panel = ctx\.panel;/);
+    // The gate's need is a hungry animal; counting is played on it and never brings one of its own.
+    expect(src(PLACE_VIEWS.gate)).toMatch(/this\.hungry = new HungryAnimal\(scene/);
+    expect(code('src/tasks/count-collect/view.js')).not.toMatch(/new HungryAnimal\(/);
+    expect(src('src/tasks/count-collect/view.js')).toMatch(/this\.animal = ctx\.animal;/);
+    // The animal only says what it wants and how it feels: it never shows how (no hand, no counting).
+    expect(code('src/view/animal.js')).not.toMatch(/tapHand|dragHand|speakNumber/);
     for (const type of TASK_TYPES) for (const slot of type.attachTo) expect(placeForSlot(slot).slot).toBe(slot);
   });
 
-  it('1: picking and putting in are two steps, and the picking can go wrong', () => {
+  it('1: picking and handing over are two steps, and the counting can go wrong', () => {
     const count = src('src/tasks/count-collect/view.js');
-    const drop = methodBody(count, 'onDrop');
-    // From the tree only into the backpack; from the backpack into the machine.
-    expect(drop).toMatch(/item\.where === 'tree'[\s\S]*at === 'bag'[\s\S]*item\.where = 'bag'/);
-    expect(drop).toMatch(/at === 'slot'\) \{\n\s+this\.insert\(item\)/);
-    // The tree stands apart: picking only at the tree, paying only at the machine, the child walks between them.
-    expect(methodBody(count, 'dropTargets')).toMatch(/if \(this\.at === 'tree'\) return \[bag, target\.box\('tree'/);
+    // Picking (and putting back) only at the tree; the basket is handed over only at the animal.
     expect(count).toMatch(/canDrag: \(it\) => [^\n]*this\.at === 'tree'/);
+    expect(count).toMatch(/canDrag: \(\) => this\.at === 'animal'/);
     expect(methodBody(count, 'goTo')).toMatch(/this\.ctx\.walk/);
-    // The backpack holds every item there is, so too many is possible ...
+    // The basket holds every fruit there is, so too many is possible ...
     expect(methodBody(count, 'capacity')).toMatch(/this\.params\.items/);
-    // ... the picking is measured at the first item of a trip, and the machine is done at the last one it wants.
-    const insert = methodBody(count, 'insert');
-    expect(insert).toMatch(/tripChecked[\s\S]*countCollect\.check\([\s\S]*this\.mistake\(\)/);
-    expect(insert).toMatch(/this\.inserted >= this\.params\.count\) \{\n\s+this\.succeed\(\)/);
+    // ... the animal takes it only with exactly the right amount; otherwise it is a mistake and it
+    // says what it wants and that it is too many or too few.
+    const hand = methodBody(count, 'handOver');
+    expect(hand).toMatch(/countCollect\.check\(this\.params, given\)/);
+    expect(hand).toMatch(/if \(result === 'ok'\) \{\n\s+await this\.feed\(\)/);
+    expect(hand).toMatch(/this\.mistake\(\)[\s\S]*count\.tooMany[\s\S]*count\.tooFew/);
   });
 
   it('1 and 28: one problem per scene: every place gives one reason (its fixture), and a task is only played on it', () => {
     // Every place has exactly one broken part ...
-    for (const place of Object.values(PLACES)) expect(['machine', 'deck'], place.id).toContain(place.fixture);
+    for (const place of Object.values(PLACES)) expect(['animal', 'deck'], place.id).toContain(place.fixture);
     // ... a task names the fixtures it is played on, and is only put where there is one.
     for (const type of TASK_TYPES) {
       expect(type.fixtures?.length, type.id).toBeGreaterThan(0);
@@ -101,8 +101,8 @@ describe('rules for nodes and edges', () => {
     // tasks lay their pieces on it.
     const bridge = src(PLACE_VIEWS.bridge);
     expect(bridge).not.toMatch(/drawPlank|HOLES/);
-    // Rule 28: the reason belongs to the place; a bridge has no machine and no ticket.
-    expect(bridge).not.toMatch(/Panel|ticket/i);
+    // Rule 28: the reason belongs to the place; a bridge has no animal, machine or ticket.
+    expect(bridge).not.toMatch(/HungryAnimal|Panel|ticket/i);
     expect(bridge).toMatch(/deck\(\) \{\n\s+return \{ x0: this\.x0, x1: this\.x1, y: this\.deckY \}/);
     expect(src('src/tasks/pattern-row/view.js')).toMatch(/this\.rowY = deck \? deck\.y/);
     expect(src('src/tasks/balance/view.js')).toMatch(/this\.pivot = deck \? \{ x: \(deck\.x0 \+ deck\.x1\) \/ 2, y: deck\.y \}/);
@@ -113,7 +113,7 @@ describe('rules for nodes and edges', () => {
   });
 
   it('28: the map shows only the place (closed or open), never its fixture or its task', () => {
-    for (const [id, path] of Object.entries(PLACE_MARKERS)) expect(code(path), id).not.toMatch(/Panel|machine|ticket|drawItem|digits\(|dotRows/i);
+    for (const [id, path] of Object.entries(PLACE_MARKERS)) expect(code(path), id).not.toMatch(/Panel|machine|ticket|animal|drawItem|digits\(|dotRows/i);
     // The gate is drawn in one piece at its node; nothing stands beside it (the machine stood there before).
     expect(code(PLACE_MARKERS.gate)).not.toMatch(/p\.x [+-] \d/);
   });
@@ -149,7 +149,7 @@ describe('rules for nodes and edges', () => {
     expect(methodBody(src('src/tasks/count-collect/view.js'), 'showTree')).toMatch(/drawSource\(scene, T\.x, T\.y, source\)/);
   });
 
-  it('4: on the lower count levels the backpack has numbered places, and the machine lights one item per item it takes', () => {
+  it('4: on the lower count levels the basket has numbered places, and the bubble shows the amount', () => {
     for (const type of [countCollect, countComplete]) {
       for (const level of [1, 2]) {
         for (let seed = 0; seed < 50; seed++) {
@@ -161,8 +161,7 @@ describe('rules for nodes and edges', () => {
     }
     const view = src('src/tasks/count-collect/view.js');
     expect(methodBody(view, 'buildBag')).toMatch(/if \(this\.slots\)[\s\S]*for \(let i = 0; i < cap; i\+\+\)[\s\S]*digits\(i \+ 1\)/);
-    // One of the wanted things lights up on the machine per item it took.
-    expect(methodBody(view, 'insert')).toMatch(/this\.lightDot\(this\.inserted - 1\)/);
+    expect(methodBody(view, 'buildDisplay')).toMatch(/const bubble = this\.animal\.bubble/);
   });
 
   it('5: no "wrong" said aloud, no points, no stars', () => {
@@ -173,7 +172,7 @@ describe('rules for nodes and edges', () => {
     for (const file of [...ALL_DRAWING, 'src/scenes/HudScene.js']) expect(code(file), file).not.toMatch(/\b(score|stars?|badges?)\b/i);
   });
 
-  it('6: on success nothing is said: the way opens and Piko hops twice', () => {
+  it('6: on success Piko says nothing: the way opens and he hops twice; only the fed animal says thank you, once', () => {
     for (const file of VIEWS) {
       const body = methodBody(src(file), 'succeed');
       if (body === null) continue; // the view inherits succeed()
@@ -185,6 +184,9 @@ describe('rules for nodes and edges', () => {
       if (body !== null) expect(body.match(/\b(speak|say|speakNumber|pikoSay)\(/g) ?? [], path).toEqual([]);
     }
     for (const place of Object.values(PLACES)) expect(place.thanks, place.id).toBeUndefined();
+    const feed = methodBody(src('src/tasks/count-collect/view.js'), 'feed');
+    expect(feed.match(/\bsay\(/g)).toHaveLength(1);
+    expect(feed).toMatch(/this\.animal\.say\('count\.thanks'\)/);
     const solved = methodBody(src('src/scenes/EncounterScene.js'), 'onSolved');
     expect(solved).not.toMatch(/\b(speak|say|pikoSay)\(/);
     expect(solved).toMatch(/repeat: 1/); // two hops
@@ -198,7 +200,7 @@ describe('rules for nodes and edges', () => {
   });
 
   it('8 + 11: every line a character says exists in every language, with at least two variants', () => {
-    const keys = new Set([...TASK_TYPES.flatMap(linesOf), ...Object.values(languages).flatMap(placeLines)]);
+    const keys = new Set([...TASK_TYPES.flatMap(linesOf), ...Object.values(languages).flatMap(placeLines), ...Object.values(PLACES).map((p) => p.line).filter(Boolean)]);
     for (const key of keys) {
       for (const [code, lang] of Object.entries(languages)) {
         expect(lang[key], `${code} ${key}`).toBeDefined();
@@ -217,12 +219,11 @@ describe('rules for nodes and edges', () => {
     }
   });
 
-  it('14: every item is counted once, when it is picked; the machine counts silently', () => {
+  it('14: nobody counts along: the child counts; only Piko\'s demonstration (help) counts aloud, each item once', () => {
     const view = src('src/tasks/count-collect/view.js');
-    expect(methodBody(view, 'onDrop')).toMatch(/speakNumber\(this\.inBag\(\)\.length\)/);
-    const body = methodBody(view, 'insert');
-    expect(body).toBeTruthy();
-    expect(body).not.toMatch(/speakNumber|number\./);
+    for (const name of ['onDrop', 'handOver', 'feed', 'intro', 'activate', 'showNextStep']) expect(methodBody(view, name), name).not.toMatch(/speakNumber/);
+    expect(methodBody(view, 'autoPick')).toMatch(/speakNumber\(count\)/);
+    for (const name of ['putIn', 'onDrop', 'intro', 'check']) expect(methodBody(src('src/tasks/balance/view.js'), name), `balance ${name}`).not.toMatch(/speakNumber|countFar/);
   });
 
   it('16: a solved task keeps its way open, in both directions', () => {
@@ -273,7 +274,7 @@ describe('few words', () => {
     for (const [code, lang] of Object.entries(languages)) {
       for (const type of TASK_TYPES.filter((t) => t.id.startsWith('count'))) {
         const own = Object.keys(PLACES).flatMap((p) => linesOf(type).map((k) => `${p}.${k}`)).filter((k) => k in lang);
-        for (const key of [...linesOf(type), ...own].filter((k) => /request|want|more|less/.test(k))) {
+        for (const key of [...linesOf(type), ...own].filter((k) => /request|tooMany|tooFew/.test(k))) {
           for (const s of variants(lang[key])) {
             const ok = /\{item\}/.test(s) || (/\{items\}/.test(s) && (/\{n\}/.test(s) || numberWord[code].test(s)));
             expect(ok, `${code} ${key}: ${s}`).toBe(true);
@@ -338,12 +339,10 @@ describe('through the opened way', () => {
     }
     // Bridge: up onto the mended bridge, across it, and down on the far bank.
     expect(methodBody(src(PLACE_VIEWS.bridge), 'exitPath')).toMatch(/this\.x0[\s\S]*this\.x1[\s\S]*exitSpot/);
-    // Gate: the machine gives out the ticket; it goes into the box at the gate, and only then the gate opens.
+    // Gate: the fed animal steps aside and the gate opens; then through the gate and out.
     const gate = src(PLACE_VIEWS.gate);
-    expect(methodBody(gate, 'exitPath')).toMatch(/boxSpot\(\)[\s\S]*exitSpot\(\)/);
-    expect(methodBody(gate, 'reward')).toMatch(/giveTicket\(/);
-    expect(methodBody(gate, 'reward')).not.toMatch(/this\.bar/);
-    expect(methodBody(gate, 'atExitPoint')).toMatch(/targets: this\.bar/);
+    expect(methodBody(gate, 'exitPath')).toMatch(/this\.gatePos\.x[\s\S]*exitSpot\(\)/);
+    expect(methodBody(gate, 'reward')).toMatch(/targets: a\.c[\s\S]*targets: this\.bar/);
     const enc = methodBody(src('src/scenes/EncounterScene.js'), 'onSolved');
     expect(enc).toMatch(/this\.place\.reward\([\s\S]*this\.place\.exitPath\(\)/);
     expect(enc).toMatch(/last\.x \+ \d+/); // a step further, so Piko (behind) also leaves
@@ -391,7 +390,7 @@ describe('pointing', () => {
   }
 
   it('27: a number is always shown with its amount', () => {
-    // On the machine's screen: the things themselves (the digit with small items), not dots.
+    // In the animal's bubble: the things themselves (the digit with small items), not dots.
     const display = methodBody(src('src/tasks/count-collect/view.js'), 'buildDisplay');
     expect(display).toMatch(/drawItem\(scene, x, y, this\.params\.item/);
     expect(display).not.toMatch(/add\.circle/);
@@ -409,25 +408,47 @@ describe('pointing', () => {
     expect(new Set(lines.map((p) => p.y)).size).toBe(2); // rows of up to five
   });
 
-  it('26: what a line talks about lights up while Piko says it', () => {
+  it('26: what a line talks about lights up while it is said', () => {
     expect(methodBody(src('src/scenes/EncounterScene.js'), 'pikoSay')).toMatch(/onStart: \(\) => highlight\(this, point\)/);
+    expect(methodBody(src('src/view/animal.js'), 'say')).toMatch(/onStart: point \? \(\) => highlight\(this\.scene, point\)/);
     expect(methodBody(src('src/tasks/TaskView.js'), 'say')).toMatch(/this\.ctx\.piko\.say\(key, opts\)/);
     for (const path of VIEWS) {
       const code = src(path);
-      if (path.includes('number-row')) continue; // uses the pattern row's lines
-      const said = calls(code, 'this.say').filter((c) => !/^this\.say\(key/.test(c));
-      expect(said.length, path).toBeGreaterThan(0);
-      for (const c of said) expect(c, `${path}: ${c}`).toMatch(/point: /);
+      for (const c of calls(code, 'this.say').filter((c) => !/^this\.say\(key/.test(c))) expect(c, `${path}: ${c}`).toMatch(/point: /);
       expect(calls(code, 'speak'), path).toEqual([]);
+    }
+    // The animal's lines about the amount point at the bubble.
+    const count = src('src/tasks/count-collect/view.js');
+    expect(methodBody(count, 'intro')).toMatch(/this\.animal\.say\(this\.requestLine\(\), \{ point:/);
+    expect(methodBody(count, 'handOver')).toMatch(/this\.animal\.say\(line, \{ point:/);
+    // The bridge's one line points at the missing deck.
+    expect(methodBody(src(PLACE_VIEWS.bridge), 'intro')).toMatch(/this\.sayLine\(/);
+  });
+
+  it('26 and 13: no help at the start: the tasks say and show nothing besides the one line; the hand comes only as help', () => {
+    for (const path of VIEWS) {
+      const code = src(path);
+      for (const name of ['intro', 'activate']) {
+        const body = methodBody(code, name);
+        if (body !== null) expect(body, `${path} ${name}`).not.toMatch(/showNextStep|tapHand|dragHand|rhythm\(|countFar|this\.say\(/);
+      }
+    }
+    // The bridge tasks are wordless; their place says the one line.
+    for (const type of [patternRow, numberRow, balance]) expect(linesOf(type), type.id).toEqual([]);
+    expect(PLACES.bridge.line).toBe('bridge.broken');
+    for (const path of ['src/tasks/count-collect/view.js', 'src/tasks/pattern-row/view.js', 'src/tasks/balance/view.js']) {
+      expect(methodBody(src(path), 'help'), path).toMatch(/level === 1\) \{\n\s+this\.showNextStep\(\)/);
     }
   });
 
   it('26: Piko\'s hand shows the next step, one item at a time, never the answer', () => {
-    const next = methodBody(src('src/tasks/count-collect/view.js'), 'showNextStep');
-    expect(next).toMatch(/tapHand\(/); // walk to the tree
-    expect(next).toMatch(/dragHand\(/); // pick, put in
-    // It shows one item and never how many: the amount is the child's to find.
-    expect(next).not.toMatch(/params\.count|for \(|forEach/);
+    for (const path of ['src/tasks/count-collect/view.js', 'src/tasks/pattern-row/view.js', 'src/tasks/balance/view.js']) {
+      const next = methodBody(src(path), 'showNextStep');
+      expect(next, path).toMatch(/dragHand\(/);
+      // It shows one move and never how many or which: that is the child's to find.
+      expect(next, path).not.toMatch(/params\.count|params\.sequence|for \(|forEach/);
+    }
+    expect(methodBody(src('src/tasks/count-collect/view.js'), 'showNextStep')).toMatch(/tapHand\(/); // walk to the tree, or back to the animal
   });
 
 });

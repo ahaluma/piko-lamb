@@ -1,5 +1,5 @@
 /**
- * Gate, map marker: only the gate, closed or open. The ticket machine is the scene's fixture
+ * Gate, map marker: only the gate, closed or open. The hungry animal is the scene's fixture
  * and appears only in the scene view (a map marker shows the place, never its task).
  * at = { node, pos(id) }. Returns { open(animate) }: the bar swings up.
  */

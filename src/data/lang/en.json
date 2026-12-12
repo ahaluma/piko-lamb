@@ -28,45 +28,10 @@
     "Let's do it together!",
     "Come on, we can do it together!"
   ],
-  "count.more": [
-    "More, please! We need {n} {items}.",
-    "Not enough yet. {n} {items}, please.",
-    "A few more! {n} {items}!"
-  ],
   "item.apple.one": "one apple",
   "item.apple.many": "apples",
   "item.berry.one": "one berry",
   "item.berry.many": "berries",
-  "gate.count.request": [
-    "The ticket costs {n} {items}.",
-    "A ticket is {n} {items}.",
-    "Look! A ticket costs {n} {items}."
-  ],
-  "gate.count.want": [
-    "The ticket costs {n} {items}.",
-    "{n} {items} for a ticket.",
-    "A ticket is {n} {items}."
-  ],
-  "gate.count.wantOne": [
-    "The ticket costs {item}.",
-    "{item} for a ticket.",
-    "A ticket is {item}."
-  ],
-  "count.lessOne": [
-    "Too many! Just {item}.",
-    "That's too many. Only {item}.",
-    "Too many! We only need {item}."
-  ],
-  "gate.count.requestOne": [
-    "The ticket costs {item}.",
-    "A ticket is {item}.",
-    "Look! A ticket costs {item}."
-  ],
-  "count.less": [
-    "Too many! Just {n} {items}.",
-    "That's too many. Only {n} {items}.",
-    "Too many! We only need {n} {items}."
-  ],
   "piko.helloName": [
     "Hi {name}!",
     "Hello, {name}!",
@@ -181,46 +146,6 @@
   "parent.version": "Version: {v}",
   "parent.tech.devices": "Works on current Android devices (Chrome) and iPhone/iPad (Safari, iOS 16 or later).",
   "parent.privacyTitle": "Privacy",
-  "row.ask": [
-    "Planks are missing. Which ones fit?",
-    "Look, holes! Which planks fit?",
-    "Some planks are missing!"
-  ],
-  "row.hint": [
-    "Which plank comes next?",
-    "What comes next?",
-    "Which one fits the hole?"
-  ],
-  "row.wrong": [
-    "That doesn't fit. Try another!",
-    "Try a different plank!",
-    "Not that one. Try again!"
-  ],
-  "gate.count.requestComplete": [
-    "The ticket costs {n} {items}. Bring the rest!",
-    "A ticket is {n} {items}. Some are here.",
-    "Bring the rest! The ticket costs {n} {items}."
-  ],
-  "count.completeRest": [
-    "Now the rest!",
-    "Bring the rest!",
-    "And now the others!"
-  ],
-  "gate.count.requestNumeral": [
-    "See the number? The ticket costs that many {items}.",
-    "A ticket costs as many {items} as the number.",
-    "Bring as many {items} as the number shows."
-  ],
-  "row.hintNumbers": [
-    "Count along! Which number is missing?",
-    "Which number is missing?",
-    "Count with me! What comes next?"
-  ],
-  "row.wrongNumbers": [
-    "That doesn't fit. Count again!",
-    "Try a different number!",
-    "Not that number. Count along!"
-  ],
   "parent.skill.complete": "Completing",
   "parent.skill.numeral-set": "Digit and amount",
   "parent.skill.number-sequence": "Number order",
@@ -234,60 +159,55 @@
     "Thanks so much!",
     "Thank you, thank you!"
   ],
-  "balance.ask": [
-    "Put the same number of {items} here!",
-    "As many {items} here as over there, please!",
-    "Make it level: the same number of {items} here!"
-  ],
-  "balance.hint": [
-    "Count the ones over there. How many?",
-    "Look across. How many are there?",
-    "Let's count over there. Same number here!"
-  ],
-  "balance.wrongKind": [
-    "That doesn't go here. Only {items}!",
-    "Only {items} go in here.",
-    "Not that one. Use {items}!"
-  ],
   "parent.skill.compare-sets": "Comparing amounts",
-  "balance.askMixed": [
-    "Put here exactly what's over there!",
-    "The same as over there, please!",
-    "Look across and put the same here!"
-  ],
-  "balance.notSame": [
-    "Nearly! Look closely at what's over there.",
-    "Same number, but not the same things. Look!",
-    "Not yet. Count each kind over there!"
-  ],
   "count.request": [
-    "We need {n} {items}.",
-    "Look! We need {n} {items}.",
-    "Here: {n} {items}, please."
+    "Bring me {n} {items}, and I'll open the gate.",
+    "I'd like {n} {items}. Then the gate opens.",
+    "Just {n} {items}, and I'll open up."
   ],
   "count.requestOne": [
-    "We need {item}.",
-    "Look! We need {item}.",
-    "Here: {item}, please."
-  ],
-  "count.want": [
-    "We need {n} {items}.",
-    "It's {n} {items}.",
-    "{n} {items}, look!"
-  ],
-  "count.wantOne": [
-    "We need {item}.",
-    "It's {item}.",
-    "{item}, look!"
-  ],
-  "count.requestComplete": [
-    "We need {n} {items}. Some are here.",
-    "{n} {items}, please. Bring the rest!",
-    "Bring the rest! We need {n} {items}."
+    "Bring me {item}, and I'll open the gate.",
+    "I'd like {item}. Then the gate opens.",
+    "Just {item}, and I'll open up."
   ],
   "count.requestNumeral": [
-    "See the number? That many {items}.",
-    "As many {items} as the number shows!",
-    "The number says how many {items}."
+    "Bring me as many {items} as the number shows.",
+    "Look at the number! That many {items}, please.",
+    "The number says how many {items} I want."
+  ],
+  "count.hungry": [
+    "I'm hungry!",
+    "My tummy is rumbling!",
+    "I'm so hungry!"
+  ],
+  "count.tooMany": [
+    "I want {n} {items}. That's too many.",
+    "Too many! Just {n} {items}, please.",
+    "That's too many. Only {n} {items}."
+  ],
+  "count.tooManyOne": [
+    "I want {item}. That's too many.",
+    "Too many! Just {item}, please.",
+    "That's too many. Only {item}."
+  ],
+  "count.tooFew": [
+    "I want {n} {items}. That's too few.",
+    "Not enough! I want {n} {items}.",
+    "That's too few. Bring {n} {items}, please."
+  ],
+  "count.tooFewOne": [
+    "I want {item}. That's not enough.",
+    "Not enough! I want {item}.",
+    "That's not enough. Bring {item}, please."
+  ],
+  "count.thanks": [
+    "Thank you! Yummy!",
+    "Thanks! That's tasty!",
+    "Yum! Thank you!"
+  ],
+  "bridge.broken": [
+    "The bridge is broken. Fix it to cross!",
+    "Oh no, the bridge is broken! Let's fix it.",
+    "The bridge is broken. We need to mend it."
   ]
 }

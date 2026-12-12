@@ -29,8 +29,8 @@ this document is the plan for that file and for the task types still to be built
 
 | Place | In the repo | What it asks for |
 | --- | --- | --- |
-| **Gate (station)** | `station` | Sets and numbers: bring, give, fill or split. Each kind of task needs its own situation that makes the purpose clear (concept.md, rule 28): bringing an amount has the ticket machine; sorting, one-to-one or ordinal need their own (a shape box, chicks that each want one corn, a row of doors). A source (tree, bush) is beside it. |
-| **Bridge (obstacle)** | `bridge` | Put the missing pieces back: patterns, sequences, shapes, sizes. The missing deck is the situation; the task's pieces are the deck. No machine, no ticket. |
+| **Gate (station)** | `station` | Sets and numbers: bring, give, fill or split. Each kind of task needs its own situation that makes the purpose clear (concept.md, rule 28): bringing an amount has the hungry animal; sorting, one-to-one or ordinal need their own (a shape box, chicks that each want one corn, a row of doors). A source (tree, bush) is beside it. |
+| **Bridge (obstacle)** | `bridge` | Put the missing pieces back: patterns, sequences, shapes, sizes. The missing deck is the situation; the task's pieces are the deck. Piko says only "The bridge is broken." No animal, no machine. |
 | **Signpost (crossing)** | `signpost` (new) | One short choice that repairs the sign: digits, comparing, positions. |
 | **Route choice (map)** | the graph itself | Choosing between short and long ways. Observed, never a task. |
 
@@ -49,11 +49,11 @@ existing ones. "Source" names the items in the original list.
 | ID | Skill | Source | From age | Levels 1 / 2 / 3 | Needs | Place | In-world example |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `one-to-one` | Give each one exactly one | 2.4, 2.15 | 3–4 | 2–3 / 4–5 / up to 6, with leftovers | none | gate | Each of the hen's chicks gets one corn; is a chick left without one? |
-| `subitize` | See small sets at a glance | 2.1 | 3–4 | 1–3 / up to 4 / up to 5, dice and scattered | none | gate, signpost | The machine shows a basket of pears for a moment; the child picks the card with as many dots. |
-| `count` (exists) | Count out a set for a number | 2.3, 2.5, 2.10 | 3–4 | 1–3 / 2–5 / 3–6 without slots | `one-to-one` | gate | The machine wants 4 apples; pick them into the backpack, then put them in. (`count-collect`) |
+| `subitize` | See small sets at a glance | 2.1 | 3–4 | 1–3 / up to 4 / up to 5, dice and scattered | none | gate, signpost | The animal's bubble shows a basket of pears for a moment; the child picks the card with as many dots. |
+| `count` (exists) | Count out a set for a number | 2.3, 2.5, 2.10 | 3–4 | 1–3 / 2–5 / 3–6 without slots | `one-to-one` | gate | The hungry animal wants 4 apples; pick them into the basket and hand it over. (`count-collect`) |
 | `compare-sets` (exists) | More, fewer, the same | 2.8, 2.6 | 3–4 | very different / differ by 2 / differ by 1 or equal, spread out | `count` (until `subitize` exists) | bridge | The seesaw: the basket over there holds 3 apples; put 3 in your basket until it is level. Level 3 mixes two kinds in different numbers. (`balance`) |
 | `ordinal` (new) | First, second, third | not in the list | 4–5 | 1st–3rd / up to 5th / up to 5th, from the other end | `count` | gate | "Bring me the apple from the third tree." |
-| `match-sets` | The same amount, shown differently | 2.7, 1.15 | 4–5 | dots to objects up to 4 / up to 6 / fingers and dice up to 8 | `count`, `subitize` | gate | The machine's screen shows 5 dots; the child picks the basket with 5 plums. |
+| `match-sets` | The same amount, shown differently | 2.7, 1.15 | 4–5 | dots to objects up to 4 / up to 6 / fingers and dice up to 8 | `count`, `subitize` | gate | The animal's bubble shows 5 dots; the child picks the basket with 5 plums. |
 | `numerals` | Number word and digit | 1.1, 1.2, 1.4 | 4–5 | 1–3 / 1–5 / 1–10, with 6 and 9 | `count` | signpost | The owl says "four"; the child picks the board with 4 to put the sign back. |
 | `numeral-set` (exists) | Digit and amount | 1.14 | 4–5 | 1–3 / 1–5 / 1–10 | `numerals`, `count` | gate | Like `count`, but the screen shows the digit 6 instead of dots. (`count-numeral`) |
 | `complete` (exists) | Fill up to a given total | 2.13, 3.3 | 4–5 | tray of 4–5 / tray of 6 / ten-frame | `count` | gate | The tray has 6 places and 4 apples are on it; fill the rest. (`count-complete`) |
@@ -179,7 +179,7 @@ route) and later show them in the parent report, without changing levels:
 | 16.4 | Knows versus guesses | Very fast taps with mistakes versus calm, correct choices. |
 | 15.6, 16.2 | Compares ways, picks a plan | `route`: which way the child takes at a choice. |
 | 15.8, 16.8 | Transfers to a new situation | A skill solved cleanly in a task type the child has not seen before. |
-| 16.3, 16.6 | Watches progress, checks the result | Takes apples out of the backpack before putting them into the machine. |
+| 16.3, 16.6 | Watches progress, checks the result | Takes apples out of the basket before handing it to the animal. |
 
 ## 7. Changes to the data when this is built
 

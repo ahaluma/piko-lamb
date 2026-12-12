@@ -10,7 +10,7 @@ export { target, findTarget } from './drop.js';
  * be dropped with drop targets. On release the block finds the nearest target that contains the
  * drop point and hands it to the task's `onDrop(entry, target)` (or `null` when the thing was
  * dropped nowhere). What a drop means stays with the task: a gap checks the pattern, the
- * backpack counts, the machine takes the item.
+ * basket takes the fruit, the animal takes the basket.
  *
  * The block keeps the shared rules in one place:
  * - nothing moves while the task is busy, solved or not active yet,
@@ -24,12 +24,13 @@ export { target, findTarget } from './drop.js';
  *   lift     scale while held (1 = no lift)
  *   canDrag  (entry) => false keeps this thing in place
  *   onStart  (entry) => called after a grab that is allowed
+ *   onMove   (entry) => called while it is dragged (for things that go along, like the fruit in a basket)
  *   targets  (entry) => the drop targets right now, see `target`
  *   onDrop   (entry, target | null) => what the drop means
  */
 export const MIN_HIT = 44;
 
-export function draggable(view, obj, entry, { radius = MIN_HIT, lift = 1, canDrag = () => true, onStart, targets = () => [], onDrop }) {
+export function draggable(view, obj, entry, { radius = MIN_HIT, lift = 1, canDrag = () => true, onStart, onMove, targets = () => [], onDrop }) {
   makeHit(obj, Math.max(MIN_HIT, radius), { draggable: true });
   entry.obj = obj;
   entry.dragging = false;
@@ -41,7 +42,11 @@ export function draggable(view, obj, entry, { radius = MIN_HIT, lift = 1, canDra
     if (lift !== 1) view.scene.tweens.add({ targets: obj, scale: lift, duration: 100 });
     onStart?.(entry);
   });
-  obj.on('drag', (_p, x, y) => entry.dragging && obj.setPosition(x, y));
+  obj.on('drag', (_p, x, y) => {
+    if (!entry.dragging) return;
+    obj.setPosition(x, y);
+    onMove?.(entry);
+  });
   obj.on('dragend', () => {
     if (!entry.dragging) return;
     entry.dragging = false;

@@ -1,22 +1,23 @@
 import { TaskView } from '../TaskView.js';
 import { patternRow } from './logic.js';
-import { drawToken, wiggle, pulse, ring } from '../../view/draw.js';
+import { drawToken, wiggle, pulse, ring, dragHand } from '../../view/draw.js';
+import { highlight } from '../../view/highlight.js';
 import { draggable, target } from '../../view/drag.js';
 import { sfx } from '../../core/sfx.js';
 
-const LINES = { ask: 'row.ask', hint: 'row.hint', wrong: 'row.wrong' };
 const PLANK = 62;
 const PILE = 88;
 
 /**
- * Pattern row, scene view: a row of planks on the ground with some planks missing. The child
- * drags the plank that continues the pattern into each gap. Plays at any place.
+ * Pattern row, scene view: the bridge's deck with some planks missing. The child drags the plank
+ * that continues the pattern into each gap. No words: the bridge's line says it is broken, the
+ * gaps and the pile show what to do. A plank that does not fit wobbles and falls back.
+ * Help (after a pause or mistakes): Piko shows the gap and the planks, then the rhythm.
  */
 export class PatternRowView extends TaskView {
   constructor(scene, ctx) {
     super(scene, ctx);
     const { W, H, area } = this;
-    this.lines = { ...LINES, ...this.constructor.lines };
     this.filled = new Set(ctx.progress?.filled ?? []);
     this.choices = [...this.params.choices];
     // The row is the deck of the bridge (the place's fixture): its planks lie over the river, the
@@ -106,7 +107,6 @@ export class PatternRowView extends TaskView {
     } else {
       // Doesn't fit: it wobbles in the gap and falls back. Visible, not punished.
       this.mistake();
-      this.say(this.lines.wrong, { point: () => this.pointPile() });
       sfx.boing();
       const p = this.spots[gap];
       this.scene.tweens.add({
@@ -156,7 +156,7 @@ export class PatternRowView extends TaskView {
     if (!this.openGaps().length) this.succeed();
   }
 
-  /** Solved: a little wave runs over the finished row. No line here; the place says thank you (rule 6). */
+  /** Solved: a little wave runs over the finished row. No words (rule 6). */
   succeed() {
     this.solved = true;
     this.busy = true;
@@ -175,16 +175,10 @@ export class PatternRowView extends TaskView {
 
   // ---------- flow ----------
 
+  /** The planks to choose from appear. Nothing is said, nothing is shown first. */
   async intro() {
-    this.say(this.lines.ask, { point: () => this.pointGaps(2) });
-    await this.wait(2400);
     this.buildPile();
     await this.wait(500);
-  }
-
-  activate() {
-    super.activate();
-    this.rhythm(Math.min(this.params.unit.length * 2, this.params.sequence.length));
   }
 
   /** Planks hop one after another, so the rhythm of the pattern becomes visible. */
@@ -208,17 +202,26 @@ export class PatternRowView extends TaskView {
   help(level) {
     if (this.solved || this.busy) return;
     if (level === 1) {
-      this.say(this.lines.hint, { point: () => this.pointGaps(1) });
-      this.rhythm(this.params.unit.length * 2);
+      this.showNextStep();
     } else if (level === 2) {
       // Simplify: fewer choices (at most one plank that doesn't fit).
       const needed = [...new Set(this.openGaps().map((g) => this.params.sequence[g]))];
       const others = this.choices.filter((c) => !needed.includes(c));
       this.choices = [...needed, ...others.slice(0, needed.length > 1 ? 0 : 1)].sort(() => 0.5 - Math.random());
       this.buildPile();
+      this.rhythm(this.params.unit.length * 2);
     } else if (level === 3) {
       this.demonstrate();
     }
+  }
+
+  /** Piko shows where a plank goes: the gap and the planks glow, and his hand drags from the pile to the gap. Never which plank. */
+  showNextStep() {
+    const gap = this.openGaps()[0];
+    if (gap === undefined) return;
+    this.ctx.piko?.hop?.();
+    highlight(this.scene, () => [...this.pointGaps(1), ...this.pointPile()]);
+    dragHand(this.scene, this.pileCenter, this.spots[gap]);
   }
 
   /** Piko shows it: the whole rhythm, then he puts the right plank into the first gap. */
