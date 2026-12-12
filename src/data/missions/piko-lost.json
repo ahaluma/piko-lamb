@@ -11,7 +11,8 @@
     "actor": "parents"
   },
   "difficulty": {
-    "hard": 0,
+    "station": 0,
+    "stretch": 1,
     "easy": -1
   },
   "startByAge": {

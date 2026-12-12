@@ -106,6 +106,8 @@ Help is given in stages and works without text:
 3. **Demonstrate:** Piko shows the solution step by step and the child copies it, for example counting while pointing.
 4. **Avoid:** because there are several paths, the child can take another one. The hard task comes back later in an easier form.
 
+**Failing is allowed where there is another way.** As long as a place has a way around it, Piko helps (levels 1 and 2) but never gives away the answer: after simplify comes avoid, and the child tries the other way. Only where no other way is left does Piko show the solution (level 3), so the child always gets home.
+
 A mistake is never punished; its outcome is simply visible (for example, the train doesn't fit). In the background the game records where the child needed help and adapts the next tasks.
 
 ## 9. World model
@@ -132,9 +134,9 @@ A mission is one round, for example "Piko got lost". It has:
 The graph is generated for every round from the learner model. It is a chain of segments:
 
 - **station:** a gate on the way, with a source (tree, bush) beside it.
-- **choice:** a crossing with a signpost. The **short route** has fewer places and a task at the child's level (a bridge or a gate right on the way). The **detour** goes out to one side, has at least two places more, and an easier task. Both meet again at a junction.
+- **choice:** a crossing with a signpost. The **short route** has fewer places and one task that stretches the child: a little harder than their level, or a skill they have not met yet (a bridge or a gate right on the way). Failing it is allowed. The **detour** goes out to one side, has at least two places more, and costs one task more: two easier tasks, preferably skills the child already knows. Both meet again at a junction. A station with no way around stays at the child's level.
 
-A growth table in the mission template (data) says which segments a round has, by finished rounds: one station, then one choice, then two or three segments. Older children start bigger (`startByAge`): up to 4 years one obstacle, at 5 two, from 6 three; from there the round grows with the finished rounds. If the child needed a lot of help in the last tasks, the next round is one step smaller. Each generated round is checked (short route has fewer places and is shorter, its task is not easier than the detour's, places keep their distance, paths don't cross, rivers only cross their own bridge); a round that fails is generated again.
+**Size of a round = the least number of tasks on the way home.** How complex a round is, is not the network itself but the number of tasks the child must solve on the shortest way to the goal (`minTasks`). Every segment adds one: a station one, a choice one on its short route (its detour costs two). A growth table in the mission template (data) says which segments a round has, by finished rounds: one station, then one choice, then two or three segments. Older children start bigger (`startByAge`): up to 4 years one task on the shortest way, at 5 two, from 6 three; from there the round grows with the finished rounds. If the child needed a lot of help in the last tasks, the next round is one step smaller. Each generated round is checked (short route has fewer places, is shorter and costs fewer tasks, its task is not easier than the detour's, the round has exactly its size in tasks on the shortest way, places keep their distance, paths don't cross, rivers only cross their own bridge); a round that fails is generated again.
 
 ### Graph
 
@@ -158,7 +160,7 @@ An edge connects two nodes. Edge types:
 
 Every edge has a length, so there are short, hard routes and long, easy detours. Edges can be walked in both directions and stay open once solved.
 
-"Short" means fewer nodes, not just a path that looks shorter on screen. A route with a hard task has fewer nodes (fewer stops and tasks) to the goal than the detour around it. The detour has more nodes, each with easier tasks or none. The generator must keep this rule: for every hard task, the route through it has fewer nodes than the easier alternative.
+"Short" means fewer nodes and fewer tasks, not just a path that looks shorter on screen. A route with a hard task has fewer nodes and fewer tasks to the goal than the detour around it. The detour has more nodes and more tasks, each easier. The generator must keep this rule: for every hard task, the route through it has fewer nodes and fewer tasks than the easier alternative, so the child's choice of route really changes how many tasks they solve.
 
 ### Task
 
@@ -242,15 +244,20 @@ names start with the rule number); the other rules are checked by playing.
 **Help**
 
 13. **Help levels:** first a hint without words, then simplify or count along, then Piko splits
-    up, takes over a part or shows it, and finally he shows the detour. *(Tests: `help.test.js`.)*
+    up, takes over a part or shows it, and finally he shows the detour. Where another way exists,
+    Piko never gives away the answer: after simplify he shows the detour, and failing is allowed.
+    Only where no other way is left does he show the solution. A failed stretch task costs no
+    level. *(Tests: `help.test.js`, `learner.test.js`.)*
 14. **Every item is counted exactly once, never twice.** Piko counts while the child picks; when
     the apples go into the machine, no number is said again. *(Test: counting happens in the
     pick step, putting in says no number.)*
 
 **Route and generator**
 
-15. **The hard route has fewer places than the easy detour.** The generator checks this for every
-    round. *(Tests: `generator.test.js`.)*
+15. **The hard route has fewer places and fewer tasks than the easy detour.** The short route
+    has one task that stretches the child (a little harder, or a new skill); the detour has one
+    task more, each easier. The round's size is the number of tasks on the shortest way. The
+    generator checks this for every round. *(Tests: `generator.test.js`.)*
 16. **Opened places and ways stay open, and the child can go back.** *(Tests: `graph.test.js`,
     edges work in both directions; here: a solved task stays solved.)*
 17. **The result goes into the learner model:** solved, solved with help, or avoided.
@@ -320,6 +327,16 @@ names start with the rule number); the other rules are checked by playing.
 - **Arbitrary task types:** we start with early math for young children. New kinds, such as arithmetic problems or other subjects, are added as new task types without changing the core.
 - **Multiple languages:** German, English and Nepali so far. All texts and voice recordings live in language files.
 - **Data, not code:** missions, tasks and skills are described as data, not hard-coded.
+
+### Planned: split a complex task into a sub-network (not built yet)
+
+Later, a complex task on the short route can be broken into smaller sub-tasks, and the detour around it becomes an equal **sub-network** made of those sub-tasks instead of unrelated easy tasks.
+
+- **Example:** the short route asks for "make 7 from 4 and 3" in one step at a bridge. The sub-network around it asks for the parts one after another: count 4, count 3, then put them together. Solved together, the sub-tasks train the same skill as the complex task.
+- **Equal, not easier in content:** the sub-network leads to the same goal and covers the same skill. It costs more tasks (rule 15 still holds: more places, more tasks), but each one is a smaller step the child can manage.
+- **Data:** a task type can declare how it splits (`split(params)` returning a list of sub-tasks with their own task types and params). The generator then builds a sub-network from that list in place of the plain detour of a choice, so places, tasks and the graph stay swappable parts.
+- **Learning:** solving the sub-network counts for the sub-skills and, at a lower weight, for the complex skill, so the child can try the complex task next time.
+- **Help:** the same rule applies. While the other route is open, Piko does not give the answer away on either route.
 
 ## 12. Plan
 

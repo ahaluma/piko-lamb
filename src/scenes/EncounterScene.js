@@ -88,6 +88,7 @@ export class EncounterScene extends Phaser.Scene {
     });
 
     this.ladder = new HelpLadder({
+      canFail: !!d.hasDetour,
       onLevel: (level) => {
         this.maxHelp = Math.max(this.maxHelp, level);
         if (level < HELP.AVOID) this.view.help(level);

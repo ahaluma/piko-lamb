@@ -28,6 +28,8 @@ export function levelOf(learner, skill) {
  * Records the outcome of one task.
  * - solved without help or mistakes twice in a row: level up
  * - needed a demonstration (help level 3+) or was abandoned with help: level down
+ * - a stretch task (harder than the child's level): solved cleanly, level up to it; failed or
+ *   avoided, no change
  */
 export function recordTask(learner, skills, { skill, taskType, solved, mistakes = 0, maxHelp = 0, difficulty }) {
   const s = learner.skills[skill];
@@ -35,7 +37,12 @@ export function recordTask(learner, skills, { skill, taskType, solved, mistakes 
   s.attempts += 1;
   if (solved) s.successes += 1;
 
-  if (solved && mistakes === 0 && maxHelp === 0) {
+  if (difficulty != null && difficulty > s.level) {
+    // A stretch task (the short route): solved cleanly, the child is at that level now;
+    // otherwise nothing is lost, failing a stretch is allowed.
+    if (solved && mistakes === 0 && maxHelp === 0) s.level = Math.min(maxLevel, difficulty);
+    s.streak = 0;
+  } else if (solved && mistakes === 0 && maxHelp === 0) {
     s.streak += 1;
     if (s.streak >= 2) {
       s.level = Math.min(maxLevel, s.level + 1);
