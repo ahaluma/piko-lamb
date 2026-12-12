@@ -156,14 +156,14 @@
   ],
   "parent.skill.compare-sets": "Mengen vergleichen",
   "count.request": [
-    "Bring mir {n} {items}, dann öffne ich.",
-    "Ich möchte {n} {items}. Dann geht das Tor auf.",
-    "Für {n} {items} mache ich das Tor auf."
+    "Bring mir {n} {items}, dann lass ich dich durch.",
+    "Ich möchte {n} {items}. Dann mache ich Platz.",
+    "Für {n} {items} gehe ich aus dem Weg."
   ],
   "count.requestOne": [
-    "Bring mir {item}, dann öffne ich.",
-    "Ich möchte {item}. Dann geht das Tor auf.",
-    "Für {item} mache ich das Tor auf."
+    "Bring mir {item}, dann lass ich dich durch.",
+    "Ich möchte {item}. Dann mache ich Platz.",
+    "Für {item} gehe ich aus dem Weg."
   ],
   "count.requestNumeral": [
     "Bring mir so viele {items}, wie die Zahl zeigt.",

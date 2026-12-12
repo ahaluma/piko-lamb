@@ -2,7 +2,7 @@ import config from '../../data/tasks/count-collect.json';
 import completeConfig from '../../data/tasks/count-complete.json';
 import numeralConfig from '../../data/tasks/count-numeral.json';
 
-/** Checks a hand-over. Returns 'ok', 'more' or 'less'. */
+/** Checks what lies on the plate. Returns 'ok', 'more' or 'less'. */
 function check(params, given) {
   if (given === params.count) return 'ok';
   return given < params.count ? 'more' : 'less';
@@ -10,14 +10,15 @@ function check(params, given) {
 
 /**
  * Count and collect: the hungry animal wants N items from the source that grows nearby.
- * Level 1-3: the tray has numbered slots, so the child sees when it is right.
- * Without slots, the child counts alone; the animal takes the basket only with exactly N.
+ * Level 1-3: the plate has numbered places, so the child sees when it is right.
+ * Without slots, the child counts alone; the bear eats only exactly N.
  */
 export const countCollect = {
   id: 'count-collect',
   skills: ['count'],
   attachTo: ['station'],
-  fixtures: ['animal'], // played on the place's hungry animal (see PlaceView.fixture)
+  obstacles: ['animal'], // played on the place's hungry animal (see PlaceView.obstacle)
+  checks: 'settle', // the bear looks once the child stops (view/settle.js, concept rule 29)
   needsSource: true,
   lines: { ask: ['count.request', 'count.requestOne'], other: ['count.hungry', 'count.tooMany', 'count.tooManyOne', 'count.tooFew', 'count.tooFewOne', 'count.thanks'] },
   generate({ difficulty, rng, region }) {
@@ -29,14 +30,15 @@ export const countCollect = {
 };
 
 /**
- * Complete (fill up to a total): some items already lie on the tray, the child brings the rest.
- * The ones on the tray are counted first, so the child can count on from there.
+ * Complete (fill up to a total): some items already lie on the plate, the child brings the rest.
+ * The ones on the plate are counted first, so the child can count on from there.
  */
 export const countComplete = {
   id: 'count-complete',
   skills: ['complete'],
   attachTo: ['station'],
-  fixtures: ['animal'], // played on the place's hungry animal (see PlaceView.fixture)
+  obstacles: ['animal'], // played on the place's hungry animal (see PlaceView.obstacle)
+  checks: 'settle', // the bear looks once the child stops (view/settle.js, concept rule 29)
   needsSource: true,
   lines: { ask: ['count.request', 'count.requestOne'], other: ['count.hungry', 'count.tooMany', 'count.tooManyOne', 'count.tooFew', 'count.tooFewOne', 'count.thanks'] },
   generate({ difficulty, rng, region }) {
@@ -49,14 +51,15 @@ export const countComplete = {
 };
 
 /**
- * Digit and amount: like count-collect, but the helper's sign shows the digit instead of dots.
- * On level 1 the helper also says the number; later the child has to read the digit.
+ * Digit and amount: like count-collect, but the bear's bubble shows the digit.
+ * On level 1 the bear also says the number; later the child has to read the digit.
  */
 export const countNumeral = {
   id: 'count-numeral',
   skills: ['numeral-set'],
   attachTo: ['station'],
-  fixtures: ['animal'], // played on the place's hungry animal (see PlaceView.fixture)
+  obstacles: ['animal'], // played on the place's hungry animal (see PlaceView.obstacle)
+  checks: 'settle', // the bear looks once the child stops (view/settle.js, concept rule 29)
   needsSource: true,
   lines: { ask: ['count.requestNumeral', 'count.request', 'count.requestOne'], other: ['count.hungry', 'count.tooMany', 'count.tooManyOne', 'count.tooFew', 'count.tooFewOne', 'count.thanks'] },
   generate({ difficulty, rng, region }) {

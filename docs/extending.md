@@ -1,6 +1,6 @@
 # Extending Piko the Lamb
 
-This guide is for anyone who adds something to the game: a new task type, place, fixture,
+This guide is for anyone who adds something to the game: a new task type, place, obstacle,
 region, mission, skill or language. It has three parts:
 
 1. **General rules** that hold for every extension, now and later.
@@ -18,10 +18,40 @@ If the two ever disagree, the concept wins, and this guide must be fixed.
 These are not suggestions. Most of them are checked by `test/rules.test.js`; the rest are
 checked by playing (see the checklist in part 4).
 
+### 1.0 The obstacle is the task (the core rule)
+
+At every node and every edge the child solves a task, and only then may they go on. Every
+place follows the same pattern (concept section 3, "The obstacle is the task", and rule 29):
+
+1. **One obstacle visibly blocks the way** (a river without a deck, a bear sitting in a pass).
+   Never an obstacle *and* a separate task next to it (a gate plus an animal that opens it).
+2. **The obstacle shows by itself what it needs** (gaps, a thought bubble, a crooked seesaw).
+3. **The material lies right beside it, and the child puts it straight in.** No carrier in
+   between and no walking: the child drags a piece to where it belongs.
+4. **The obstacle reacts with its body, never with "wrong"** (a plank falls back, the seesaw
+   tilts, what has no partner wiggles). The mistake is reported to `ctx.onMistake`.
+5. **Solved, the obstacle becomes the way** (the bridge holds, the bear trots off), and the
+   child and Piko walk through by themselves.
+
+**When the obstacle looks:** every task names one of three ways in its logic (`checks`):
+
+| `checks` | When | Example | Use it when |
+|----------|------|---------|-------------|
+| `piece` | every piece, the moment it is put in | pattern and number bridge | each piece is right or wrong on its own |
+| `live` | all the time, the obstacle shows its state | seesaw | the state can be shown without giving the answer away |
+| `settle` | once the child stops (`src/view/settle.js`) | the bear's plate | an amount: the child must decide when it is enough |
+
+With `settle`, a grab cancels the wait and each change starts it again, so a child who is still
+busy is never interrupted; nothing stops them at the right number.
+
+**Several tasks at one place (later):** several parts of one obstacle (two broken stretches of
+a bridge, two locks on a door), each a task in the same pattern; the way opens when all are
+solved.
+
 ### 1.1 The situation explains the task
 
 - **Math is solved for a purpose.** Every task needs a visible situation that makes the math
-  necessary: a hungry animal that wants five apples, a bridge with a gap in its deck, a
+  necessary: a hungry bear in the way that wants five apples, a bridge with a gap in its deck, a
   seesaw that must be level to cross. The child never solves math "because the game asks".
   (concept rule 28)
 - **The situation fits the kind of math, and the child's world.** A counting need (a hungry
@@ -36,20 +66,20 @@ checked by playing (see the checklist in part 4).
   3. Why does exactly this math remove the obstacle?
   4. How does the child see, without words, that it worked?
   If one answer is missing or needs a sentence of explanation, the situation is not ready.
-- **One problem per scene.** A place has exactly one fixture (its broken part or its need),
+- **One problem per scene.** A place has exactly one obstacle (its broken part or its need),
   and the task is played on it. Never put two needs side by side (a hungry animal *and* a
   broken bridge). (concept rule 28, §4a)
 - **No helpers who explain.** No guards, no helpers. The place explains itself. A creature
   may *be* the need (the hungry animal): it says what it wants, how it feels ("I'm hungry!",
   "Thank you!") and whether the amount is too many or too few, but never how to get it.
   (concept rules 1, 26)
-- **No help at the start.** At most one short line when the child arrives (the fixture's wish,
+- **No help at the start.** At most one short line when the child arrives (the obstacle's wish,
   or the place's `line` such as "The bridge is broken."). No instructions, no hand, nobody
   counts along. Help comes only after a pause or mistakes: first Piko's hand and a glow
   without words (`showNextStep()`), counting aloud only later. Piko's hand shows the next
   action, never the answer. (concept rules 13, 14, 19, 26)
-- **What the child needs lies visibly nearby,** in the same scene (the tree for the apples,
-  the planks next to the bridge). (concept rule 3)
+- **What the child needs lies right beside the obstacle,** in the same scene (the tree next to
+  the bear, the planks right above the bridge). (concept rules 3 and 29)
 
 ### 1.2 Language and speech
 
@@ -72,8 +102,9 @@ checked by playing (see the checklist in part 4).
   drag handler.
 - Put the pieces to choose from close to where they go (on a bridge, right above the deck), so a
   drag is short and the link between piece and place is visible.
-- Something the child carries (like the basket) can be dragged straight to where it goes; the
-  walk there happens by itself. A tap on the destination walks there too.
+- Nothing to carry and no walking inside a scene: the piece goes straight from where it lies
+  to the obstacle. Accept a drop on the obstacle itself too (dropped on the bear, the apple
+  lands on its plate), because that is what small children try. (rule 29)
 - The child does the task alone. A mistake must be *possible* and is reported to
   `ctx.onMistake`. A task that cannot be done wrong measures nothing.
 - No "wrong" said aloud, no points, no stars. On success Piko says nothing: the place rewards
@@ -85,7 +116,7 @@ checked by playing (see the checklist in part 4).
 
 - The help ladder is: hint (Piko's hand shows *where*), Piko's try, emergency solution, avoid.
   (rule 13, concept §8)
-- **Piko knows where, not the math.** His hand always shows the right place (tree, basket,
+- **Piko knows where, not the math.** His hand always shows the right place (tree, plate,
   gap, pieces). His own try at the math (`pikoTry()`, help level 2) is a guess from
   `src/core/piko.js` (`guessAmount`, `guessChoice`): right only about half the time. A wrong try
   of Piko's is not the child's mistake; the child checks and corrects it.
@@ -97,7 +128,7 @@ checked by playing (see the checklist in part 4).
 
 ### 1.5 Architecture
 
-- **Everything is a swappable component.** Place, fixture, task, region, mission, language,
+- **Everything is a swappable component.** Place, obstacle, task, region, mission, language,
   graphics and voice can each be replaced without touching the others. The core (graph,
   generator, learner model, help ladder) does not change for a new task or place.
 - **Data, not code,** wherever possible: difficulty tables, places, regions, missions and
@@ -114,9 +145,10 @@ checked by playing (see the checklist in part 4).
 
 | Block | Where | What it gives you |
 |-------|-------|-------------------|
-| `PlaceView` | `src/places/PlaceView.js` | Base class of every place: `area()`, `fixture()`, `animal()`, `deck()`, `sayLine()`, `pikoSpot()`, `exitSpot()`, `exitPath()`, `wait()`, `tween()` |
+| `PlaceView` | `src/places/PlaceView.js` | Base class of every place: `area()`, `obstacle()`, `animal()`, `deck()`, `sayLine()`, `pikoSpot()`, `exitSpot()`, `exitPath()`, `wait()`, `tween()` |
 | `TaskView` | `src/tasks/TaskView.js` | Base class of every task view: `say(key, { point })`, the help hooks, the report callbacks |
-| Hungry animal | `src/view/animal.js` | A creature that is the need: thought bubble, its own voice (`say`), `refuse`, `bite`, `happy`, `takePoint` |
+| Hungry animal | `src/view/animal.js` | A creature that is the obstacle: thought bubble, its own voice (`say`), `refuse`, `bite`, `happy`, `plate()` (where its plate lies), `bodyPoint()` (a drop on it means its plate) |
+| Settle | `src/view/settle.js` | `settle(scene, fn)`: `arm()` after each change, `cancel()` on a grab; `fn` runs once the child stopped (`checks: 'settle'`) |
 | Drag block | `src/view/drag.js`, `src/view/drop.js` | `draggable(view, obj, entry, { radius, lift, canDrag, onStart, onMove, targets, onDrop })`, `target.circle`, `target.box`, `findTarget` |
 | Highlight | `src/view/highlight.js` | Glow on the things a line is about |
 | Piko's hand | `src/view/draw.js` | `tapHand`, `dragHand`: show the next step, never the answer |
@@ -140,16 +172,17 @@ under `src/view/` (or `src/core/` for logic) instead of copying code between par
 A task type is the math part of a scene. It lives in `src/tasks/<id>/`.
 
 **First, on paper:** the situation. Answer the four check questions (1.1). Decide which
-place and which fixture it is played on. If no existing fixture fits the kind of math, you
-need a new fixture (3.3) or a new place (3.2) first.
+place and which obstacle it is played on. If no existing obstacle fits the kind of math, you
+need a new obstacle (3.3) or a new place (3.2) first.
 
 **Individual work:**
 
-- `logic.js` exports `{ id, skills, attachTo, fixtures, generate, check, lines, needsSource }`:
+- `logic.js` exports `{ id, skills, attachTo, obstacles, checks, generate, check, lines, needsSource }`:
   - `skills`: the skill(s) it trains, from `src/data/skills.json`.
   - `attachTo`: the graph slots it can be played at (`station`, `bridge`).
-  - `fixtures`: the fixture kinds it is played on (`animal`, `deck`). Every place in
+  - `obstacles`: the obstacle kinds it is played on (`animal`, `deck`). Every place in
     `attachTo` must have one of them (a test checks this).
+  - `checks`: when the obstacle looks: `piece`, `live` or `settle` (1.0).
   - `generate({ difficulty, rng, region })`: plain, serialisable params.
   - `check(params, given)`: pure.
   - `lines`: the keys said for it (`ask`, `other`); empty for a wordless task.
@@ -157,9 +190,9 @@ need a new fixture (3.3) or a new place (3.2) first.
 - `src/data/tasks/<id>.json`: the difficulty table, levels 1 and up. Level 1 must be easy
   enough for a child who meets the skill for the first time.
 - `view.js`, a subclass of `TaskView`:
-  - sets itself up on the fixture (`ctx.animal` or `ctx.deck`), never draws a second need;
+  - sets itself up on the obstacle (`ctx.animal` or `ctx.deck`), never draws a second need;
   - draws only its own props inside `ctx.area`;
-  - `intro()`: at most the fixture's one wish, with `point`; no hand, no counting;
+  - `intro()`: at most the obstacle's one wish, with `point`; no hand, no counting;
   - `activate()`: makes things tappable or draggable through the drag block, and shows nothing;
   - `showNextStep()`: Piko's hand for the next action (help level 1, always right);
   - `pikoTry()`: Piko's own go at the math with his guess from `core/piko.js` (help level 2);
@@ -174,32 +207,36 @@ need a new fixture (3.3) or a new place (3.2) first.
 
 ### 3.2 New place
 
-A place is the scene around a task: its structure, its one fixture, its reward and its way
+A place is the scene around a task: its structure, its one obstacle, its reward and its way
 out. It lives in `src/places/<id>/`.
 
-**First, on paper:** what is the place's own reason to exist (a gate that blocks a path, a
-bridge over a river)? Which fixture does it carry? Which task kinds fit that fixture?
+**First, on paper:** what blocks the way here (a bear sitting in a pass, a river without a
+deck)? That is its obstacle, and the obstacle is the task (1.0). Which task kinds fit it?
 
 **Individual work:**
 
-- `src/data/places/<id>.json`: `id`, `slot` (`station` or `bridge`), `fixture`, `river`
+- `src/data/places/<id>.json`: `id`, `slot` (`station` or `bridge`), `obstacle`, `river`
   (or `null`), and `line` (optional: its one short line, such as `bridge.broken`).
 - `view.js`, a subclass of `PlaceView`:
-  - draws the structure (gate, bridge) and nothing that belongs to a task;
-  - implements its fixture method (`animal()` for an animal, `deck()` for a deck);
+  - draws the structure around the obstacle (the rocks of the pass, the bridge's posts) and
+    nothing that belongs to a task; no second barrier (like a gate) behind the obstacle;
+  - implements its obstacle method (`animal()` for an animal, `deck()` for a deck);
   - its one short line `line` in the data, said with `sayLine(point)` in `intro()`, if the
     situation needs naming;
-  - `intro`, the silent reward (sound, opened way), `pikoSpot`, `exitPath`, `atExitPoint`.
-- `marker.js`: how the place looks on the map: only its structure, closed or open, drawn in one
-  piece at its node. Never the fixture or the task (concept rule 28).
+  - `intro`, the silent reward (the obstacle becomes the way: the bear trots off, the bridge
+    holds), `pikoSpot`, `exitPath` (through where the obstacle was), `atExitPoint`.
+- `marker.js`: how the place looks on the map: the obstacle, blocking or gone (the bear in its
+  pass, a broken bridge), drawn at its node. Never the task (no tree, fruit or amount; concept
+  rules 28 and 29).
 - Registration in `src/core/places.js`, in `PLACE_VIEWS` and `PLACE_MARKERS` in
   `src/places/index.js`.
-- Tests: list it in `test/rules.test.js` (one fixture, matching tasks exist).
+- Tests: list it in `test/rules.test.js` (one obstacle, matching tasks exist).
 - A row in the place table in `skills.md`, notes in `src/places/README.md`.
 
-### 3.3 New fixture kind
+### 3.3 New obstacle kind
 
-A fixture is the visible need a task is played on (today: `animal`, `deck`). Add one when a
+An obstacle is what blocks the way and shows what it needs; the task is played on it (today:
+`animal`, the bear in the pass; `deck`, the missing deck of a bridge). Add one when a
 new kind of math needs a new kind of situation (for example a scale, a door with a number
 lock, a fence with gaps).
 
@@ -207,9 +244,9 @@ lock, a fence with gaps).
 
 - A method on `PlaceView` that returns it (like `animal()` or `deck()`),
   plus a drawing block under `src/view/` if more than one place will use it.
-- The fixture name in the place data and in the `fixtures` of the tasks that use it.
+- The obstacle name in the place data and in the `obstacles` of the tasks that use it.
 - A row in concept §4a and in the task/place/situation table of concept rule 28.
-- Tests for the place/task/fixture match.
+- Tests for the place/task/obstacle match.
 
 ### 3.4 New region
 
@@ -247,7 +284,10 @@ A region gives the look and the source items (apples in the meadow, berries in t
 ## 4. Checklist before a pull request
 
 - [ ] The four check questions are answered, with the sound off.
-- [ ] One problem per scene: the place shows one fixture, the task is played on it.
+- [ ] The obstacle is the task: it blocks the way, shows what it needs, takes the pieces
+      straight in (no carrier, no walking), reacts with its body, and becomes the way.
+- [ ] The task names `checks` (`piece`, `live` or `settle`).
+- [ ] One problem per scene: the place shows one obstacle, the task is played on it.
 - [ ] No helper explains; a creature that is the need only says what it wants.
 - [ ] No help at the start: at most one short line, no hand, nobody counts along. Piko's hand
       comes only after a pause or mistakes and shows the next step, not the answer.

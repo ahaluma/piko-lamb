@@ -22,7 +22,7 @@ export class BalanceView extends TaskView {
   constructor(scene, ctx) {
     super(scene, ctx);
     const { W, H, area } = this;
-    // The seesaw is the bridge (the place's fixture): it spans the river, the child's basket on the
+    // The seesaw is the bridge (the place's obstacle): it spans the river, the child's basket on the
     // near bank (left), the basket with the things that stay on the far bank. Level, it can be
     // walked over. Without a deck it stands in the free area, the child's basket towards the child.
     const deck = ctx.deck;

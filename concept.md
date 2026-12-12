@@ -14,7 +14,7 @@ Piko the Lamb is a browser game that helps children aged 3 to 6 build a deeper u
 
 Piko the lamb cheerfully wanders off, and the child brings him back to his parents. Every round is short, with a new path network and a new region.
 
-**Places that explain themselves:** there are no helpers who explain. Every task needs a visible reason, and the place provides it (rule 28). A place shows by itself what it needs, each in its own way: in front of a gate sits a hungry animal that wants fruit, at a broken bridge the deck over the river is missing. At the start there is only one short line: the animal says what it wants ("I'm hungry! Bring me five apples, and I'll open the gate."), or Piko says "The bridge is broken. Fix it to cross!". Nothing else: no instructions, no counting along, no hand. The child does the task alone, so wrong answers are possible and are counted; Piko only helps when the child is inactive for a while or gets stuck (section 8). **One problem per scene:** every place has exactly one need, and the task is played on it: the fruit goes to the gate's hungry animal, the planks of a pattern are the bridge's deck, a seesaw is the bridge itself. Solving the task is what opens the way. All spoken lines have several equivalent variants, one is picked at random, so a round sounds a little different every day.
+**Places that explain themselves:** there are no helpers who explain. Every task needs a visible reason, and the place provides it (rule 28). A place shows by itself what it needs, each in its own way: in a narrow pass sits a hungry bear that wants fruit, at a broken bridge the deck over the river is missing. At the start there is only one short line: the animal says what it wants ("I'm hungry! Bring me five apples, and I'll let you through."), or Piko says "The bridge is broken. Fix it to cross!". Nothing else: no instructions, no counting along, no hand. The child does the task alone, so wrong answers are possible and are counted; Piko only helps when the child is inactive for a while or gets stuck (section 8). **One problem per scene:** every place has exactly one need, and the task is played on it: the fruit goes onto the hungry bear's plate, the planks of a pattern are the bridge's deck, a seesaw is the bridge itself. Solving the task is what opens the way. All spoken lines have several equivalent variants, one is picked at random, so a round sounds a little different every day.
 
 **The child's own character:** the child plays a small character that wears their profile picture (the chosen animal or the photo) as its head. The child taps a place, the character walks there, and Piko follows behind it, on the map and in the scenes. A guest plays the fox.
 
@@ -22,7 +22,7 @@ Piko the lamb cheerfully wanders off, and the child brings him back to his paren
 
 **End of a round:** once nothing stands between the child and the parents, the last stretch is walked by itself and Piko runs ahead to his parents, hopping. The family hops for joy and hearts fly; only a thank-you is said. The map stays, and a big round "next" button (an arrow) starts a new round on a new map. Only if the daily play time is used up does Piko get sleepy and the game returns to the start page (rules 22 and 23).
 
-Piko is also the child's friend and helper, but only when help is needed (after a pause or mistakes, section 8). **Piko knows what to do, not the math.** He knows where the tree is, where the basket is, where the hole in the bridge is and where the pieces lie, and his hand always shows that right. But at the math itself he is a child too and often wrong: when he has a go ("Let me try!"), he is right only about half the time. So his try is a proposal the child checks, never the answer. He:
+Piko is also the child's friend and helper, but only when help is needed (after a pause or mistakes, section 8). **Piko knows what to do, not the math.** He knows where the tree is, where the plate is, where the hole in the bridge is and where the pieces lie, and his hand always shows that right. But at the math itself he is a child too and often wrong: when he has a go ("Let me try!"), he is right only about half the time. So his try is a proposal the child checks, never the answer. He:
 
 - shows the next step with his hand (where the tree, the gap, the pieces are); always right,
 - has a go at the math himself, counting aloud, and is right about half the time,
@@ -32,18 +32,35 @@ Piko is also the child's friend and helper, but only when help is needed (after 
 
 ## 3. Design principles
 
-- **Tasks come from the situation.** A task is never an abstract quiz; it is part of the world (for example, the hungry animal at a gate wants three apples). See rule 28 and the reasons below.
+- **Tasks come from the situation.** A task is never an abstract quiz; it is part of the world (for example, a hungry bear sits in the way and wants three apples). See rules 28 and 29 and the reasons below.
 
 ### Why math is always solved for a purpose
 
-1. **Young children cannot read the task, so the situation must explain it.** A child of 3 to 6 cannot read instructions and understands only a few spoken words. A situation they know from life (a closed gate, a hungry animal, a bridge with a hole) says *what* to do without words. The one short line only names it.
+1. **Young children cannot read the task, so the situation must explain it.** A child of 3 to 6 cannot read instructions and understands only a few spoken words. A situation they know from life (a bear sitting in the way, a bridge with a hole) says *what* to do without words. The one short line only names it.
 2. **A purpose makes the math meaningful.** Children learn numbers by using them for something: sharing, paying, building. Counting five apples *for a hungry bear* is the same skill as counting five dots, but the child knows why the number matters and when it is right. An animal that wants food makes more sense to a small child than a machine that wants fruit. This is how numbers are used in everyday life, and how early-math teaching works with young children.
-3. **The situation is the feedback.** Because the need is visible, the child sees by themselves whether it is met: the animal gives the basket back, the plank does not fit, the seesaw hangs crooked. No one has to say "right" or "wrong" (rules 4 and 5), and a mistake is just part of the situation, not a judgement.
-4. **Motivation comes from the story, not from points.** The child wants to bring Piko home, so opening the gate matters. There are no stars or scores to collect (rule 5); the open way is the reward.
+3. **The situation is the feedback.** Because the need is visible, the child sees by themselves whether it is met: the bear's bubble has an apple without a partner, the plank does not fit, the seesaw hangs crooked. No one has to say "right" or "wrong" (rules 4 and 5), and a mistake is just part of the situation, not a judgement.
+4. **Motivation comes from the story, not from points.** The child wants to bring Piko home, so getting past the bear matters. There are no stars or scores to collect (rule 5); the open way is the reward.
 5. **A real choice of route needs real obstacles.** The child can only weigh a short, harder way against a longer, easier one (section 9) if each task is an obstacle on the way, not a quiz beside it.
 6. **One clear need per scene keeps it understandable.** Two needs at once (a hungry animal and a broken bridge) leave the child guessing which one counts, and solving one would "repair" the other for no visible reason. So every scene shows exactly one need, and the task meets exactly that one (rules 1 and 28).
-- **Visible feedback.** The result is shown, not judged. For example, the animal's thought bubble shows the apples it wants, and the basket has numbered places on the lower levels, so the child can compare. The animal takes the basket only when the amount is exactly right; otherwise it says what it wants and whether it is too many or too few.
-- **No punishment, no points, no stars.** The situation itself is the reward: the gate opens, the bridge holds, Piko gets home.
+- **Visible feedback.** The result is shown, not judged. For example, the bear's thought bubble shows the apples it wants, and its plate has numbered places on the lower levels, so the child can compare. The bear eats only when the amount is exactly right; otherwise what has no partner wiggles, and it says what it wants and whether it is too many or too few.
+- **No punishment, no points, no stars.** The situation itself is the reward: the bear makes way, the bridge holds, Piko gets home.
+
+### The obstacle is the task
+
+The core idea: at every node and every edge the child solves a task (later maybe several), and only then may they go on. The most natural way to show that is to make **the obstacle itself the task**. Before, a station had two things: an obstacle (a gate) and a task next to it (a bear with a basket). The child had to link the two by themselves, which took walking back and forth and sentences. The bridge already worked better: the hole in the bridge is the task, and solving it mends the way. So every place follows one pattern (rule 29):
+
+1. **One obstacle visibly blocks the way.** A river without a deck, a bear sitting in a narrow pass, later a rock or a door with empty holes. That the way is blocked is clear without words.
+2. **The obstacle shows by itself what it needs.** Gaps in the bridge, the apples in the bear's thought bubble, a seesaw hanging crooked, holes shaped like things. The picture is the task; the line is at most a short call.
+3. **The material lies right beside it, and the child puts it straight in.** No carrier in between (like the basket before) and no walking: the child drags a piece to where it belongs. This is the move small children try anyway: they drag the apple from the tree straight to the bear.
+4. **The obstacle reacts with its body, never with "wrong".** A wrong plank falls back, the seesaw tilts, the bear's apples without a partner wiggle and it shakes its head. The child sees the mistake by themselves, and the learner model counts it.
+5. **Solved, the obstacle becomes the way.** The bridge holds, the bear gets up and trots off. The child and Piko walk through by themselves.
+
+**When the obstacle looks.** Every task names one of three ways (`checks` in its logic):
+- **per piece** (`piece`): every piece is checked the moment it is put in. Pattern and number bridges.
+- **live** (`live`): the obstacle shows its state all the time. The seesaw tilts with every thing.
+- **once the child stops** (`settle`): for an amount ("bring me five") the obstacle waits until nothing was put in or taken out for a few seconds, and only then looks (`src/view/settle.js`). This is needed so the child counts and decides by themselves when it is enough; nothing stops them at the right number. A grab cancels the wait, so a child who is still thinking is not interrupted.
+
+**Several tasks per place (later).** An obstacle can have several parts, for example a bridge with two broken stretches or a door with two locks. Each part is one task in the same pattern, and the way opens only when all of them are solved. This fits the equal sub-networks planned in section 11.
 - **As little language as possible.** See section 5.
 - **Simple start screen.** There is no growing home map, just a simple start screen.
 - **The child can go "home" at any time,** and progress is kept. Resetting progress is only possible in the parent area.
@@ -52,36 +69,36 @@ Piko is also the child's friend and helper, but only when help is needed (after 
 
 The game switches between two views.
 
-1. **Map view:** the whole map of the mission is visible, with Piko, the paths, the places and the goal (his parents). The child always sees where Piko has to go. On the map the child only taps the next place, and Piko walks there. Gates and bridges show whether they are still closed or broken. The child and Piko stop in front of a closed gate. A broken bridge opens its scene from either bank, and a tap on the bridge itself works too (rule 25).
-2. **Scene view:** when Piko reaches a place with a task (a gate with a hungry animal, a broken bridge), a separate, detailed scene opens. It shows a beautiful landscape with sky, hills, flowers, butterflies and birds, and the task is played there with large, simple elements:
-   - A scene is put together from two templates: the **place** (section 4a) and the **task**. The place draws the structure and its one need (the **fixture**: the gate's hungry animal, the bridge's missing deck); the task is played on that fixture, with its other props (the tree, the pile of planks) in a free area. So a scene always shows exactly one problem.
-   - At a gate, the child meets first a hungry animal (a bear), then the closed gate behind it. The animal says "I'm hungry! Bring me three apples, and I'll open the gate." Its thought bubble shows what it wants as the things themselves (three apples, or the digit 3 with three small apples). The basket is either empty or already holds some apples (complete). The animal takes the basket only when the amount is exactly right: it eats, says thank you, steps aside, and the gate opens. Otherwise it gives the basket back and says "I want three apples. That's too many." (or "too few").
+1. **Map view:** the whole map of the mission is visible, with Piko, the paths, the places and the goal (his parents). The child always sees where Piko has to go. On the map the child only taps the next place, and Piko walks there. Stations and bridges show their obstacle, as in the scene: a bear sitting in a pass between two rocks, or a broken bridge; once solved, the bear is gone or the bridge is whole. The child and Piko stop in front of a bear that is still there. A broken bridge opens its scene from either bank, and a tap on the bridge itself works too (rule 25).
+2. **Scene view:** when Piko reaches a place with a task (a bear sitting in the way, a broken bridge), a separate, detailed scene opens. It shows a beautiful landscape with sky, hills, flowers, butterflies and birds, and the task is played there with large, simple elements:
+   - A scene is put together from two templates: the **place** (section 4a) and the **task**. The place draws the structure and its one need (the **obstacle**: the hungry bear in the pass, the bridge's missing deck); the task is played on that obstacle, with its other props (the tree, the pile of planks) in a free area. So a scene always shows exactly one problem.
+   - At a station, a hungry bear sits in a narrow pass between two big rocks; there is no gate. The tree grows right beside it, and a plate lies in front of it. The bear says "I'm hungry! Bring me three apples, and I'll let you through." Its thought bubble shows what it wants as the things themselves (three apples, or the digit 3 with three small apples). The plate is either empty or already holds some apples (complete). The child drags apples straight from the tree onto the plate (or onto the bear). Once the child stops, the bear matches the plate to its bubble, pair by pair. Exactly right, it eats, says thank you, gets up and trots off. Otherwise what has no partner wiggles, and it says "I want three apples. That's too many." (or "too few") and waits (section 4b).
    - At a bridge, the river has posts and rails but no deck; the empty deck lights up and Piko says only "The bridge is broken. Fix it to cross!". No instructions, no counting. The task is the deck: the planks of a pattern or number row lie over the river with gaps in it, or a seesaw spans the river, the child's basket on the near bank and the other on the far bank. The planks or things to choose from wait right above the bridge, where they go. Once the task is solved, the bridge holds (a chime and a bounce), and the child and Piko walk over it. Bridges need no animal.
-   - The tasks: pick apples from the tree into the basket and hand it to the animal (count, complete, digit and amount; section 4b); drag the plank that continues a pattern of colours or numbers into each gap of the bridge's deck; put the same things, in the same number, into the child's basket of the seesaw bridge as lie in the basket over there, until it lies level (a higher level mixes two kinds in different numbers).
-   - **Help only when needed:** if the child does nothing for a while, Piko shows the next step with his hand and the things that matter glow: the tree, the basket and the animal at a gate; the gap and the planks, or the seesaw's baskets, at a bridge (section 8).
-3. **Back to the map:** once the task is solved, with or without help, Piko says nothing (only a fed animal says thank you): the place rewards with a sound and a small animation (the animal steps aside and the gate opens, the bridge bounces once), and Piko hops twice. The child and Piko walk through the open gate or over the bridge until both have left the picture, and the map comes back with the way open. There they go through the gate; after a bridge they already stand on the far bank, because they crossed it in the scene. Then they continue to where the child wanted to go (rule 24).
+   - The tasks: put apples from the tree onto the bear's plate (count, complete, digit and amount; section 4b); drag the plank that continues a pattern of colours or numbers into each gap of the bridge's deck; put the same things, in the same number, into the child's basket of the seesaw bridge as lie in the basket over there, until it lies level (a higher level mixes two kinds in different numbers).
+   - **Help only when needed:** if the child does nothing for a while, Piko shows the next step with his hand and the things that matter glow: the tree, the plate and the bear's bubble at a station; the gap and the planks, or the seesaw's baskets, at a bridge (section 8).
+3. **Back to the map:** once the task is solved, with or without help, Piko says nothing (only a fed animal says thank you): the place rewards with a sound and a small animation (the bear gets up and trots off, the bridge bounces once), and Piko hops twice. The child and Piko walk through the pass or over the bridge until both have left the picture, and the map comes back with the way open. There they go through the pass; after a bridge they already stand on the far bank, because they crossed it in the scene. Then they continue to where the child wanted to go (rule 24).
 
 If the child needs help level 4 (avoid) and another way exists, a signpost in the scene points back to the map, where the start of the other way is highlighted.
 
 ## 4a. Places and tasks are templates
 
-A scene is a **place** plus a **task**: a seesaw bridge and a pattern bridge differ only in their task. Every place has exactly one **fixture**, its broken part, and a task is played on it, so a scene never shows two problems. A task type names the fixtures it can be played on (`fixtures`): counting feeds an `animal` (gate), patterns, number rows and the seesaw make a `deck` (bridge). A new task can learn a new fixture later (for example counting planks onto a deck).
+A scene is a **place** plus a **task**: a seesaw bridge and a pattern bridge differ only in their task. Every place has exactly one **obstacle**, its broken part, and a task is played on it, so a scene never shows two problems. A task type names the obstacles it can be played on (`obstacles`): counting feeds an `animal` (the bear at a station), patterns, number rows and the seesaw make a `deck` (bridge). A new task can learn a new obstacle later (for example counting planks onto a deck).
 
-- **Place template** (`src/data/places/<id>.json` and `src/places/<id>/`): where it stands in the graph (a station node or a bridge edge), the structure in the scene and its marker on the map (`src/places/<id>/marker.js`), its fixture (`fixture` in the data; `animal()` for an animal, `deck()` for a deck), its one short line if it has one (`line`), a free area, the reward and the way out. So far: `gate` (fixture: a hungry animal; it steps aside, the gate opens) and `bridge` (fixture: the missing deck; line "The bridge is broken."; the bridge bounces, walk over it).
-- **Task** (`src/tasks/<id>/`): only the math. It is played on the place's fixture and brings its own setup: it draws its other props in the free area. It says nothing beyond the fixture's wish (the animal's "Bring me five apples"); the bridge tasks are wordless. Help (the hand, counting aloud) comes only after a pause or mistakes.
-- **Building blocks** (`src/view/`): the hungry animal with its thought bubble and its own voice (`animal.js`), the glow that shows what a line is about (`highlight.js`), drag and drop with drop targets (`drag.js`), and the drawn things (`draw.js`). New places and tasks are put together from them.
-- The generator picks the place from the mission template (station or bridge) and the task from the skill the child should practise, among the task types that fit that place's fixture.
+- **Place template** (`src/data/places/<id>.json` and `src/places/<id>/`): where it stands in the graph (a station node or a bridge edge), the structure in the scene and its marker on the map (`src/places/<id>/marker.js`), its obstacle (`obstacle` in the data; `animal()` for an animal, `deck()` for a deck), its one short line if it has one (`line`), a free area, the reward and the way out. So far: `gate`, the station (obstacle: a hungry bear in a pass between rocks; it gets up and trots off; the id stays `gate` so saved rounds still load) and `bridge` (obstacle: the missing deck; line "The bridge is broken."; the bridge bounces, walk over it).
+- **Task** (`src/tasks/<id>/`): only the math. It is played on the place's obstacle and brings its own setup: it draws its other props in the free area. It says nothing beyond the obstacle's wish (the animal's "Bring me five apples"); the bridge tasks are wordless. Help (the hand, counting aloud) comes only after a pause or mistakes.
+- **Building blocks** (`src/view/`): the hungry animal with its thought bubble and its own voice (`animal.js`), the glow that shows what a line is about (`highlight.js`), drag and drop with drop targets (`drag.js`), and the drawn things (`draw.js`), and the wait for "once the child stops" (`settle.js`). New places and tasks are put together from them.
+- The generator picks the place from the mission template (station or bridge) and the task from the skill the child should practise, among the task types that fit that place's obstacle.
 
-## 4b. Feeding the hungry animal
+## 4b. Feeding the hungry bear
 
-The count tasks (count, complete, digit and amount) are played at the gate's hungry animal. The tree stands a little away from it, so picking and handing over happen at two places:
+The count tasks (count, complete, digit and amount) are played on the bear that sits in the pass. The tree grows right beside it, and its plate lies in front of it, so picking and giving are one short drag. There is nothing to carry and no walking: small children drag the apple from the tree straight to the bear anyway, so that is the way to play.
 
-1. **Walk and pick:** the child drags the basket to the tree, or taps the tree, and walks there (Piko follows, the basket goes along), then drags apples from the tree into the basket. Nobody counts along: the child counts. Apples can also be put back on the tree.
-2. **Walk back and hand over:** the child drags the whole basket to the animal; from the tree they walk back with it and hand it over in one go. Tapping the animal walks back without handing over. The basket is either empty at the start or already holds some apples (complete: the child brings the rest).
+1. **Pick and give:** the child drags apples from the tree onto the plate, or onto the bear itself (they land on the plate). Apples can also go back onto the tree. Nobody counts along: the child counts. The plate is either empty at the start or already holds some apples (complete: the child brings the rest). On the lower levels its places are numbered, with more places than wanted.
+2. **The child stops, the bear looks:** when nothing was put on or taken off for a few seconds (rule 29, "once the child stops"), the bear matches the plate to its bubble, one apple on the plate with one in the bubble, pair after pair.
 
-**The animal checks the amount**, like a real one would: exactly right, it eats the apples, says thank you ("Thank you! Yummy!"), steps aside, and the gate opens. Not right, it shakes its head, gives the basket back and says what it wants: "I want five apples. That's too many." or "That's too few." Too few means another trip to the tree; too many means putting some back on the tree. Each refused basket is a mistake for the learner model. This is where the skill is measured.
+**The bear checks the amount**, like a real one would: exactly right, it eats the apples, says thank you ("Thank you! Yummy!"), gets up and trots off. Too few: the apples in its bubble without a partner wiggle, it growls and says "I want five apples. That's too few.", and waits for more. Too many: the apples on the plate without a place wiggle, it shakes its head and says "That's too many."; the child takes some back to the tree. Each refusal is a mistake for the learner model. This is where the skill is measured. The child sees what was missing or too much, and nobody says "wrong".
 
-**No help at the start.** Only after a pause or a mistake does Piko show the next step: his hand taps the tree, drags an apple into the basket, or drags the basket to the animal, and the bubble glows. After a refusal the hand points back to the tree. He shows the action, never the answer: how many to pick is the child's to find. Next, Piko has a go himself ("Let me try!"): he fills the basket to his own count, aloud, and is right only about half the time, so the child has to check before handing it over. Only where no other way is left does the emergency solution fill the basket right and hand it over by itself. This setup belongs to the count tasks only; other tasks bring their own.
+**No help at the start.** Only after a pause or a mistake does Piko show the next step: his hand drags an apple from the tree onto the plate (after "too many": from the plate back to the tree), and the bubble and the plate glow. He shows the action, never the answer: how many is the child's to find. Next, Piko has a go himself ("Let me try!"): he fills the plate to his own count, aloud, and is right only about half the time; the child can still change it before the bear looks, and a refusal of Piko's untouched try is not the child's mistake. Only where no other way is left does the emergency solution put exactly the right amount on the plate, and the bear looks at once. This setup belongs to the count tasks only; other tasks bring their own.
 
 ## 5. Graphics and offline use
 
@@ -93,8 +110,8 @@ The count tasks (count, complete, digit and amount) are played at the gate's hun
 
 - **Only two gestures:** tap and drag. No swiping, no long press, no multi-finger gestures for the child.
 - **Tap to move:** the child taps a place and Piko walks there by himself. No steering needed.
-- **Gates and bridges:** tapping the place of a gate opens its scene. A broken bridge opens from either bank, or when the bridge itself is tapped.
-- **Walking by itself:** going through an opened gate or over a mended bridge, and the last stretch home, need no tap.
+- **Stations and bridges:** tapping a station where the bear still sits opens its scene. A broken bridge opens from either bank, or when the bridge itself is tapped.
+- **Walking by itself:** going through the pass once the bear has left or over a mended bridge, and the last stretch home, need no tap.
 - **Large targets:** everything tappable is large, with generous hit areas for small fingers.
 - **Visible affordances:** things that can be tapped or dragged wiggle or shine when the child hesitates.
 - **Error tolerant:** accidental taps do no harm, and a dragged item snaps back if it doesn't fit.
@@ -114,9 +131,9 @@ Help is given in stages and works without text:
 
 Nothing is shown at the start of a task. Help comes only when the child is inactive for a while or makes mistakes.
 
-1. **Hint, without words (Piko knows where):** Piko shows the next step with his hand, and what matters glows: the tree, the basket and the animal at a gate; the gap and the planks, or the two baskets of the seesaw, at a bridge. This is always right: Piko knows where things are.
-2. **Piko's try (Piko guesses the math):** Piko says "Let me try!" and has a go himself, counting aloud: he fills the basket, puts a plank into the gap, or fills the seesaw's basket. He is right only about half the time (`src/core/piko.js`): a wrong amount is one too many or too few, a wrong plank falls back (that is not the child's mistake). The child sees whether it fits, and checks or corrects it.
-3. **Emergency solution (not Piko's):** only where no other way is left and the child failed too often, the task is solved right, so the game goes on: the basket gets exactly the right amount and goes to the animal by itself, every gap gets its plank, the seesaw gets what lies over there. It is always right, it is not presented as Piko's, and it is not part of his roughly 50 %. The learner model counts it as help level 3.
+1. **Hint, without words (Piko knows where):** Piko shows the next step with his hand, and what matters glows: the tree, the plate and the bear's bubble at a station; the gap and the planks, or the two baskets of the seesaw, at a bridge. This is always right: Piko knows where things are.
+2. **Piko's try (Piko guesses the math):** Piko says "Let me try!" and has a go himself, counting aloud: he fills the plate, puts a plank into the gap, or fills the seesaw's basket. He is right only about half the time (`src/core/piko.js`): a wrong amount is one too many or too few, a wrong plank falls back (that is not the child's mistake). The child sees whether it fits, and checks or corrects it.
+3. **Emergency solution (not Piko's):** only where no other way is left and the child failed too often, the task is solved right, so the game goes on: the plate gets exactly the right amount and the bear looks at once, every gap gets its plank, the seesaw gets what lies over there. It is always right, it is not presented as Piko's, and it is not part of his roughly 50 %. The learner model counts it as help level 3.
 4. **Avoid:** because there are several paths, the child can take another one. The hard task comes back later in an easier form.
 
 **Failing is allowed where there is another way.** As long as a place has a way around it, there is help (levels 1 and 2) but never the answer: after Piko's try comes avoid, and the child tries the other way. Only where no other way is left does the emergency solution come (level 3), so the child always gets home.
@@ -146,8 +163,8 @@ A mission is one round, for example "Piko got lost". It has:
 
 The graph is generated for every round from the learner model. It is a chain of segments:
 
-- **station:** a gate on the way, with a source (tree, bush) beside it.
-- **choice:** a crossing with a signpost. The **short route** has fewer places and one task that stretches the child: a little harder than their level, or a skill they have not met yet (a bridge or a gate right on the way). Failing it is allowed. The **detour** goes out to one side, has at least two places more, and costs one task more: two easier tasks, preferably skills the child already knows. Both meet again at a junction. A station with no way around stays at the child's level.
+- **station:** a bear sitting in the way, with a source (tree, bush) beside it.
+- **choice:** a crossing with a signpost. The **short route** has fewer places and one task that stretches the child: a little harder than their level, or a skill they have not met yet (a bridge or a station right on the way). Failing it is allowed. The **detour** goes out to one side, has at least two places more, and costs one task more: two easier tasks, preferably skills the child already knows. Both meet again at a junction. A station with no way around stays at the child's level.
 
 **Size of a round = the least number of tasks on the way home.** How complex a round is, is not the network itself but the number of tasks the child must solve on the shortest way to the goal (`minTasks`). Every segment adds one: a station one, a choice one on its short route (its detour costs two). A growth table in the mission template (data) says which segments a round has, by finished rounds: one station, then one choice, then two or three segments. Older children start bigger (`startByAge`): up to 4 years one task on the shortest way, at 5 two, from 6 three; from there the round grows with the finished rounds. If the child needed a lot of help in the last tasks, the next round is one step smaller. Each generated round is checked (short route has fewer places, is shorter and costs fewer tasks, its task is not easier than the detour's, the round has exactly its size in tasks on the shortest way, places keep their distance, paths don't cross, rivers only cross their own bridge); a round that fails is generated again.
 
@@ -160,7 +177,7 @@ The path network of a mission. The generator builds it from the learner model an
 A node is a place where Piko can stand. Node types:
 
 - **Start and goal.**
-- **Station:** a gate with a hungry animal in front of it and a task, for example three apples for the animal.
+- **Station:** a hungry bear sitting in a pass, and a task on it, for example three apples for the bear.
 - **Crossing:** has a signpost, which can itself be a small task.
 - **Source:** a place to collect things, such as an apple tree. It belongs to a nearby station and is always freely accessible.
 
@@ -209,36 +226,36 @@ names start with the rule number); the other rules are checked by playing.
 **Setup**
 
 1. **The place explains itself; no helper explains.** A node or edge shows by itself what
-   it needs: in front of a gate sits a hungry animal whose thought bubble shows what it wants, a
+   it needs: in a pass sits a hungry bear whose thought bubble shows what it wants, a
    bridge shows its gaps. A creature may *be* the need (the hungry animal): it says what it wants
    and how it feels, never how to get it, and it shows nothing. The place is only the structure
-   and its one need (the fixture), the task is only the math and is played on that fixture, so a
+   and its one need (the obstacle), the task is only the math and is played on that obstacle, so a
    scene shows exactly one problem.
-   The child does the task alone, so a wrong answer is possible (counting: picking and handing
-   over are two steps, and the animal takes only the exact amount, section 4b). *(Test: no guards,
-   helpers or pointers in the scenes or the regions, the gate has a hungry animal that never
-   shows how, every place has one fixture and every task is only put where its fixture is, the
+   The child does the task alone, so a wrong answer is possible (counting: the bear looks only
+   once the child stops, and eats only the exact amount, section 4b). *(Test: no guards,
+   helpers or pointers in the scenes or the regions, the station has a hungry bear that never
+   shows how, every place has one obstacle and every task is only put where its obstacle is, the
    bridge draws no deck of its own, the scene builds one place and one task, the task views draw
    no structure, and the animal checks the amount and refuses a wrong one.)*
 2. **Every task trains a skill from skills.md,** with levels, prerequisites and a minimum age.
    *(Test: every task type's skills exist in `skills.json` with `maxLevel`, `needs` and
    `fromAge`, and every level generates a task.)*
 3. **What the child needs lies visibly nearby,** in the same scene, like the apple tree a short
-   walk from the hungry animal, at every place. *(Test: every region has a source, and the counting view grows it in the scene.)*
+   right beside the hungry bear, at every place. *(Test: every region has a source, and the counting view grows it in the scene.)*
 
 **Feedback**
 
-4. **The result is visible and needs no judgement.** For example, the animal's bubble shows the
-   apples it wants, and the basket has numbered places on the lower levels, marked with digits,
-   so the child can compare. *(Test: count tasks have numbered places in the basket on the lower
+4. **The result is visible and needs no judgement.** For example, the bear's bubble shows the
+   apples it wants, and its plate has numbered places on the lower levels, marked with digits,
+   so the child can compare. *(Test: count tasks have numbered places on the plate on the lower
    levels, and the bubble shows the amount.)*
 5. **No "wrong" said aloud, no points, no stars.** A mistake is counted for the learner model,
-   but the child only meets the situation: the animal gives the basket back and says what it
+   but the child only meets the situation: what has no partner wiggles, and the bear says what it
    wants and whether it is too many or too few. The situation itself is the reward. *(Test: no
    spoken line says "wrong" or "right", in any language, and nothing draws a score, stars or
    badges.)*
 6. **After solving, Piko says nothing and the way opens.** The place rewards with a sound and a
-   small animation: at a gate the fed animal steps aside and the gate opens, at a bridge the
+   small animation: at a station the fed bear gets up and trots off, at a bridge the
    bridge bounces once. Piko says nothing and hops twice. Only a creature whose need was met
    (the hungry animal) says thank you, once. *(Test: the task and the place say nothing when it
    is solved, no place has a thank-you line, and only the fed animal says `count.thanks`, once.)*
@@ -272,7 +289,7 @@ names start with the rule number); the other rules are checked by playing.
     `help.test.js`, `piko.test.js` (Piko is right about half the time), `learner.test.js`; here:
     the tasks say and show nothing at the start, the hand comes only as help, Piko's try uses
     his guess, and the emergency solution never guesses.)*
-14. **Nobody counts along; the child counts.** Picking, handing over and filling a basket say no
+14. **Nobody counts along; the child counts.** Picking, giving and filling a basket say no
     number. Only Piko's try (help level 2) counts aloud, each item once. *(Test: no number is
     spoken while picking, handing over or filling; only Piko's try counts.)*
 
@@ -303,7 +320,7 @@ names start with the rule number); the other rules are checked by playing.
     that taps on the map), the picture says it and the line is left out. *(Test: word count of every line in
     every language.)*
 20. **A math question is unambiguous in simple words plus picture.** The request names the amount
-    and the thing ("Bring me five apples, and I'll open the gate."), or points at the digit in the
+    and the thing ("Bring me five apples, and I'll let you through."), or points at the digit in the
     bubble, and the picture shows the same amount (the apples or the digit in the animal's bubble,
     numbered places). The animal's answers name it too ("I want five apples. That's too many."). *(Test: every request line contains
     the amount and the item, or the word for "number".)*
@@ -320,14 +337,14 @@ names start with the rule number); the other rules are checked by playing.
     ahead to his parents, hopping, and the child's character follows. *(Test: `freePath` finds
     the way home only when every way is open and no place on it has an unsolved task.)*
 
-24. **Through the opened way.** When a gate opens or a bridge is mended, the child's character and
+24. **Through the opened way.** When the bear has left its pass or a bridge is mended, the child's character and
     Piko go through it together, in the scene view and on the map: in the scene they walk through
-    the gate or over the bridge until both have left the picture; on the map they stop in front of
-    a closed gate and walk through it once it is open; after a mended bridge the map shows them
+    the pass or over the bridge until both have left the picture; on the map they stop in front of
+    a bear that still sits there and walk through the pass once it has left; after a mended bridge the map shows them
     on the other bank right away (they crossed it in the scene, so it is not shown twice).
     This holds for every new kind of node and edge. *(Test: every place view's `exitPath` ends past
     the right edge, and the bridge's path goes over the bridge; the map stops in front of a closed
-    gate and calls `passThrough` after a solved task.)*
+    station and calls `passThrough` after a solved task.)*
 
 **Bridges**
 
@@ -339,7 +356,7 @@ names start with the rule number); the other rules are checked by playing.
 **Pointing**
 
 26. **The things a line is about glow while it is said.** Every line about things in the scene
-    (the animal's bubble, the basket, the missing deck) makes them glow one after another,
+    (the bear's bubble, the plate, the missing deck) makes them glow one after another,
     starting with the line, not before. The glow, Piko's hop and the animal's moving mouth (and
     its deeper voice) show who speaks and what about. As help only, Piko shows the next action
     with his hand (a tap or a drag), never the answer (sections 4b and 8). *(Test: lines in a
@@ -348,7 +365,7 @@ names start with the rule number); the other rules are checked by playing.
 
 27. **A number is always shown with its amount.** In the animal's thought bubble the amount is the
     things themselves (the digit with small apples below it). Wherever else a digit appears (the
-    numbered places in the basket, the numbered planks), the matching dots are shown with it, in
+    numbered places on the plate, the numbered planks), the matching dots are shown with it, in
     rows of up to five, so the child can count when the digit is not known yet. *(Test: the
     bubble draws the items, not dots, and every place that draws a digit also draws `dotRows`
     for the same number.)*
@@ -361,12 +378,12 @@ names start with the rule number); the other rules are checked by playing.
     resolved with the math, and that situation is at the same time the explanation: a visual
     hint that says *what* to do and *why*, with as few words as possible. The one short line
     only names it ("I'm hungry! Bring me five apples.", "The bridge is broken."). The place provides the situation (its
-    fixture), and the task is the action that meets exactly that need; solving it is what opens
+    obstacle), and the task is the action that meets exactly that need; solving it is what opens
     the way.
-    - **The situation must fit the kind of math, and the child's world.** The gate's hungry
+    - **The situation must fit the kind of math, and the child's world.** The station's hungry
       animal is the situation for *bringing an exact amount*: it wants food (which a small child
       understands better than a machine that wants fruit), shows the amount in its thought bubble,
-      takes the basket only when it is exactly right, and says thank you. It is only one example
+      eats only when it is exactly right, and says thank you. It is only one example
       of the rule, not a pattern to copy. A
       different kind of task needs a different situation, also at the same kind of node: sorting
       might need a box with shape holes, one-to-one a row of chicks that each want one corn,
@@ -374,22 +391,35 @@ names start with the rule number); the other rules are checked by playing.
       the situation, and the pattern planks or the seesaw are the deck.
     - **Check for every new task and every new place**, with the sound off: (1) Is it clear what
       blocks the way? (2) Does a picture show what is wanted (dots, a digit, a shape, a gap)?
-      (3) Does solving it visibly lift the block, by itself (the animal steps aside and opens the
-      gate, the bridge holds)? (4) Is the situation one the child knows from life? If an answer is no,
+      (3) Does solving it visibly lift the block, by itself (the bear gets up and trots off, the
+      bridge holds)? (4) Is the situation one the child knows from life? If an answer is no,
       the task needs its own situation before it is built.
     - A scene never shows a need that the task does not meet, and never two needs.
-    - **The map shows only the place, closed or open** (a closed gate, a broken bridge). The
-      fixture (the hungry animal, the deck) and the task appear only in the scene view.
-    *(Test: every place names one fixture, every task is only put where its fixture is, the
+    - **The map shows the obstacle, blocking or gone** (the bear in its pass, a broken bridge),
+      never the task (the tree, the fruit, the amount): those appear only in the scene view.
+    *(Test: every place names one obstacle, every task is only put where its obstacle is, the
     bridge has no animal, machine or ticket, the scene builds exactly one place and one task (see
-    rule 1), and no map marker draws a fixture or anything beside the place. The four
+    rule 1), and no map marker draws the task. The four
     questions are checked by playing.)*
 
     | Task | Place | Situation (what blocks, what is wanted, what lifts it) |
     | --- | --- | --- |
-    | count, complete, digit and amount | gate | the gate is closed; a hungry animal shows in its bubble how many apples it wants (or a digit); with exactly that many in the basket it eats, says thank you and opens the gate |
+    | count, complete, digit and amount | station | a hungry bear sits in the pass; its bubble shows how many apples it wants (or a digit); with exactly that many on its plate it eats, says thank you and trots off |
     | pattern row, number row | bridge | "The bridge is broken."; the deck over the river is missing; the planks lie with gaps; the last right plank makes the bridge whole |
     | seesaw | bridge | the seesaw is the bridge and hangs crooked; the basket over there shows what is wanted; level, it can be walked over |
+
+**The obstacle is the task** (an abstract rule for every node and edge, now and later)
+
+29. **The obstacle is the task, and solving it is what opens the way** (why and how: section 3,
+    "The obstacle is the task"). Every place has one obstacle that visibly blocks the way and
+    shows by itself what it needs; the material lies right beside it, and the child puts it
+    straight in, with no carrier and no walking; the obstacle reacts with its body, never with
+    "wrong"; and solved, it becomes the way. Every task names when its obstacle looks: per piece,
+    live, or once the child stops (for an amount, so the child decides when it is enough).
+    Several tasks at one place are several parts of one obstacle. *(Test: every task type names
+    `checks` (`piece`, `live` or `settle`); counting has no basket and no walking, drops on the
+    bear land on its plate, the bear looks only once the child stops and matches the plate to its
+    bubble; the station draws no gate; the map draws the obstacle and never the task.)*
 
 ## 11. Extensibility (required by design)
 

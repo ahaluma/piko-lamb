@@ -6,7 +6,7 @@ const PLANK_H = 46;
 
 /**
  * Bridge, scene view: a river with the posts and rails of a bridge, but no deck. The deck is the
- * bridge's fixture: the task is played on it (the planks of a pattern, the seesaw over the river),
+ * bridge's obstacle: the task is played on it (the planks of a pattern, the seesaw over the river),
  * so the scene shows one problem, and solving it is what makes the bridge walkable. Nobody stands
  * there. Every bridge looks the same; only the task differs. Piko says one short line ("The
  * bridge is broken."), nothing else: the gap shows what to do.

@@ -1,12 +1,12 @@
 /**
- * Base class for the scene view of a place template (src/core/places.js): the structure (a gate
- * with a hungry animal in front of it, a bridge), the reward and the way out. There is no helper
+ * Base class for the scene view of a place template (src/core/places.js): the structure (a pass
+ * with a hungry bear sitting in it, a bridge), the reward and the way out. There is no helper
  * who explains: the place explains itself with pictures (rule 1).
- * Every place has exactly one need, its **fixture** (`def.fixture`): the hungry animal at the gate
+ * Every place has exactly one need, its **obstacle** (`def.obstacle`): the hungry bear in the pass
  * (`animal`, see animal()) or the bridge's missing deck (`deck`, see deck()). The task is
- * played *on* the fixture, so a scene shows one problem, and solving it is what opens the way.
- * A task type says which fixtures it can be played on (`fixtures` in its logic); the generator
- * only puts it at places with such a fixture. Its other props (a tree, a pile of planks) go into
+ * played *on* the obstacle, so a scene shows one problem, and solving it is what opens the way.
+ * A task type says which obstacles it can be played on (`obstacles` in its logic); the generator
+ * only puts it at places with such an obstacle. Its other props (a tree, a pile of planks) go into
  * `area()`, a free part of the scene.
  *
  * ctx = { def (the place data), region, node?, edge?, land ({ groundY, river }), hero,
@@ -16,7 +16,7 @@
  * itself, and Piko says the place's one short line `def.line`, if it has one); the task's
  * intro(), activate(), help(level); when the task is solved: reward(task) (no words from Piko,
  * rule 6), then the child and Piko walk along exitPath(), with atExitPoint(i) after each point,
- * through the opened gate or over the mended bridge.
+ * through the pass or over the mended bridge.
  */
 export class PlaceView {
   constructor(scene, ctx) {
@@ -33,16 +33,16 @@ export class PlaceView {
   }
 
   /**
-   * The place's hungry animal (see view/animal.js), or null: the fixture of a place whose
-   * fixture is 'animal' (the gate).
+   * The place's hungry animal (see view/animal.js), or null: the obstacle of a place whose
+   * obstacle is 'animal' (the station).
    */
   animal() {
     return null;
   }
 
   /** The need the task is played on: 'animal' or 'deck' (from the place data). */
-  fixture() {
-    return this.def?.fixture ?? null;
+  obstacle() {
+    return this.def?.obstacle ?? null;
   }
 
   /** The missing deck of a crossing: { x0, x1, y }, or null. The task lays its pieces there. */

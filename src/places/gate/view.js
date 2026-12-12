@@ -3,63 +3,75 @@ import { HungryAnimal } from '../../view/animal.js';
 import { sfx } from '../../core/sfx.js';
 
 /**
- * Gate, scene view: a hungry animal stands in front of the closed gate (the child meets them in
- * that order, left to right). The animal is the gate's need, its fixture ('animal'): it wants
- * something to eat and opens the gate once it has exactly that. It is not a helper: it says what
- * it wants and how it feels, never how to get it.
- * Reward: the animal steps aside, the gate opens, and both walk through.
+ * Station, scene view: a narrow pass between two big rocks, and a hungry bear sits right in it.
+ * The bear is the obstacle (rule 29: the obstacle is the task): the way is blocked by it, its
+ * thought bubble shows what it wants, a plate lies in front of it, and once it has eaten exactly
+ * that, it gets up and leaves the pass. There is no gate and nothing to carry: what the child
+ * gives goes straight onto the bear's plate.
+ *
+ * The id stays `gate` (the station place), so rounds saved before still load.
+ * Reward: the full bear gets up and trots away behind the rocks; then both walk through the pass.
  */
 export class GateView extends PlaceView {
   constructor(scene, ctx) {
     super(scene, ctx);
     const { W, H } = this;
-    this.hungry = new HungryAnimal(scene, W * 0.64, H * 0.84);
-    this.gatePos = { x: W * 0.86, y: H * 0.8 };
-    this.buildGate();
+    this.passX = W * 0.8;
+    this.buildRocks();
+    this.hungry = new HungryAnimal(scene, this.passX, H * 0.8, { scale: 0.9 });
   }
 
+  /** The free part, between the child and the bear: the tree grows there, close to the plate. */
   area() {
-    return { ...super.area(), floorX1: this.hungry.x - 140 };
+    const { W, H } = this;
+    return { x0: W * 0.36, x1: W * 0.6, y0: H * 0.2, y1: H, floorX1: W * 0.6 };
+  }
+
+  /** The child stands back a little: the tree and the bear are both within reach of a drag. */
+  pikoSpot() {
+    return { x: this.W * 0.2, y: this.H * 0.8 };
   }
 
   animal() {
     return this.hungry;
   }
 
-  /** Through the opened gate and out. */
+  /** Through the pass, where the bear sat, and out. */
   exitPath() {
-    return [{ x: this.gatePos.x, y: this.H * 0.8 }, this.exitSpot()];
+    return [{ x: this.passX, y: this.H * 0.8 }, this.exitSpot()];
   }
 
-  /** Full and happy, the animal steps back from the way, and the gate swings open. No words from Piko (rule 6). */
+  /** Full and happy, the bear gets up and trots off behind the rocks. No words from Piko (rule 6). */
   async reward(_task) {
     const a = this.hungry;
-    await this.wait(400);
-    await this.tween({ targets: a.c, y: this.H * 0.66, scale: 0.8, duration: 700, ease: 'Sine.easeInOut', onUpdate: () => a.c.setDepth(a.c.y) });
+    await this.wait(300);
     sfx.chime();
-    await this.tween({ targets: this.bar, angle: -80, duration: 700, ease: 'Back.easeOut' });
-    await this.wait(200);
+    await this.tween({ targets: a.c, y: a.c.y - 30, duration: 300, ease: 'Sine.easeOut' });
+    await this.tween({ targets: a.c, x: this.W + 260, y: this.H * 0.6, scale: 0.6, duration: 1300, ease: 'Sine.easeIn', onUpdate: () => a.c.setDepth(this.rockDepth - 1) });
+    a.c.setVisible(false);
+    await this.wait(150);
   }
 
   // ---------- building ----------
 
-  buildGate() {
-    const { scene, gatePos: p } = this;
-    this.gate = scene.add.container(p.x, p.y).setDepth(p.y - 5);
-    const g = scene.add.graphics();
-    g.fillStyle(0x000000, 0.12);
-    g.fillEllipse(0, 6, 200, 26);
-    g.fillStyle(0x8d6e63, 1);
-    g.fillRoundedRect(-92, -190, 22, 194, 8);
-    g.fillRoundedRect(70, -190, 22, 194, 8);
-    g.fillStyle(0x6d4c41, 1);
-    g.fillCircle(-81, -194, 17);
-    g.fillCircle(81, -194, 17);
-    this.bar = scene.add.graphics({ x: -81, y: -120 });
-    this.bar.fillStyle(0xef5350, 1);
-    this.bar.fillRoundedRect(0, -14, 168, 28, 12);
-    this.bar.fillStyle(0xffffff, 1);
-    for (let i = 0; i < 3; i++) this.bar.fillRect(28 + i * 46, -14, 20, 28);
-    this.gate.add([g, this.bar]);
+  /** Two big rocks on either side of the pass; the bear sits between them. */
+  buildRocks() {
+    const { scene, W, H } = this;
+    const rock = (x, y, w, h, flip) => {
+      const g = scene.add.graphics({ x, y });
+      g.fillStyle(0x000000, 0.14);
+      g.fillEllipse(0, 6, w * 1.05, 34);
+      g.fillStyle(0x8a8f98, 1);
+      g.fillRoundedRect(-w / 2, -h, w, h, { tl: w * 0.45, tr: w * 0.3, bl: 18, br: 18 });
+      g.fillStyle(0xa3a8b1, 1);
+      g.fillRoundedRect(-w / 2 + (flip ? w * 0.35 : 14), -h + 18, w * 0.5, h * 0.45, w * 0.22);
+      g.fillStyle(0x6f747d, 1);
+      g.fillRoundedRect(-w / 2 + (flip ? 14 : w * 0.55), -h * 0.45, w * 0.3, h * 0.35, 20);
+      return g;
+    };
+    this.rockDepth = H * 0.62;
+    // Behind the bear (it sits in front of them, in the gap).
+    this.rocks = [rock(this.passX - W * 0.15, H * 0.62, 190, 300, false), rock(this.passX + W * 0.15, H * 0.62, 210, 330, true)];
+    for (const r of this.rocks) r.setDepth(this.rockDepth);
   }
 }

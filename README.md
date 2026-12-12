@@ -53,39 +53,42 @@ browser cannot run the unbuilt source.
 - Tap your picture on the landing page to start a round.
 - You play your own character, with your profile picture as its head. The map shows the
   whole way to Piko's parents. Tap a place and your character walks there; Piko follows.
-- At a place (a gate or a bridge), a scene opens. No helper explains: the place shows what it
+- At a place (a bear in the way, or a broken bridge), a scene opens. No helper explains: the place shows what it
   needs, with one short line at most. A bridge opens from either bank, or when you tap the
   bridge itself.
-- **Places** are templates: the place brings the structure, its one need (the fixture: a
-  hungry animal or a missing deck), a free area, the reward and the way out. The math task is a
-  separate part and is played on the fixture, so a scene always shows one problem.
-  - **Gate:** a hungry bear sits in front of it: "I'm hungry! Bring me five apples, and I'll
-    open the gate." Its thought bubble shows the apples. Fed with exactly that many, it says
-    thank you, steps aside, and the gate opens.
+- **The obstacle is the task.** Every place has one obstacle that blocks the way and shows
+  what it needs; the child puts the pieces straight in, the obstacle reacts by itself, and once
+  solved it becomes the way. Places are templates: the place brings the structure, the obstacle
+  (a hungry bear or a missing deck), a free area, the reward and the way out. The math task is a
+  separate part and is played on the obstacle, so a scene always shows one problem.
+  - **Station:** a hungry bear sits in a narrow pass between two rocks: "I'm hungry! Bring me
+    five apples, and I'll let you through." Its thought bubble shows the apples. Fed with
+    exactly that many, it says thank you, gets up and trots off.
   - **Bridge:** Piko says only "The bridge is broken." The deck over the river is missing. The
     task is the deck (the planks of a pattern, or a seesaw over the river); solved, the bridge
     holds and you walk over it.
 - **Tasks** (the math):
-  - **Count:** drag the basket to the tree (or tap the tree) to walk there, pick apples or berries
-    into it (nobody counts along), and drag the basket to the animal: you walk back and hand it over. It takes the basket
-    only with exactly the right amount; otherwise it says "That's too many" or "too few" and
-    gives it back. Some baskets already hold a few. Counting is played at gates.
+  - **Count:** drag apples or berries straight from the tree onto the bear's plate (or onto the
+    bear). Nobody counts along. When you stop for a few seconds, the bear matches the plate to
+    its bubble, pair by pair: exactly right, it eats; otherwise what has no partner wiggles and
+    it says "That's too many" or "too few". Some plates already hold a few. Counting is played
+    at stations.
   - **Pattern row / number row** (bridge): drag the plank that continues the pattern (colours or
     numbers) into each gap.
   - **Seesaw** (bridge): put as many things of the same kind into your basket as lie in the one over
     there, until the seesaw is level. Harder: two kinds in different numbers.
 - No help at the start. Only after a pause or a mistake does Piko show the next step with his
   hand.
-- When the task is solved, Piko says nothing (only the fed animal says thank you): the animal
-  steps aside and the gate opens, or the bridge bounces. You and
-  Piko walk through the gate or over the bridge, and the map comes back.
+- When the task is solved, Piko says nothing (only the fed bear says thank you): the bear
+  trots off, or the bridge bounces. You and Piko walk through the pass or over the bridge, and
+  the map comes back.
 - When no task is left on the way, the last stretch walks by itself and Piko runs home to his
   parents.
 - The house button goes home. The round is kept and continues next time.
 
 The path network is generated for every round from the learner model (`src/core/generator.js`).
 Its size is the least number of tasks on the way home, not the number of paths. It is built
-from segments, each adds one task to the shortest way: a *station* (a gate on the way, at the
+from segments, each adds one task to the shortest way: a *station* (a bear in the way, at the
 child's level) or a *choice* (a short route with one task that stretches the child, a little
 harder or a new skill, or a long detour with two easier tasks and at least two places more).
 Where another way exists, Piko helps but does not give away the answer, so failing is allowed
@@ -110,7 +113,7 @@ src/
     help.js       help ladder: hint (where), Piko's try (a guess), emergency solution, avoid
     piko.js       Piko's guess at the math: right about half the time
     tasks.js      task type registry (the math part of a scene)
-    places.js     place templates (gate, bridge): slot in the graph, place-phrased lines
+    places.js     place templates (station `gate`, bridge): slot in the graph, place-phrased lines
     i18n.js       language files and speech (the child never sees text)
     random.js, storage.js, sfx.js
   data/         content as data
@@ -123,7 +126,7 @@ src/
   tasks/        task types, one folder each (logic.js + view.js), see src/tasks/README.md:
                 count-collect (also count-complete, count-numeral), pattern-row,
                 number-row, balance (seesaw)
-  places/       place views and map markers (gate, bridge): structure, building blocks,
+  places/       place views and map markers (station `gate`, bridge): structure, building blocks,
                 reward, way out, see src/places/README.md
   ui/           landing page, parent page, install, avatars (plain DOM, no Phaser)
   game.js       starts and stops the Phaser game for a profile
@@ -143,10 +146,10 @@ shared building blocks to reuse, and what each new part implements on its own. I
 - **New task type:** add a folder under `src/tasks/`, register it in `src/tasks/index.js`,
   add its skill to `src/data/skills.json`, and list it in `test/rules.test.js`. It must keep the
   rules in `concept.md` section 10 (the tests check them). It draws only its own props in the
-  free area the place gives it, is played on the place's fixture (`fixtures`: `animal`,
-  `deck`), and says nothing beyond the fixture's wish (any line with `point`); help only after
+  free area the place gives it, is played on the place's obstacle (`obstacles`: `animal`,
+  `deck`), and says nothing beyond the obstacle's wish (any line with `point`); help only after
   a pause or mistakes. The generator uses it at the
-  places in its `attachTo` (station, bridge), which must have one of its fixtures.
+  places in its `attachTo` (station, bridge), which must have one of its obstacles.
 - **New place:** add `src/data/places/<id>.json`, list it in `src/core/places.js`, add a view
   under `src/places/<id>/` (a `PlaceView`) and register it in `src/places/index.js`, and list it
   in `test/rules.test.js`. See `src/places/README.md`.

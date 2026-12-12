@@ -21,7 +21,7 @@ export class PatternRowView extends TaskView {
     const { W, H, area } = this;
     this.filled = new Set(ctx.progress?.filled ?? []);
     this.choices = [...this.params.choices];
-    // The row is the deck of the bridge (the place's fixture): its planks lie over the river, the
+    // The row is the deck of the bridge (the place's obstacle): its planks lie over the river, the
     // gaps are the holes. Without a deck it lies along the bottom in a frame of its own. The planks
     // to choose from wait in the free area, away from the screen edge (a drag that starts at the
     // bottom edge can move the whole page on a phone).
