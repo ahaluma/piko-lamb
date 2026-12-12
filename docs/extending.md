@@ -168,7 +168,8 @@ bridge over a river)? Which fixture does it carry? Which task kinds fit that fix
   - draws the structure (gate, bridge) and nothing that belongs to a task;
   - implements its fixture method (`panel()` for a machine, `deck()` for a deck);
   - `intro`, the silent reward (sound, opened way), `pikoSpot`, `exitPath`, `atExitPoint`.
-- `marker.js`: how the place looks on the map.
+- `marker.js`: how the place looks on the map: only its structure, closed or open, drawn in one
+  piece at its node. Never the fixture or the task (concept rule 28).
 - Registration in `src/core/places.js`, in `PLACE_VIEWS` and `PLACE_MARKERS` in
   `src/places/index.js`.
 - Tests: list it in `test/rules.test.js` (one fixture, matching tasks exist).
@@ -229,6 +230,10 @@ A region gives the look and the source items (apples in the meadow, berries in t
 - [ ] A mistake is possible and reported.
 - [ ] Lines: 3 languages, at least 2 variants, at most 9 words, `point` passed.
 - [ ] Numbers shown with their amount, as the real items.
+- [ ] New lines are spoken keys (see `test/spoken.js`); a new word list or UI prefix is added
+      there to `NOT_SPOKEN`.
+- [ ] A rule that a machine can check has a test in `test/rules.test.js`, named with its rule
+      number; the rule's *(Test: ...)* note in concept.md says what it checks.
 - [ ] `npx vitest run` passes.
 - [ ] `node e2e/play.mjs` passes against `vite preview`.
 - [ ] Screenshots of the new scene at every difficulty level look right.

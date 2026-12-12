@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { setLanguage, setVariantPicker, t } from '../src/core/i18n.js';
 import de from '../src/data/lang/de.json';
+import { isSpoken } from './spoken.js';
 
 const line = (manyKey, oneKey, id, n) =>
   n === 1 ? t(oneKey, { item: { key: `item.${id}.one` } }) : t(manyKey, { n: { key: `number.${n}` }, items: { key: `item.${id}.many` } });
@@ -25,7 +26,7 @@ describe('German count sentences', () => {
       for (let n = 1; n <= 10; n++)
         for (const [many, one] of [['gate.count.request', 'gate.count.requestOne'], ['count.less', 'count.lessOne'], ['count.more', 'gate.count.want'], ['gate.count.want', 'gate.count.wantOne']]) {
           const s = line(many, one, id, n);
-          expect(s).not.toMatch(/[{}]|\b(number|item|guard)\./);
+          expect(s).not.toMatch(/[{}]|\b(number|item|gate|count)\./);
         }
   });
 
@@ -35,7 +36,7 @@ describe('German count sentences', () => {
 });
 
 describe('spoken variants', () => {
-  const spoken = Object.entries(de).filter(([k]) => /^(piko|guard|intro|end)\./.test(k));
+  const spoken = Object.entries(de).filter(([k]) => isSpoken(k));
   const variants = (v) => (Array.isArray(v) ? v : [v]);
   const placeholders = (s) => [...new Set([...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]))].sort().join(",");
 

@@ -2,6 +2,7 @@ import { describe, it, expect, afterAll } from 'vitest';
 import { setLanguage, setVariantPicker, t, digits } from '../src/core/i18n.js';
 import { languages, matchLanguage } from '../src/data/lang/index.js';
 import { validateProfile, newProfile } from '../src/core/profiles.js';
+import { isSpoken } from './spoken.js';
 
 const de = languages.de;
 const variants = (v) => (Array.isArray(v) ? v : [v]);
@@ -30,12 +31,12 @@ describe.each(Object.entries(languages))('language %s', (code, lang) => {
 
   it('every spoken line has at least as many variants as German', () => {
     for (const [key, value] of Object.entries(de)) {
-      if (!/^(piko|guard|intro|end|bridge)\./.test(key)) continue;
+      if (!isSpoken(key)) continue;
       expect(variants(lang[key]).length, `${code} ${key}`).toBeGreaterThanOrEqual(variants(value).length);
     }
   });
 
-  it('builds guard lines without raw keys for every amount and item', () => {
+  it('builds the count lines without raw keys for every amount and item', () => {
     setLanguage(lang);
     for (let pick = 0; pick < 4; pick++) {
       setVariantPicker((n) => Math.min(pick, n - 1));
@@ -43,7 +44,7 @@ describe.each(Object.entries(languages))('language %s', (code, lang) => {
         for (let n = 1; n <= 10; n++)
           for (const [many, one] of [['gate.count.request', 'gate.count.requestOne'], ['count.less', 'count.lessOne'], ['count.more', 'gate.count.want'], ['gate.count.want', 'gate.count.wantOne'], ['gate.count.requestComplete', 'gate.count.requestOne']]) {
             const s = n === 1 ? t(one, { item: { key: `item.${id}.one` } }) : t(many, { n: { key: `number.${n}` }, items: { key: `item.${id}.many` } });
-            expect(s).not.toMatch(/[{}]|\b(number|item|guard)\./);
+            expect(s).not.toMatch(/[{}]|\b(number|item|gate|count)\./);
           }
     }
     setVariantPicker((n) => Math.floor(Math.random() * n));
