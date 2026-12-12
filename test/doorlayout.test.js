@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { AT, STAGE, basketSpots, tubeSpots, displayLayout, compareSpots, BASKET_ROOM, BASKET_BALL, TUBE_ROOM } from '../src/obstacles/door/layout.js';
+import { AT, STAGE, basketSpots, tubeSpots, displayLayout, counterSpots, counterSpots, compareSpots, BASKET_ROOM, BASKET_BALL, TUBE_ROOM } from '../src/obstacles/door/layout.js';
 import { matchAmount, matchNumeral, completeAmount } from '../src/tasks/amounts/logic.js';
 import { createRng } from '../src/core/random.js';
 import matchAmountLevels from '../src/data/tasks/match-amount.json';
@@ -79,7 +79,7 @@ describe('the close-up of the automatic door', () => {
       const { balls } = displayLayout(params);
       expect(balls, id).toHaveLength(params.target);
       for (const b of balls) {
-        expect(b.r, id).toBeGreaterThanOrEqual(6);
+        expect(b.r, id).toBeGreaterThanOrEqual(5.5); // ten scattered balls are the smallest
         expect(b.x - b.r, id).toBeGreaterThanOrEqual(AT.display.x);
         expect(b.x + b.r, id).toBeLessThanOrEqual(AT.display.x + AT.display.width);
         expect(b.y - b.r, id).toBeGreaterThanOrEqual(AT.display.y);
@@ -89,19 +89,39 @@ describe('the close-up of the automatic door', () => {
     }
   });
 
-  it('a digit never stands alone for good: the amount is beside it, or comes when the answer is compared', () => {
+  it('a digit never stands alone: every display shows the digit and its amount beside it', () => {
     for (const { id, params } of all()) {
-      const { digit, balls, hidden } = displayLayout(params);
-      if (!params.display.numeral) {
-        expect(digit, id).toBeNull();
-        expect(hidden, id).toBe(false);
-        continue;
-      }
+      const { digit, balls } = displayLayout(params);
       expect(digit.text, id).toBe(String(params.target));
-      expect(hidden, id).toBe(params.display.amount === 'after');
+      expect(balls, id).toHaveLength(params.target);
+      expect(digit.x, id).toBeGreaterThan(AT.display.x);
       // The digit keeps to the left; no ball of the amount lies on it.
-      for (const b of balls) expect(b.x - b.r, id).toBeGreaterThan(digit.x + 14);
+      for (const b of balls) expect(b.x - b.r, id).toBeGreaterThan(digit.x + 12);
     }
+  });
+
+  it('the display is smaller than the machine and leaves room above the slot', () => {
+    expect(AT.display.width).toBeLessThan(AT.machine.width - 60);
+    expect(AT.slot.y - (AT.display.y + AT.display.height)).toBeGreaterThanOrEqual(50);
+  });
+
+  it('the counter has a lamp for every ball the machine can hold, in rows of five, beside the tube', () => {
+    for (const { id, params } of all()) {
+      const room = params.already + params.basket;
+      const lamps = counterSpots(room);
+      expect(lamps.length, id).toBeGreaterThanOrEqual(Math.max(10, room));
+      expect(lamps.length % 5, id).toBe(0);
+      for (let i = 0; i < lamps.length; i++) {
+        expect(lamps[i].y, id).toBe(lamps[i - (i % 5)].y);
+        expect(lamps[i].x, id).toBeGreaterThan(AT.tube.x + AT.tube.width + 20);
+        expect(lamps[i].x, id).toBeLessThan(AT.machine.x + AT.machine.width - 12);
+        expect(lamps[i].y, id).toBeGreaterThan(AT.display.y + AT.display.height + 12);
+        expect(lamps[i].y, id).toBeLessThan(AT.button.y - AT.button.r);
+        for (let j = 0; j < i; j++) expect(Math.hypot(lamps[i].x - lamps[j].x, lamps[i].y - lamps[j].y), id).toBeGreaterThanOrEqual(18);
+      }
+    }
+    expect(counterSpots(4)).toHaveLength(10);
+    expect(counterSpots(13)).toHaveLength(15);
   });
 
   it('comparing pairs one ball with one ball of the display; what is left over lines up above the machine', () => {

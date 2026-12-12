@@ -3,7 +3,7 @@ import { director } from '../game.js';
 import { sfx } from '../core/sfx.js';
 import { speakNumber } from '../core/i18n.js';
 import { createDoor, throwIn, press, emptyOut, pikoThrows, rescueThrows } from '../obstacles/door/logic.js';
-import { AT, STAGE, basketSpots, tubeSpots, displayLayout, compareSpots, BASKET_BALL } from '../obstacles/door/layout.js';
+import { AT, STAGE, basketSpots, tubeSpots, counterSpots, displayLayout, compareSpots, BASKET_BALL } from '../obstacles/door/layout.js';
 import { slideKeys } from '../view/slideart.js';
 import * as paint from '../view/paint.js';
 import { CloseUp, Z } from './CloseUp.js';
@@ -14,7 +14,8 @@ import { CloseUp, Z } from './CloseUp.js';
  * Right: the door opens, and both climb up and slide down. Not right: the balls lie down at the
  * balls of the display, so what is missing or left over shows, and fall back into the basket.
  *
- * Nobody speaks and nothing counts along. The scene only shows and moves things; what is right
+ * Nobody speaks. A lamp of the counter goes on for every ball in the machine, in rows of five, so
+ * the child can check what it threw in, also when the tube is covered. The scene only shows and moves things; what is right
  * is decided by obstacles/door/logic.js, where things stand by obstacles/door/layout.js.
  *
  * Help comes only after a pause or a mistake, one level at a time (core/help.js): Piko's hand
@@ -46,6 +47,7 @@ export class DoorScene extends CloseUp {
     this.drawDoor();
     this.drawMachine();
     this.drawDisplay();
+    this.drawCounter();
     this.drawBasket();
     this.placeFigures();
     this.input.on('dragstart', (pointer, ball) => this.pickUp(ball));
@@ -113,16 +115,27 @@ export class DoorScene extends CloseUp {
   }
 
   drawDisplay() {
-    const { digit, balls, hidden } = this.show;
-    this.shown = balls.map((b) => this.ball(b.x, b.y, b.r, Z.shown).setAlpha(hidden ? 0 : 1));
-    if (!digit) return;
-    const at = hidden ? digit.alone : digit;
+    const { digit, balls } = this.show;
+    this.shown = balls.map((b) => this.ball(b.x, b.y, b.r, Z.shown));
     this.digit = this.add
-      .text(at.x, at.y, digit.text, { fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', fontSize: `${digit.size}px`, fontStyle: 'bold', color: '#12343b' })
+      .text(digit.x, digit.y, digit.text, { fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', fontSize: `${digit.size}px`, fontStyle: 'bold', color: '#12343b' })
       .setOrigin(0.5)
       .setDepth(Z.shown);
     // Two digits are narrower, so "10" fits beside its amount.
     if (digit.text.length > 1) this.digit.setScale(0.72, 1);
+  }
+
+  /** The counter: a lamp is on for every ball in the machine, whether the tube shows them or not. */
+  drawCounter() {
+    const p = this.task.params;
+    this.lamps = counterSpots(p.already + p.basket).map((s) => this.add.image(s.x, s.y, 'door-count-off').setScale(0.5).setDepth(Z.slot));
+    this.setCount(this.door.start);
+  }
+
+  setCount(n) {
+    if (n > this.counted) sfx.tap();
+    this.counted = n;
+    this.lamps.forEach((lamp, i) => lamp.setTexture(i < n ? 'door-count-on' : 'door-count-off'));
   }
 
   drawBasket() {
@@ -235,6 +248,7 @@ export class DoorScene extends CloseUp {
       duration: 130,
       onComplete: () => {
         sfx.pop();
+        this.setCount(this.inside.indexOf(ball) + 1);
         if (this.glass) this.tweens.add({ targets: ball, x: place.x, y: place.y, duration: 320, ease: 'Bounce.easeOut' });
         else this.tweens.add({ targets: ball, y: AT.slot.y + 26, duration: 160, onComplete: () => ball.setVisible(false) });
       },
@@ -286,7 +300,6 @@ export class DoorScene extends CloseUp {
     const places = compareSpots(this.show.balls, thrown);
     const balls = this.inside.slice(0, thrown);
     const steps = [];
-    if (this.show.hidden) steps.push(this.revealAmount(true));
     // The balls leave the machine one after another and lie down at the balls of the display.
     steps.push({
       name: 'compare',
@@ -325,23 +338,7 @@ export class DoorScene extends CloseUp {
         }),
     });
     steps.push(this.wait(500), this.fallBack(answer, balls));
-    if (this.show.hidden) steps.push(this.revealAmount(false));
     return steps;
-  }
-
-  /** The amount under a digit appears for the comparison and goes again after it. */
-  revealAmount(on) {
-    const { digit } = this.show;
-    return {
-      name: 'amount',
-      limit: 3000,
-      run: () =>
-        new Promise((resolve) => {
-          const to = on ? digit : digit.alone;
-          this.tweens.add({ targets: this.digit, x: to.x, y: to.y, duration: 260, ease: 'Sine.easeInOut' });
-          this.tweens.add({ targets: this.shown, alpha: on ? 1 : 0, duration: 300, onComplete: resolve });
-        }),
-    };
   }
 
   /** Everything the child threw in falls out and rolls back into the basket; the machine is as at the start. */
@@ -354,6 +351,7 @@ export class DoorScene extends CloseUp {
     const stay = balls.slice(0, this.door.start);
     const back = balls.slice(this.door.start);
     this.inside = stay;
+    this.setCount(stay.length);
     stay.forEach((ball, i) => {
       const s = this.tube.spots[i];
       ball.setDepth(Z.tube);
@@ -478,7 +476,11 @@ export class DoorScene extends CloseUp {
           }
         },
       },
-      () => this.pointAt(AT.button.x, AT.button.y - 44),
+      // The hand comes from below, so it does not hide the lamps the child has to check now.
+      () => {
+        this.pointAt(AT.button.x, AT.button.y + 52);
+        this.pointer.setAngle(180);
+      },
     ];
   }
 

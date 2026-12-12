@@ -21,7 +21,8 @@ in a pull request.
 | 9 | Concept, skill map and guide rewritten | |
 
 A round can be played: the child walks on the map, solves the automatic door of every village
-(match an amount, match a digit, complete an amount), mends the plank bridges (continue a
+(throw in as many balls as the display shows, or complete an amount; a counter of lamps shows
+what is in the machine), mends the plank bridges (continue a
 pattern, find the missing number) and levels the seesaw bridges (as many on both sides), slides
 down and comes home. What it did there goes into the learner model. After a pause or a mistake
 Piko helps, one level at a time: his hand shows the steps, he has a try himself, and at the end
