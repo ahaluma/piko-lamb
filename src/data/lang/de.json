@@ -23,11 +23,6 @@
     "Hier lang?",
     "Gehen wir da lang?"
   ],
-  "piko.together": [
-    "Zusammen!",
-    "Wir machen das zusammen!",
-    "Komm, zusammen geht es!"
-  ],
   "item.apple.one": "einen Apfel",
   "item.apple.many": "Äpfel",
   "item.berry.one": "eine Beere",
@@ -209,5 +204,10 @@
     "Die Brücke ist kaputt. Reparier sie, dann geht's rüber.",
     "Oje, die Brücke ist kaputt! Reparier sie!",
     "Die Brücke ist kaputt. Wir müssen sie reparieren."
+  ],
+  "piko.myTry": [
+    "Ich probier's mal!",
+    "Lass mich mal!",
+    "Ich versuch's!"
   ]
 }

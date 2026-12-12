@@ -2,6 +2,7 @@ import { TaskView } from '../TaskView.js';
 import { patternRow } from './logic.js';
 import { drawToken, wiggle, pulse, ring, dragHand } from '../../view/draw.js';
 import { highlight } from '../../view/highlight.js';
+import { guessChoice } from '../../core/piko.js';
 import { draggable, target } from '../../view/drag.js';
 import { sfx } from '../../core/sfx.js';
 
@@ -107,23 +108,28 @@ export class PatternRowView extends TaskView {
     } else {
       // Doesn't fit: it wobbles in the gap and falls back. Visible, not punished.
       this.mistake();
-      sfx.boing();
-      const p = this.spots[gap];
-      this.scene.tweens.add({
-        targets: entry.obj,
-        x: p.x,
-        y: p.y,
-        scale: PLANK / PILE,
-        duration: 150,
-        onComplete: () => {
-          wiggle(this.scene, entry.obj, { angle: 14, repeat: 2 });
-          this.scene.time.delayedCall(500, () => {
-            this.scene.tweens.add({ targets: entry.obj, scale: 1, duration: 200 });
-            this.goHome(entry);
-          });
-        },
-      });
+      this.bounce(gap, entry);
     }
+  }
+
+  /** A plank that does not fit wobbles in the gap and falls back to the pile. */
+  bounce(gap, entry) {
+    sfx.boing();
+    const p = this.spots[gap];
+    this.scene.tweens.add({
+      targets: entry.obj,
+      x: p.x,
+      y: p.y,
+      scale: PLANK / PILE,
+      duration: 150,
+      onComplete: () => {
+        wiggle(this.scene, entry.obj, { angle: 14, repeat: 2 });
+        this.scene.time.delayedCall(500, () => {
+          this.scene.tweens.add({ targets: entry.obj, scale: 1, duration: 200 });
+          this.goHome(entry);
+        });
+      },
+    });
   }
 
   goHome(entry) {
@@ -199,20 +205,19 @@ export class PatternRowView extends TaskView {
 
   // ---------- help ----------
 
+  /**
+   * Help comes only after a pause or mistakes.
+   * 1: Piko shows *where*: the gap and the planks glow, his hand drags from the pile to the gap.
+   * 2: Piko's try: the rhythm (or counting, for numbers), then he puts a plank of his choice into
+   *    the first gap. He is right only about half the time (core/piko.js); a wrong one falls back.
+   * 3: the emergency solution (only where no other way is left): every gap gets its right plank,
+   *    so the game goes on. Always right; not Piko's skill.
+   */
   help(level) {
     if (this.solved || this.busy) return;
-    if (level === 1) {
-      this.showNextStep();
-    } else if (level === 2) {
-      // Simplify: fewer choices (at most one plank that doesn't fit).
-      const needed = [...new Set(this.openGaps().map((g) => this.params.sequence[g]))];
-      const others = this.choices.filter((c) => !needed.includes(c));
-      this.choices = [...needed, ...others.slice(0, needed.length > 1 ? 0 : 1)].sort(() => 0.5 - Math.random());
-      this.buildPile();
-      this.rhythm(this.params.unit.length * 2);
-    } else if (level === 3) {
-      this.demonstrate();
-    }
+    if (level === 1) this.showNextStep();
+    else if (level === 2) this.pikoTry();
+    else if (level === 3) this.solve();
   }
 
   /** Piko shows where a plank goes: the gap and the planks glow, and his hand drags from the pile to the gap. Never which plank. */
@@ -224,25 +229,45 @@ export class PatternRowView extends TaskView {
     dragHand(this.scene, this.pileCenter, this.spots[gap]);
   }
 
-  /** Piko shows it: the whole rhythm, then he puts the right plank into the first gap. */
-  demonstrate() {
+  /** Piko has a go: "Let me try!", the rhythm, then a plank of his choice into the first gap. */
+  pikoTry() {
     this.busy = true;
-    this.ctx.piko.say('piko.together');
+    this.ctx.piko.say('piko.myTry');
     const t = this.rhythm(this.params.sequence.length, 280);
-    this.scene.time.delayedCall(t + 200, () => {
+    this.scene.time.delayedCall(t + 200, async () => {
       const gap = this.openGaps()[0];
-      const entry = this.pile.find((e) => e.tok === this.params.sequence[gap]);
+      const right = this.params.sequence[gap];
+      const tok = guessChoice(right, [...new Set(this.pile.map((e) => e.tok))]);
+      const entry = this.pile.find((e) => e.tok === tok);
+      if (!entry || gap === undefined) {
+        this.busy = false;
+        return;
+      }
+      await this.moveTo(entry, gap, 800);
       this.busy = false;
-      if (!entry) return;
-      entry.obj.setDepth(9000);
-      this.scene.tweens.add({
-        targets: entry.obj,
-        x: this.spots[gap].x,
-        y: this.spots[gap].y,
-        duration: 800,
-        ease: 'Sine.easeInOut',
-        onComplete: () => this.fill(gap, entry),
-      });
+      if (tok === right) this.fill(gap, entry);
+      else this.bounce(gap, entry); // Piko's slip: not the child's mistake
     });
+  }
+
+  /** The emergency solution: every open gap gets its right plank, one after another. */
+  async solve() {
+    this.busy = true;
+    for (const gap of this.openGaps()) {
+      const entry = this.pile.find((e) => e.tok === this.params.sequence[gap]);
+      if (!entry) continue;
+      await this.moveTo(entry, gap, 450);
+      this.fill(gap, entry);
+      await this.wait(250);
+    }
+    this.busy = false;
+  }
+
+  /** A plank from the pile flies to a gap. */
+  moveTo(entry, gap, duration) {
+    entry.obj.setDepth(9000);
+    return new Promise((resolve) =>
+      this.scene.tweens.add({ targets: entry.obj, x: this.spots[gap].x, y: this.spots[gap].y, duration, ease: 'Sine.easeInOut', onComplete: resolve }),
+    );
   }
 }

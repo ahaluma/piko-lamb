@@ -79,11 +79,17 @@ checked by playing (see the checklist in part 4).
 
 ### 1.4 Help and failing
 
-- The help ladder is: hint without words, then simplify, then demonstrate, then avoid.
-  (rule 13)
-- While another route exists, the child may fail here and take the detour. Help never gives
-  the answer then (`canFail` skips "demonstrate"). Only when no alternative is left does Piko
-  show the solution, so the child always reaches the goal. (concept §8)
+- The help ladder is: hint (Piko's hand shows *where*), Piko's try, emergency solution, avoid.
+  (rule 13, concept §8)
+- **Piko knows where, not the math.** His hand always shows the right place (tree, basket,
+  gap, pieces). His own try at the math (`pikoTry()`, help level 2) is a guess from
+  `src/core/piko.js` (`guessAmount`, `guessChoice`): right only about half the time. A wrong try
+  of Piko's is not the child's mistake; the child checks and corrects it.
+- **The emergency solution is separate** (`solve()`, help level 3): always right, never a
+  guess, not presented as Piko's and not part of his rate. It solves the task so the game goes
+  on, and comes only where no other way is left (`canFail` skips it).
+- While another route exists, the child may fail here and take the detour; help never gives
+  the answer then. (concept §8)
 
 ### 1.5 Architecture
 
@@ -151,8 +157,10 @@ need a new fixture (3.3) or a new place (3.2) first.
   - draws only its own props inside `ctx.area`;
   - `intro()`: at most the fixture's one wish, with `point`; no hand, no counting;
   - `activate()`: makes things tappable or draggable through the drag block, and shows nothing;
-  - `showNextStep()`: Piko's hand for the next action (help level 1);
-  - `help(level)` for levels 1 to 3;
+  - `showNextStep()`: Piko's hand for the next action (help level 1, always right);
+  - `pikoTry()`: Piko's own go at the math with his guess from `core/piko.js` (help level 2);
+  - `solve()`: the emergency solution, always right (help level 3);
+  - `help(level)` for levels 1 to 3, calling the three above;
   - reports `onActivity`, `onMistake`, `onProgress`, `onSolved`; Piko says nothing on success.
 - Language keys in `de.json`, `en.json`, `ne.json`, at least 2 variants each.
 - A skill entry in `src/data/skills.json` (if the skill is new, see 3.6) and a row in `skills.md`.
@@ -239,6 +247,8 @@ A region gives the look and the source items (apples in the meadow, berries in t
 - [ ] No helper explains; a creature that is the need only says what it wants.
 - [ ] No help at the start: at most one short line, no hand, nobody counts along. Piko's hand
       comes only after a pause or mistakes and shows the next step, not the answer.
+- [ ] Piko's try guesses (`core/piko.js`, about 50 %); the emergency solution is separate and
+      always right.
 - [ ] A mistake is possible and reported.
 - [ ] Lines: 3 languages, at least 2 variants, at most 9 words, `point` passed.
 - [ ] Numbers shown with their amount, as the real items.

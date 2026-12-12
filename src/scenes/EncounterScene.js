@@ -96,7 +96,7 @@ export class EncounterScene extends Phaser.Scene {
         this.maxHelp = Math.max(this.maxHelp, level);
         if (level < HELP.AVOID) this.view.help(level);
         else if (d.hasDetour) this.offerDetour();
-        else this.view.help(HELP.DEMONSTRATE);
+        else this.view.help(HELP.SOLVE);
       },
     });
 
@@ -213,7 +213,7 @@ export class EncounterScene extends Phaser.Scene {
     if (this.closed) return;
     this.closed = true;
     this.ready = false;
-    if (!result.solved && this.maxHelp >= HELP.SIMPLIFY) {
+    if (!result.solved && this.maxHelp >= HELP.TRY) {
       const t = this.d.task;
       recordTask(app.learner, app.skills, { skill: t.skill, taskType: t.type, difficulty: t.difficulty, solved: false, mistakes: this.view.mistakes, maxHelp: this.maxHelp });
       app.saveLearner();
