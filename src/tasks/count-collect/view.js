@@ -152,13 +152,14 @@ export class CountCollectView extends TaskView {
         this.bag.add(dots);
       }
     }
-    // The basket is handed over by dragging it to the animal.
+    // The basket can be dragged to the tree (the child walks there with it) or to the animal (the
+    // child walks there if needed, and hands it over). Tapping the tree or the animal works too.
     this.basket = draggable(this, this.bag, {}, {
       radius: Math.max(w, h) / 2,
-      canDrag: () => this.at === 'animal' && this.inBag().length > 0,
+      canDrag: () => this.at !== 'walking',
       onMove: () => this.followBag(),
-      targets: () => [target.circle('animal', () => this.animal.takePoint(), 170)],
-      onDrop: (_e, t) => (t ? this.handOver() : this.basketBack()),
+      targets: () => [target.circle('animal', () => this.animal.takePoint(), 170), target.box('tree', () => ({ x: this.treePos.x, y: this.treePos.y - 200, w: 320, h: 460 }))],
+      onDrop: (_e, t) => this.onBasketDrop(t?.id),
     });
     this.reflowBag(0);
   }
@@ -171,6 +172,22 @@ export class CountCollectView extends TaskView {
       const p = this.bagSpots[i];
       it.obj.setPosition(p.x + dx, p.y + dy).setDepth(9001);
     });
+  }
+
+  /** The basket was dropped on the tree, on the animal, or somewhere else. */
+  async onBasketDrop(at) {
+    if (at === 'tree' && this.at !== 'tree') {
+      this.basketBack(150);
+      await this.wait(160);
+      await this.goTo('tree');
+    } else if (at === 'animal' && this.inBag().length) {
+      if (this.at !== 'animal') {
+        this.basketBack(150);
+        await this.wait(160);
+        await this.goTo('animal');
+      }
+      await this.handOver();
+    } else this.basketBack();
   }
 
   /** The basket goes back to the ground in front of the child. */
@@ -233,7 +250,7 @@ export class CountCollectView extends TaskView {
       const it = this.items.find((i) => i.where === 'tree');
       if (it) dragHand(scene, { x: it.obj.x, y: it.obj.y }, this.bagSpots[this.inBag().length] ?? this.bagSpots[0]);
     } else if (this.at === 'tree' && !refused) {
-      tapHand(scene, this.animal.x, this.animal.y - 140, { taps: 2 });
+      dragHand(scene, { x: this.bagPos.x, y: this.bagPos.y }, this.animal.takePoint());
     } else if (this.at === 'tree') {
       // Back at the tree after a no: pick or put back, the hand shows the basket and the tree.
       highlight(scene, () => [this.treePoint(), this.bagPoint()]);
@@ -359,11 +376,11 @@ export class CountCollectView extends TaskView {
     return this.items.filter((i) => i.where === 'bag');
   }
 
-  /** Fruit can be picked or put back only at the tree; the basket can be handed over only at the animal. */
+  /** Fruit can be picked or put back only at the tree; the basket can be dragged whenever the child is not walking. */
   setInput(on) {
     const live = on && !this.solved && !this.busy;
     for (const it of this.items) if (it.obj.input) it.obj.input.enabled = live && this.at === 'tree' && it.where !== 'gone' && !it.fixed;
-    if (this.bag?.input) this.bag.input.enabled = live && this.at === 'animal';
+    if (this.bag?.input) this.bag.input.enabled = live && this.at !== 'walking';
   }
 
   /** Puts an item where it belongs (tree: its place on the tree; bag: the next free place). */

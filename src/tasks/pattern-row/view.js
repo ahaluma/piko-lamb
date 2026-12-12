@@ -31,7 +31,8 @@ export class PatternRowView extends TaskView {
     const x0 = deck ? deck.x0 + 44 : area.x0 + 50;
     const x1 = deck ? deck.x1 - 44 : area.floorX1 - 40;
     this.spots = this.params.sequence.map((_, i) => ({ x: x0 + ((x1 - x0) * i) / (L - 1), y: this.rowY }));
-    this.pileCenter = { x: (area.x0 + area.x1) / 2, y: deck ? H * 0.56 : this.rowY - 170 };
+    // On a bridge the planks to choose from wait right above it, where they go.
+    this.pileCenter = deck ? { x: (deck.x0 + deck.x1) / 2, y: deck.y - 190 } : { x: (area.x0 + area.x1) / 2, y: this.rowY - 170 };
 
     if (!deck) this.buildFrame(x0, x1);
     this.gapMarks = new Map();

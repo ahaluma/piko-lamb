@@ -66,8 +66,8 @@ browser cannot run the unbuilt source.
     task is the deck (the planks of a pattern, or a seesaw over the river); solved, the bridge
     holds and you walk over it.
 - **Tasks** (the math):
-  - **Count:** tap the tree to walk there, pick apples or berries into your basket (nobody
-    counts along), tap the animal to walk back, and drag the basket to it. It takes the basket
+  - **Count:** drag the basket to the tree (or tap the tree) to walk there, pick apples or berries
+    into it (nobody counts along), and drag the basket to the animal: you walk back and hand it over. It takes the basket
     only with exactly the right amount; otherwise it says "That's too many" or "too few" and
     gives it back. Some baskets already hold a few. Counting is played at gates.
   - **Pattern row / number row** (bridge): drag the plank that continues the pattern (colours or

@@ -73,9 +73,12 @@ describe('rules for nodes and edges', () => {
 
   it('1: picking and handing over are two steps, and the counting can go wrong', () => {
     const count = src('src/tasks/count-collect/view.js');
-    // Picking (and putting back) only at the tree; the basket is handed over only at the animal.
+    // Picking (and putting back) only at the tree; the basket is handed over at the animal: dragged
+    // onto it, the child walks there first if needed. Dragged onto the tree, the child walks there.
     expect(count).toMatch(/canDrag: \(it\) => [^\n]*this\.at === 'tree'/);
-    expect(count).toMatch(/canDrag: \(\) => this\.at === 'animal'/);
+    const basket = methodBody(count, 'onBasketDrop');
+    expect(basket).toMatch(/at === 'tree'[\s\S]*this\.goTo\('tree'\)/);
+    expect(basket).toMatch(/at === 'animal'[\s\S]*this\.goTo\('animal'\)[\s\S]*this\.handOver\(\)/);
     expect(methodBody(count, 'goTo')).toMatch(/this\.ctx\.walk/);
     // The basket holds every fruit there is, so too many is possible ...
     expect(methodBody(count, 'capacity')).toMatch(/this\.params\.items/);
@@ -105,6 +108,9 @@ describe('rules for nodes and edges', () => {
     expect(bridge).not.toMatch(/HungryAnimal|Panel|ticket/i);
     expect(bridge).toMatch(/deck\(\) \{\n\s+return \{ x0: this\.x0, x1: this\.x1, y: this\.deckY \}/);
     expect(src('src/tasks/pattern-row/view.js')).toMatch(/this\.rowY = deck \? deck\.y/);
+    // On a bridge the pieces wait right above it, where they go.
+    expect(src('src/tasks/pattern-row/view.js')).toMatch(/this\.pileCenter = deck \? \{ x: \(deck\.x0 \+ deck\.x1\) \/ 2, y: deck\.y - \d+ \}/);
+    expect(src('src/tasks/balance/view.js')).toMatch(/this\.pileX = deck \? \[deck\.x0/);
     expect(src('src/tasks/balance/view.js')).toMatch(/this\.pivot = deck \? \{ x: \(deck\.x0 \+ deck\.x1\) \/ 2, y: deck\.y \}/);
     // The scene builds exactly one place view and one task view.
     const enc = src('src/scenes/EncounterScene.js');
