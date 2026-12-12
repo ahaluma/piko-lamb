@@ -9,7 +9,7 @@
  * fake that also notices lines spoken over each other. Chrome is taken from CHROME_PATH or the
  * usual places (GitHub's Ubuntu runners have Google Chrome installed).
  */
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { preview, createServer } from 'vite';
 import { chromium } from 'playwright-core';
 
@@ -221,7 +221,9 @@ async function roundAndReplay(browser, url, gateMission) {
   check(await page.evaluate(() => document.body.classList.contains('mode-game')), 'the game stays after the round');
   const said = await page.evaluate(() => window.__said);
   check(said.some((s) => /Ticket kostet/.test(s)), 'Piko says what the ticket costs');
-  check(!said.some((s) => /Danke/.test(s)), 'nobody says thank you');
+  // Only the family at the very end says thank you (rule 22); no place or task does.
+  const endThanks = JSON.parse(readFileSync(new URL('../src/data/lang/de.json', import.meta.url), 'utf8'))['end.thanks'];
+  check(!said.some((s) => /Danke/.test(s) && !endThanks.includes(s.trim())), 'no place says thank you');
   const btn = await page.evaluate(() => {
     const b = globalThis.__piko.game.scene.getScene('Hud').next;
     const k = globalThis.__piko.game.canvas.getBoundingClientRect().width / globalThis.__piko.game.scale.width;
