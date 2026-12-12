@@ -1,15 +1,17 @@
 /**
  * Base class for the scene view of a task: the math part of a scene, played at any place
  * (a gate, a bridge, see src/places). The place draws the structure and the way out; the task
- * draws only its own props, inside ctx.area, large enough for small fingers. Nobody asks: the
- * props explain the task with pictures, and Piko says the question once in a few words.
+ * draws only its own props, inside ctx.area, large enough for small fingers. No helper explains:
+ * the situation (the place's need) and the props explain the task with pictures. At most one
+ * short line is said at the start (the animal's wish, the bridge's "it is broken"); help comes
+ * only after a pause or mistakes.
  *
  * ctx = {
  *   task, node?, edge?, region, land ({ groundY, river }),
  *   place                      the place's id ('gate', 'bridge')
  *   area                       { x0, x1, y0, y1, floorX1 }: where the task may draw (see PlaceView.area)
- *   fixture                    the place's one broken part the task is played on: 'machine' | 'deck'
- *   panel                      the place's machine (screen + slot, view/panel.js), or null
+ *   fixture                    the place's one need the task is played on: 'animal' | 'deck'
+ *   animal                     the place's hungry animal (view/animal.js), or null
  *   deck                       the place's missing deck { x0, x1, y }, or null
  *   piko                       { say(key | {key, params}, { point }), hop() }
  *   hero                       the child's character

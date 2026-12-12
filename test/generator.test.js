@@ -201,7 +201,7 @@ describe('task logic', () => {
         kinds[t.place].add(t.type);
       }
     });
-    // Counting goes into the gate's ticket machine, patterns lie on the bridge's deck.
+    // Counting feeds the gate's hungry animal, patterns lie on the bridge's deck.
     expect([...kinds.gate].sort()).toEqual(['count-collect']);
     expect([...kinds.bridge].sort()).toEqual(['pattern-row']);
   });

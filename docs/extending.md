@@ -21,13 +21,14 @@ checked by playing (see the checklist in part 4).
 ### 1.1 The situation explains the task
 
 - **Math is solved for a purpose.** Every task needs a visible situation that makes the math
-  necessary: a machine that wants apples for a ticket, a bridge with a gap in its deck, a
+  necessary: a hungry animal that wants five apples, a bridge with a gap in its deck, a
   seesaw that must be level to cross. The child never solves math "because the game asks".
   (concept rule 28)
-- **The situation fits the kind of math.** A counting need (a machine wants N items) suits
-  counting; a missing piece in a row suits patterns; two sides that must be equal suit
-  comparing. Do not reuse the ticket machine for everything: the machine is one example of a
-  situation, not the rule.
+- **The situation fits the kind of math, and the child's world.** A counting need (a hungry
+  animal wants N apples) suits counting; a missing piece in a row suits patterns; two sides
+  that must be equal suit comparing. Prefer what a small child knows from life: an animal that
+  wants food makes more sense than a machine that wants fruit. Do not reuse the hungry animal
+  for everything: it is one example of a situation, not the rule.
 - **The four check questions** (concept rule 28). Before building a task, answer them with the
   sound turned off:
   1. What does the child want here (the goal)?
@@ -36,11 +37,17 @@ checked by playing (see the checklist in part 4).
   4. How does the child see, without words, that it worked?
   If one answer is missing or needs a sentence of explanation, the situation is not ready.
 - **One problem per scene.** A place has exactly one fixture (its broken part or its need),
-  and the task is played on it. Never put two needs side by side (a machine *and* a broken
-  bridge). (concept rule 28, §4a)
-- **No characters who explain.** No guards, no helpers. The place explains itself. Piko may
-  say the question and may show the next step with a hand, but never the answer.
+  and the task is played on it. Never put two needs side by side (a hungry animal *and* a
+  broken bridge). (concept rule 28, §4a)
+- **No helpers who explain.** No guards, no helpers. The place explains itself. A creature
+  may *be* the need (the hungry animal): it says what it wants, how it feels ("I'm hungry!",
+  "Thank you!") and whether the amount is too many or too few, but never how to get it.
   (concept rules 1, 26)
+- **No help at the start.** At most one short line when the child arrives (the fixture's wish,
+  or the place's `line` such as "The bridge is broken."). No instructions, no hand, nobody
+  counts along. Help comes only after a pause or mistakes: first Piko's hand and a glow
+  without words (`showNextStep()`), counting aloud only later. Piko's hand shows the next
+  action, never the answer. (concept rules 13, 14, 19, 26)
 - **What the child needs lies visibly nearby,** in the same scene (the tree for the apples,
   the planks next to the bridge). (concept rule 3)
 
@@ -52,10 +59,9 @@ checked by playing (see the checklist in part 4).
 - Every key exists in German, English and Nepali, each written natively, not translated word
   for word. (rules 11, 12)
 - No sound words ("Hmm", "Psst"). Lines never overlap. (rules 9, 10)
-- Lines are neutral ("We need five apples."). A place may phrase a line its own way with a
-  key `<place>.<key>`.
-- The things a line is about glow while Piko says it: always pass `point` to `say`.
-  (rule 26)
+- A place may phrase a line its own way with a key `<place>.<key>`.
+- The things a line is about glow while it is said: always pass `point` to `say` (Piko's,
+  or the animal's). (rule 26)
 - A number is always shown together with its amount, drawn as the very items it is about
   (two apples, not two dots). (rule 27)
 
@@ -66,8 +72,9 @@ checked by playing (see the checklist in part 4).
   drag handler.
 - The child does the task alone. A mistake must be *possible* and is reported to
   `ctx.onMistake`. A task that cannot be done wrong measures nothing.
-- No "wrong" said aloud, no points, no stars. Success is silent: the place rewards with a
-  sound and an opened way. (rules 5, 6)
+- No "wrong" said aloud, no points, no stars. On success Piko says nothing: the place rewards
+  with a sound and an opened way; only a creature whose need was met says thank you, once.
+  (rules 5, 6)
 - Every item is counted exactly once. (rule 14)
 
 ### 1.4 Help and failing
@@ -97,10 +104,10 @@ checked by playing (see the checklist in part 4).
 
 | Block | Where | What it gives you |
 |-------|-------|-------------------|
-| `PlaceView` | `src/places/PlaceView.js` | Base class of every place: `area()`, `fixture()`, `panel()`, `deck()`, `pikoSpot()`, `exitSpot()`, `exitPath()`, `wait()`, `tween()` |
+| `PlaceView` | `src/places/PlaceView.js` | Base class of every place: `area()`, `fixture()`, `animal()`, `deck()`, `sayLine()`, `pikoSpot()`, `exitSpot()`, `exitPath()`, `wait()`, `tween()` |
 | `TaskView` | `src/tasks/TaskView.js` | Base class of every task view: `say(key, { point })`, the help hooks, the report callbacks |
-| Panel | `src/view/panel.js` | The ticket machine: screen, slot, ticket output |
-| Drag block | `src/view/drag.js`, `src/view/drop.js` | `draggable(view, obj, entry, { radius, lift, canDrag, onStart, targets, onDrop })`, `target.circle`, `target.box`, `findTarget` |
+| Hungry animal | `src/view/animal.js` | A creature that is the need: thought bubble, its own voice (`say`), `refuse`, `bite`, `happy`, `takePoint` |
+| Drag block | `src/view/drag.js`, `src/view/drop.js` | `draggable(view, obj, entry, { radius, lift, canDrag, onStart, onMove, targets, onDrop })`, `target.circle`, `target.box`, `findTarget` |
 | Highlight | `src/view/highlight.js` | Glow on the things a line is about |
 | Piko's hand | `src/view/draw.js` | `tapHand`, `dragHand`: show the next step, never the answer |
 | Amounts | `src/view/dots.js` (`dotRows`), `draw.js` | Lay out a number as rows of items |
@@ -131,21 +138,22 @@ need a new fixture (3.3) or a new place (3.2) first.
 - `logic.js` exports `{ id, skills, attachTo, fixtures, generate, check, lines, needsSource }`:
   - `skills`: the skill(s) it trains, from `src/data/skills.json`.
   - `attachTo`: the graph slots it can be played at (`station`, `bridge`).
-  - `fixtures`: the fixture kinds it is played on (`machine`, `deck`). Every place in
+  - `fixtures`: the fixture kinds it is played on (`animal`, `deck`). Every place in
     `attachTo` must have one of them (a test checks this).
   - `generate({ difficulty, rng, region })`: plain, serialisable params.
   - `check(params, given)`: pure.
-  - `lines`: the keys Piko says (`ask`, `other`).
+  - `lines`: the keys said for it (`ask`, `other`); empty for a wordless task.
   - `needsSource`: whether it needs the region's source (tree, bush).
 - `src/data/tasks/<id>.json`: the difficulty table, levels 1 and up. Level 1 must be easy
   enough for a child who meets the skill for the first time.
 - `view.js`, a subclass of `TaskView`:
-  - sets itself up on the fixture (`ctx.panel` or `ctx.deck`), never draws a second need;
+  - sets itself up on the fixture (`ctx.animal` or `ctx.deck`), never draws a second need;
   - draws only its own props inside `ctx.area`;
-  - `intro()`: Piko says the question with `point`;
-  - `activate()`: makes things tappable or draggable through the drag block;
+  - `intro()`: at most the fixture's one wish, with `point`; no hand, no counting;
+  - `activate()`: makes things tappable or draggable through the drag block, and shows nothing;
+  - `showNextStep()`: Piko's hand for the next action (help level 1);
   - `help(level)` for levels 1 to 3;
-  - reports `onActivity`, `onMistake`, `onProgress`, `onSolved`; says nothing on success.
+  - reports `onActivity`, `onMistake`, `onProgress`, `onSolved`; Piko says nothing on success.
 - Language keys in `de.json`, `en.json`, `ne.json`, at least 2 variants each.
 - A skill entry in `src/data/skills.json` (if the skill is new, see 3.6) and a row in `skills.md`.
 - Registration in `src/tasks/index.js`.
@@ -163,10 +171,12 @@ bridge over a river)? Which fixture does it carry? Which task kinds fit that fix
 **Individual work:**
 
 - `src/data/places/<id>.json`: `id`, `slot` (`station` or `bridge`), `fixture`, `river`
-  (or `null`).
+  (or `null`), and `line` (optional: its one short line, such as `bridge.broken`).
 - `view.js`, a subclass of `PlaceView`:
   - draws the structure (gate, bridge) and nothing that belongs to a task;
-  - implements its fixture method (`panel()` for a machine, `deck()` for a deck);
+  - implements its fixture method (`animal()` for an animal, `deck()` for a deck);
+  - its one short line `line` in the data, said with `sayLine(point)` in `intro()`, if the
+    situation needs naming;
   - `intro`, the silent reward (sound, opened way), `pikoSpot`, `exitPath`, `atExitPoint`.
 - `marker.js`: how the place looks on the map: only its structure, closed or open, drawn in one
   piece at its node. Never the fixture or the task (concept rule 28).
@@ -177,13 +187,13 @@ bridge over a river)? Which fixture does it carry? Which task kinds fit that fix
 
 ### 3.3 New fixture kind
 
-A fixture is the visible need a task is played on (today: `machine`, `deck`). Add one when a
+A fixture is the visible need a task is played on (today: `animal`, `deck`). Add one when a
 new kind of math needs a new kind of situation (for example a scale, a door with a number
 lock, a fence with gaps).
 
 **Individual work:**
 
-- A method on `PlaceView` that returns where and how big it is (like `panel()` or `deck()`),
+- A method on `PlaceView` that returns it (like `animal()` or `deck()`),
   plus a drawing block under `src/view/` if more than one place will use it.
 - The fixture name in the place data and in the `fixtures` of the tasks that use it.
 - A row in concept §4a and in the task/place/situation table of concept rule 28.
@@ -226,7 +236,9 @@ A region gives the look and the source items (apples in the meadow, berries in t
 
 - [ ] The four check questions are answered, with the sound off.
 - [ ] One problem per scene: the place shows one fixture, the task is played on it.
-- [ ] No new characters; Piko's hand shows the next step, not the answer.
+- [ ] No helper explains; a creature that is the need only says what it wants.
+- [ ] No help at the start: at most one short line, no hand, nobody counts along. Piko's hand
+      comes only after a pause or mistakes and shows the next step, not the answer.
 - [ ] A mistake is possible and reported.
 - [ ] Lines: 3 languages, at least 2 variants, at most 9 words, `point` passed.
 - [ ] Numbers shown with their amount, as the real items.

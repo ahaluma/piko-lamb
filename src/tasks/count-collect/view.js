@@ -3,6 +3,7 @@ import { countCollect } from './logic.js';
 import { drawItem, drawSource, wiggle, pulse, ring, dotRows, tapHand, dragHand } from '../../view/draw.js';
 import { draggable, target } from '../../view/drag.js';
 import { speakNumber, digits } from '../../core/i18n.js';
+import { highlight } from '../../view/highlight.js';
 import { sfx } from '../../core/sfx.js';
 
 const ROW = 62;
@@ -18,41 +19,39 @@ const DOT_POS = {
 };
 
 const FONT = 'Arial Rounded MT Bold, Arial, sans-serif';
-const PALE = 0.35; // the things on the screen the machine still wants
 
 /**
- * Count and collect, scene view, in two steps like with a real ticket machine:
+ * Count and collect, scene view: a hungry animal wants an exact amount of fruit.
  *
- * 1. Pick: the machine's screen shows how many items it wants (dots, or a digit with dots). The
- *    child drags items from the tree into the backpack; Piko counts along. This is where the
- *    child counts, so this is where a mistake can happen.
- * 2. Put in: the child drags the items from the backpack into the machine's slot, one by one.
- *    The machine lights one dot per item and, with the last one, it is done (at a gate it prints
- *    the ticket). Too few: the backpack runs empty and the child goes back to the tree. Too many:
- *    they stay in the backpack at the end.
+ * The animal says it is hungry and what it wants ("Bring me five apples, and I'll open the
+ * gate."); its thought bubble shows the amount as the fruit itself (or as a digit with the fruit).
+ * The child walks to the tree, picks into the basket, walks back and hands the basket over (drags
+ * it to the animal). The animal takes it only when the amount is exactly right: it eats and says
+ * thank you. Otherwise it says what it wants and that it is too many or too few, and the child
+ * goes back to the tree to pick more or to put some back.
  *
- * At a gate the machine is the gate's ticket machine; elsewhere the task puts up its own.
+ * Nobody helps at the start and nobody counts along: the child counts. Only after a pause or
+ * mistakes does Piko show the next step (help, rule 13).
+ *
  * The same view serves two more task types (see logic.js):
- * - `prefilled` (complete): some items already lie in the backpack; the child brings the rest.
- * - `numeral` (digit and amount): the screen shows the digit with its dots below.
+ * - `prefilled` (complete): some fruit already lies in the basket; the child brings the rest.
+ * - `numeral` (digit and amount): the bubble shows the digit with the fruit below it.
  */
 export class CountCollectView extends TaskView {
   constructor(scene, ctx) {
     super(scene, ctx);
     const { W, H, area } = this;
     this.slots = this.params.slots;
-    // The tree stands a little away from the machine, so picking and paying are two places: the
-    // child walks to the tree, picks into the backpack, and walks back to the machine. The
-    // backpack goes along with the child.
+    // Counting is played on the place's hungry animal (fixture 'animal').
+    if (!ctx.animal) throw new Error('count tasks are played on an animal (a place whose fixture is "animal")');
+    this.animal = ctx.animal;
+    // The tree stands a little away from the animal, so picking and handing over are two
+    // places: the child walks to the tree, picks into the basket, and walks back. The basket goes
+    // along with the child.
     this.treePos = { x: area.x0 + W * 0.1, y: H * 0.66 };
-    this.spots = { machine: ctx.standSpot ?? { x: W * 0.48, y: H * 0.8 }, tree: { x: this.treePos.x + W * 0.15, y: H * 0.8 } };
-    this.at = 'machine'; // where the child stands: 'machine', 'tree', or 'walking'
+    this.spots = { animal: ctx.standSpot ?? { x: W * 0.48, y: H * 0.8 }, tree: { x: this.treePos.x + W * 0.15, y: H * 0.8 } };
+    this.at = 'animal'; // where the child stands: 'animal', 'tree', or 'walking'
     this.bagPos = { x: 0, y: H * 0.86 };
-    // Counting is played on the place's ticket machine (fixture 'machine'); it brings none of its own.
-    if (!ctx.panel) throw new Error('count tasks are played on a machine (a place whose fixture is "machine")');
-    this.panel = ctx.panel;
-    this.inserted = 0; // items the machine has taken
-    this.tripChecked = false; // the picking of this trip has been measured
     this.items = [];
 
     this.buildDisplay();
@@ -64,47 +63,38 @@ export class CountCollectView extends TaskView {
   // ---------- building ----------
 
   /**
-   * The machine's screen shows the wanted amount as the very things it wants (three apples, not
-   * three dots), or the digit with those things below it. They are pale until the machine has
-   * taken one, then they light up one by one.
+   * The animal's thought bubble shows the wanted amount as the very things it wants (three
+   * apples, not three dots), or the digit with those things below it (rule 27).
    */
   buildDisplay() {
     const { scene } = this;
-    const screen = this.panel.screen;
+    const bubble = this.animal.bubble;
     const icon = (x, y, r) => {
-      const it = drawItem(scene, x, y, this.params.item, r).setAlpha(PALE);
-      screen.add(it);
+      const it = drawItem(scene, x, y, this.params.item, r);
+      bubble.add(it);
       return it;
     };
     if (this.params.numeral) {
-      // The digit, big, with its things below it (a number is always shown with its amount).
       this.digit = scene.add
         .text(0, -30, digits(this.params.count), { fontFamily: FONT, fontSize: '84px', fontStyle: 'bold', color: '#5d4037' })
         .setOrigin(0.5);
-      screen.add(this.digit);
-      this.dots = dotRows(this.params.count, { cy: 48, gap: 34 }).map((p) => icon(p.x, p.y, 15));
+      bubble.add(this.digit);
+      this.wanted = dotRows(this.params.count, { cy: 48, gap: 34 }).map((p) => icon(p.x, p.y, 15));
     } else {
-      this.dots = (DOT_POS[this.params.count] ?? DOT_POS[6]).map(([dx, dy]) => icon(dx * 54, dy * 46, 27));
+      this.wanted = (DOT_POS[this.params.count] ?? DOT_POS[6]).map(([dx, dy]) => icon(dx * 54, dy * 46, 27));
     }
   }
 
-  /** One thing on the screen lights up: the machine has taken it. */
-  lightDot(i) {
-    const d = this.dots[i];
-    if (!d) return;
-    d.setAlpha(1);
-    pulse(this.scene, d, { scale: 1.3, repeat: 0 });
-  }
-
-  /** How many items fit in the backpack: all there are, so picking too many is possible. */
+  /** How many fit in the basket: all there are, so picking too many is possible. */
   capacity() {
     return this.params.items + (this.params.prefilled ?? 0);
   }
 
   /**
-   * The child's backpack, open, on the ground. Items lie in it in rows, so they can be counted.
-   * With `slots` (the lower levels) its places are numbered 1, 2, 3, ... with their dots; there
-   * are more places than wanted, so the number of items is still the child's choice.
+   * The child's basket, on the ground. Fruit lies in it in rows, so it can be counted. With
+   * `slots` (the lower levels) its places are numbered 1, 2, 3, ... with their dots; there are
+   * more places than wanted, so the amount is still the child's choice. The whole basket is
+   * dragged to the animal to hand it over.
    */
   buildBag() {
     const { scene } = this;
@@ -115,23 +105,25 @@ export class CountCollectView extends TaskView {
     const h = rows * ROW + 40;
     this.bagW = w;
     this.bagH = h;
-    // On the ground in front of the child, to the child's left (clear of the machine).
-    this.bagPos.x = this.bagXAt(this.at === 'tree' ? 'tree' : 'machine');
+    this.bagPos.x = this.bagXAt(this.at === 'tree' ? 'tree' : 'animal');
     this.bagPos.y = Math.min(this.H * 0.88, this.H - h / 2 - 10);
     const { x, y } = this.bagPos;
     this.bag = scene.add.container(x, y).setDepth(y - 40);
     const g = scene.add.graphics();
     g.fillStyle(0x000000, 0.15);
     g.fillEllipse(0, h / 2 + 4, w + 20, 30);
-    // straps, body, open top, front pocket
-    g.lineStyle(10, 0xbf360c, 1);
-    g.strokeRoundedRect(-w / 2 + 30, -h / 2 - 34, 50, 60, 20);
-    g.strokeRoundedRect(w / 2 - 80, -h / 2 - 34, 50, 60, 20);
-    g.fillStyle(0xef6c00, 1);
+    // handle, woven body, rim
+    g.lineStyle(10, 0x8d6e63, 1);
+    g.beginPath();
+    g.arc(0, -h / 2 + 4, Math.min(w / 2 - 20, 120), Math.PI, 0, false);
+    g.strokePath();
+    g.fillStyle(0xc8a165, 1);
     g.fillRoundedRect(-w / 2, -h / 2, w, h, 26);
-    g.fillStyle(0xffcc80, 1);
+    g.lineStyle(3, 0xa47d45, 1);
+    for (let lx = -w / 2 + 22; lx < w / 2 - 10; lx += 22) g.lineBetween(lx, -h / 2 + 6, lx, h / 2 - 6);
+    g.fillStyle(0xf3e0bc, 1);
     g.fillRoundedRect(-w / 2 + 10, -h / 2 + 10, w - 20, h - 20, 18);
-    g.fillStyle(0xe65100, 1);
+    g.fillStyle(0x8d6e63, 1);
     g.fillRoundedRect(-w / 2 - 6, -h / 2 - 8, w + 12, 18, 9);
     this.bag.add(g);
     this.bagSpots = [];
@@ -149,26 +141,50 @@ export class CountCollectView extends TaskView {
         const p = this.bagSpots[i];
         const lx = p.x - x;
         const ly = p.y - y;
-        this.bag.add(scene.add.circle(lx, ly, 27, 0xfffbf0, 1).setStrokeStyle(4, 0xbf360c, 1));
+        this.bag.add(scene.add.circle(lx, ly, 27, 0xfffbf0, 1).setStrokeStyle(4, 0x8d6e63, 1));
         this.bag.add(
-          scene.add.text(lx, ly - 7, digits(i + 1), { fontFamily: FONT, fontSize: '22px', fontStyle: 'bold', color: '#bf360c' }).setOrigin(0.5),
+          scene.add.text(lx, ly - 7, digits(i + 1), { fontFamily: FONT, fontSize: '22px', fontStyle: 'bold', color: '#6d4c41' }).setOrigin(0.5),
         );
         const dots = scene.add.graphics();
-        dots.fillStyle(0xbf360c, 1);
+        dots.fillStyle(0x6d4c41, 1);
         for (const d of dotRows(i + 1, { cx: lx, cy: ly + 14, gap: 6 })) dots.fillCircle(d.x, d.y, 2.3);
         this.bag.add(dots);
       }
     }
-    this.reflowBag();
+    // The basket is handed over by dragging it to the animal.
+    this.basket = draggable(this, this.bag, {}, {
+      radius: Math.max(w, h) / 2,
+      canDrag: () => this.at === 'animal' && this.inBag().length > 0,
+      onMove: () => this.followBag(),
+      targets: () => [target.circle('animal', () => this.animal.takePoint(), 170)],
+      onDrop: (_e, t) => (t ? this.handOver() : this.basketBack()),
+    });
+    this.reflowBag(0);
   }
 
-  /** Where the backpack lies when the child stands at `where` ('tree' or 'machine'). */
+  /** While the basket is carried, the fruit in it goes along. */
+  followBag() {
+    const dx = this.bag.x - this.bagPos.x;
+    const dy = this.bag.y - this.bagPos.y;
+    this.inBag().forEach((it, i) => {
+      const p = this.bagSpots[i];
+      it.obj.setPosition(p.x + dx, p.y + dy).setDepth(9001);
+    });
+  }
+
+  /** The basket goes back to the ground in front of the child. */
+  basketBack(dur = 300) {
+    this.bag.setDepth(this.bagPos.y - 40);
+    this.scene.tweens.add({ targets: this.bag, x: this.bagPos.x, y: this.bagPos.y, duration: dur, ease: 'Back.easeOut', onUpdate: () => this.followBag(), onComplete: () => this.reflowBag(0) });
+  }
+
+  /** Where the basket stands when the child stands at `where` ('tree' or 'animal'). */
   bagXAt(where) {
     const spot = this.spots[where];
     return Math.max(this.bagW / 2 + 20, spot.x + 40 - this.bagW / 2);
   }
 
-  /** The backpack (with what is in it) moves to x. */
+  /** The basket (with what is in it) moves to x. */
   setBagX(x) {
     const dx = x - this.bagPos.x;
     if (!dx) return;
@@ -178,14 +194,12 @@ export class CountCollectView extends TaskView {
     for (const it of this.inBag()) if (!it.dragging) it.obj.x += dx;
   }
 
-  /**
-   * The child walks to the tree or back to the machine (a tap on it), Piko follows, and the
-   * backpack goes along.
-   */
+  /** The child walks to the tree or back to the animal (a tap on it), Piko follows, and the basket goes along. */
   async goTo(where) {
     if (this.at === where || this.at === 'walking' || this.solved) return;
     this.ctx.onActivity();
     this.at = 'walking';
+    this.setInput(false);
     const from = this.bagPos.x;
     const to = this.bagXAt(where);
     const walk = this.ctx.walk ? this.ctx.walk(this.spots[where]) : Promise.resolve();
@@ -196,35 +210,38 @@ export class CountCollectView extends TaskView {
     this.setBagX(to);
     this.at = where;
     this.setInput(this.active);
-    this.showNextStep();
   }
 
   /**
-   * Piko shows the next step with his hand, when it becomes the next step: walk to the tree,
-   * pick into the backpack, put into the hole. It shows the action, never the answer: how many
-   * to pick is still the child's choice, and going back to the machine is the child's decision.
+   * Piko shows the next step with his hand (help only, never at the start): walk to the tree,
+   * pick into the basket, walk back, hand the basket over. It shows the action, never the
+   * answer: how many to pick is the child's to find.
    */
   showNextStep() {
     if (!this.active || this.solved || this.busy) return;
     const { scene } = this;
-    const empty = !this.inBag().length;
-    const hint = () => this.ctx.piko?.hop?.();
-    if (this.at === 'machine' && empty) {
+    const picked = this.inBag().some((i) => !i.fixed);
+    // The animal just said no to this basket: the next step is the tree, not the animal again.
+    const refused = this.refusedWith === this.inBag().length;
+    this.ctx.piko?.hop?.();
+    highlight(scene, () => [this.bubblePoint()]);
+    if (this.at === 'animal' && (!picked || refused)) {
       const t = this.treePoint();
       tapHand(scene, t.x, t.y + 40, { taps: 2 });
-      hint();
-    } else if (this.at === 'tree' && empty) {
+    } else if (this.at === 'tree' && !picked) {
       const it = this.items.find((i) => i.where === 'tree');
-      if (it) dragHand(scene, { x: it.obj.x, y: it.obj.y }, this.bagSpots[0]);
-      hint();
-    } else if (this.at === 'machine' && !empty) {
-      const it = this.inBag()[0];
-      dragHand(scene, { x: it.obj.x, y: it.obj.y }, this.panel.inputPoint());
-      hint();
+      if (it) dragHand(scene, { x: it.obj.x, y: it.obj.y }, this.bagSpots[this.inBag().length] ?? this.bagSpots[0]);
+    } else if (this.at === 'tree' && !refused) {
+      tapHand(scene, this.animal.x, this.animal.y - 140, { taps: 2 });
+    } else if (this.at === 'tree') {
+      // Back at the tree after a no: pick or put back, the hand shows the basket and the tree.
+      highlight(scene, () => [this.treePoint(), this.bagPoint()]);
+    } else {
+      dragHand(scene, { x: this.bagPos.x, y: this.bagPos.y }, this.animal.takePoint());
     }
   }
 
-  /** Taps on the tree or on the machine walk the child there. */
+  /** Taps on the tree or on the animal walk the child there. */
   buildWalkTargets() {
     const { scene } = this;
     const zone = (x, y, w, h, where) => {
@@ -234,16 +251,15 @@ export class CountCollectView extends TaskView {
       return z;
     };
     this.treeZone = zone(this.treePos.x, this.treePos.y - 180, 300, 420, 'tree');
-    const m = this.panel;
-    this.machineZone = zone(m.x, m.y - 170 * (m.scale ?? 1), 260, 360, 'machine');
+    const a = this.animal;
+    this.animalZone = zone(a.x, a.y - 170 * a.scale, 240, 360 * a.scale, 'animal');
   }
 
-  /** Items that already lie in the backpack (complete). The child brings the rest. */
+  /** Fruit that already lies in the basket (complete). The child brings the rest. */
   buildPrefilled() {
     const k = this.params.prefilled ?? 0;
     for (let i = 0; i < k; i++) {
-      const spot = this.bagSpots[i];
-      const item = this.makeItem(spot, 'bag');
+      const item = this.makeItem(this.bagSpots[i], 'bag');
       item.obj.setScale(0);
       item.fixed = true;
     }
@@ -255,20 +271,17 @@ export class CountCollectView extends TaskView {
     const item = draggable(this, obj, { home, where }, {
       radius: 44,
       lift: 1.2,
-      // Picking only at the tree, paying only at the machine; a backpack item can go back onto
-      // the tree while the child stands there.
-      canDrag: (it) => it.where !== 'gone' && this.at !== 'walking' && (it.where === 'bag' || this.at === 'tree'),
+      // Picking and putting back only at the tree.
+      canDrag: (it) => it.where !== 'gone' && this.at === 'tree' && !it.fixed,
       targets: () => this.dropTargets(),
       onDrop: (it, t) => this.onDrop(it, t),
     });
-    // A tap on a far apple walks the child to the tree.
-    obj.on('pointerdown', () => item.where === 'tree' && this.at === 'machine' && this.active && !this.busy && this.goTo('tree'));
     this.items.push(item);
     this.place(item);
     return item;
   }
 
-  /** The tree (or bush) grows in, with the items on it. */
+  /** The tree (or bush) grows in, with the fruit on it. */
   showTree() {
     const { scene, treePos: T } = this;
     const source = this.ctx.region.source;
@@ -293,43 +306,26 @@ export class CountCollectView extends TaskView {
 
   // ---------- flow ----------
 
+  /** The animal says it is hungry and what it wants. Nothing else: no hand, no counting. */
   async intro() {
-    pulse(this.scene, this.panel.screen, { scale: 1.08, repeat: 1 });
     this.showTree();
-    // Piko says the price and shows where the tree stands.
-    this.say(this.requestLine(), { point: () => [this.screenPoint(), this.treePoint()] });
-    await this.wait(2400);
     const fixed = this.items.filter((i) => i.fixed);
-    if (fixed.length) {
-      // The items in the backpack appear and are counted, so the child can count on from there.
-      await this.sequence(
-        fixed.map((it, i) => () => {
-          this.scene.tweens.add({ targets: it.obj, scale: 1, duration: 250, ease: 'Back.easeOut' });
-          speakNumber(i + 1);
-        }),
-        650,
-      );
-      this.say('count.completeRest', { point: () => [this.bagPoint()] });
-      await this.wait(600);
-    }
-    await this.wait(1100);
+    fixed.forEach((it, i) => this.scene.tweens.add({ targets: it.obj, scale: 1, duration: 250, delay: 300 + i * 120, ease: 'Back.easeOut' }));
+    await this.animal.say('count.hungry');
+    await this.animal.say(this.requestLine(), { point: () => [this.bubblePoint()] });
   }
 
-  /** The first request. With a digit (numeral) the number is only said on the easiest level. */
+  /** The request. With a digit (numeral) the number is only said on the easiest level. */
   requestLine() {
     if (this.params.numeral && !this.params.sayNumber) {
       return { key: 'count.requestNumeral', params: { items: { key: `item.${this.params.item.id}.many` } } };
     }
-    if (this.params.prefilled) return this.amountLine('count.requestComplete', 'count.requestOne');
     return this.amountLine('count.request', 'count.requestOne');
   }
 
   activate() {
     super.activate();
     this.setInput(true);
-    this.dots.forEach((d) => pulse(this.scene, d, { scale: 1.3, repeat: 0 }));
-    // Piko shows the first step: walk to the tree.
-    this.showNextStep();
   }
 
   /**
@@ -345,9 +341,9 @@ export class CountCollectView extends TaskView {
 
   // ---------- state helpers ----------
 
-  /** What lights up while a line is said: the machine's screen, the backpack, the tree. */
-  screenPoint() {
-    return this.panel.screenPoint();
+  /** What lights up: the animal's bubble, the basket, the tree. */
+  bubblePoint() {
+    return this.animal.bubblePoint();
   }
 
   bagPoint() {
@@ -362,13 +358,11 @@ export class CountCollectView extends TaskView {
     return this.items.filter((i) => i.where === 'bag');
   }
 
-  /** Items still wanted by the machine. */
-  stillWanted() {
-    return this.params.count - this.inserted;
-  }
-
+  /** Fruit can be picked or put back only at the tree; the basket can be handed over only at the animal. */
   setInput(on) {
-    for (const it of this.items) if (it.obj.input) it.obj.input.enabled = on && !this.solved && it.where !== 'gone';
+    const live = on && !this.solved && !this.busy;
+    for (const it of this.items) if (it.obj.input) it.obj.input.enabled = live && this.at === 'tree' && it.where !== 'gone' && !it.fixed;
+    if (this.bag?.input) this.bag.input.enabled = live && this.at === 'animal';
   }
 
   /** Puts an item where it belongs (tree: its place on the tree; bag: the next free place). */
@@ -379,7 +373,7 @@ export class CountCollectView extends TaskView {
     else item.obj.setPosition(item.home.x, item.home.y);
   }
 
-  /** The items in the backpack lie in order, from the first place on. */
+  /** The fruit in the basket lies in order, from the first place on. */
   reflowBag(dur = 200) {
     this.inBag().forEach((it, i) => {
       const p = this.bagSpots[i];
@@ -390,121 +384,118 @@ export class CountCollectView extends TaskView {
     });
   }
 
-  /** Where an item can go: the backpack, the machine's slot, back onto the tree. */
+  /** Where a fruit can go at the tree: into the basket, or back onto the tree. */
   dropTargets() {
     const bag = target.box('bag', () => ({ x: this.bagPos.x, y: this.bagPos.y, w: this.bagW + 100, h: this.bagH + 120 }));
-    if (this.at === 'tree') return [bag, target.box('tree', () => ({ x: this.treePos.x, y: this.treePos.y - 200, w: 300, h: 440 }))];
-    return [bag, target.circle('slot', () => this.panel.inputPoint(), 110)];
+    return [bag, target.box('tree', () => ({ x: this.treePos.x, y: this.treePos.y - 200, w: 300, h: 440 }))];
   }
 
   // ---------- interaction ----------
 
+  /** At the tree: from the tree into the basket (nobody counts along), or back onto the tree. */
   onDrop(item, to) {
     const at = to?.id;
-    if (item.where === 'tree') {
-      // Step 1: from the tree into the backpack. Piko counts along.
-      if (at === 'bag' && this.inBag().length < this.capacity()) {
-        item.where = 'bag';
-        sfx.pop();
-        this.reflowBag();
-        speakNumber(this.inBag().length);
-        return;
-      }
-      this.place(item, 300);
+    if (item.where === 'tree' && at === 'bag' && this.inBag().length < this.capacity()) {
+      item.where = 'bag';
+      sfx.pop();
+      this.reflowBag();
       return;
     }
-    // Step 2: from the backpack into the machine, one by one.
-    if (at === 'slot') {
-      this.insert(item);
-      return;
-    }
-    // Back onto the tree, or back into the backpack.
-    if (at === 'tree' && !item.fixed) {
+    if (item.where === 'bag' && at === 'tree') {
       item.where = 'tree';
       this.place(item, 300);
       this.reflowBag();
       return;
     }
-    this.reflowBag();
+    if (item.where === 'tree') this.place(item, 300);
+    else this.reflowBag();
   }
 
   /**
-   * One item goes into the machine. The first one of a trip measures the picking: as many as the
-   * machine still wants is right; fewer or more is a mistake (the machine itself cannot tell too
-   * many, it is simply done with the last one it needs). The machine lights one dot per item,
-   * without counting aloud (rule 14: every item is counted once, when it is picked).
+   * The basket is handed to the animal. Exactly right: it eats and says thank you. Too many or
+   * too few: it shakes its head, says what it wants and that it is too many or too few, and the
+   * basket comes back. This is where the counting is measured.
    */
-  insert(item) {
-    if (!this.tripChecked) {
-      this.tripChecked = true;
-      if (countCollect.check({ count: this.stillWanted() }, this.inBag().length) !== 'ok') this.mistake();
-    }
-    item.where = 'gone';
-    if (item.obj.input) item.obj.input.enabled = false;
-    const p = this.panel.inputPoint();
-    this.scene.tweens.add({ targets: item.obj, x: p.x, y: p.y, scale: 0.3, alpha: 0, duration: 250, onComplete: () => item.obj.setVisible(false) });
-    sfx.pop();
-    this.panel.swallow();
-    this.inserted += 1;
-    this.lightDot(this.inserted - 1);
-    this.reflowBag();
-    if (this.inserted >= this.params.count) {
-      this.succeed();
+  async handOver() {
+    this.busy = true;
+    this.setInput(false);
+    const given = this.inBag().length;
+    const result = countCollect.check(this.params, given);
+    const p = this.animal.takePoint();
+    await new Promise((resolve) =>
+      this.scene.tweens.add({ targets: this.bag, x: p.x - 40, y: p.y + 60, duration: 250, onUpdate: () => this.followBag(), onComplete: resolve }),
+    );
+    if (result === 'ok') {
+      await this.feed();
       return;
     }
-    if (!this.inBag().length) {
-      // The backpack is empty, the machine still wants more: back to the tree.
-      this.tripChecked = false;
-      this.scene.time.delayedCall(500, () => {
-        this.dots.slice(this.inserted).forEach((d) => pulse(this.scene, d, { scale: 1.5, repeat: 2 }));
-        this.say(this.amountLine('count.more', 'count.want'), { point: () => [this.screenPoint(), this.treePoint()] });
-        this.scene.time.delayedCall(1500, () => this.showNextStep());
-      });
-    }
+    this.refusedWith = given;
+    this.mistake();
+    this.animal.refuse();
+    sfx.boing();
+    const line = result === 'less' ? this.amountLine('count.tooMany', 'count.tooManyOne') : this.amountLine('count.tooFew', 'count.tooFewOne');
+    const said = this.animal.say(line, { point: () => [this.bubblePoint(), this.bagPoint()] });
+    await this.wait(500);
+    this.basketBack(400);
+    await said;
+    this.busy = false;
+    this.setInput(this.active);
   }
 
-  /** Solved: the machine has all it wants. What is left stays in the backpack. No words (rule 6). */
+  /** The animal eats the fruit one by one (nobody counts), is happy and says thank you. */
+  async feed() {
+    const mouth = this.animal.mouthPoint();
+    for (const it of this.inBag()) {
+      it.where = 'gone';
+      if (it.obj.input) it.obj.input.enabled = false;
+      this.scene.tweens.add({ targets: it.obj, x: mouth.x, y: mouth.y, scale: 0.3, duration: 260, onComplete: () => it.obj.setVisible(false) });
+      this.animal.bite();
+      sfx.pop();
+      await this.wait(280);
+    }
+    this.animal.hideBubble();
+    this.animal.happy();
+    sfx.chime();
+    this.scene.tweens.add({ targets: this.bag, alpha: 0, duration: 400 });
+    await this.animal.say('count.thanks');
+    this.succeed();
+  }
+
+  /** Solved: the animal has what it wanted. Piko says nothing (rule 6). */
   succeed() {
     this.solved = true;
     this.busy = false;
     this.setInput(false);
-    this.dots.forEach((d, i) => d.alpha < 1 && this.lightDot(i));
-    this.scene.time.delayedCall(500, () => this.ctx.onSolved({ mistakes: this.mistakes }));
+    this.scene.time.delayedCall(300, () => this.ctx.onSolved({ mistakes: this.mistakes }));
   }
 
   // ---------- help ----------
 
+  /**
+   * Help comes only after a pause or mistakes, never at the start.
+   * 1: Piko shows the next step with his hand, and the bubble glows. No words.
+   * 2: simplify: the basket gets numbered places (or the hand again, if it has them).
+   * 3: Piko picks with counting aloud, the last one is left for the child (only where no other way is left).
+   */
   help(level) {
     if (this.solved || this.busy) return;
-    const onTree = this.items.filter((i) => i.where === 'tree');
     if (level === 1) {
-      this.dots.forEach((d) => pulse(this.scene, d, { scale: 1.4 }));
-      this.say(this.amountLine('count.want', 'count.wantOne'), { point: () => [this.screenPoint(), this.bagPoint()] });
-      // Something in the backpack: the machine's slot shows where it goes. Otherwise the tree.
-      if (this.inBag().length && this.at !== 'tree') this.panel.invite();
-      else if (this.inBag().length) {
-        // At the tree with something in the backpack: the way back to the machine.
-        pulse(this.scene, this.panel.screen, { scale: 1.1 });
-        tapHand(this.scene, this.panel.x, this.panel.y - 120, { taps: 2 });
-      } else onTree.forEach((it, i) => this.scene.time.delayedCall(i * 90, () => wiggle(this.scene, it.obj)));
-      this.scene.time.delayedCall(1200, () => this.showNextStep());
+      this.showNextStep();
     } else if (level === 2) {
       if (!this.slots) {
-        // Simplify: the backpack gets numbered places.
         this.slots = true;
         this.buildBag();
+        this.setInput(this.active);
         pulse(this.scene, this.bag, { scale: 1.06 });
-      } else {
-        // Simplify: Piko picks half of what is still missing.
-        this.autoPick(this.inBag().length + Math.floor((this.stillWanted() - this.inBag().length) / 2));
       }
+      this.showNextStep();
     } else if (level === 3) {
       this.demonstrate();
     }
   }
 
-  /** Piko picks items from the tree into the backpack, counting, until it holds `target`. */
-  async autoPick(target, gapMs = 700) {
+  /** Piko picks fruit from the tree into the basket, counting aloud, until it holds `target`. */
+  async autoPick(target, gapMs = 850) {
     await this.goTo('tree');
     this.busy = true;
     const steps = [];
@@ -522,12 +513,14 @@ export class CountCollectView extends TaskView {
     }
     await this.sequence(steps, gapMs);
     this.busy = false;
+    this.setInput(this.active);
   }
 
   /** Piko shows it: too many go back to the tree, then he picks with counting; the last one is left for the child. */
   async demonstrate() {
     this.ctx.piko.say('piko.together');
-    const want = this.stillWanted();
+    await this.goTo('tree');
+    const want = this.params.count;
     this.inBag()
       .filter((it) => !it.fixed)
       .slice(Math.max(0, want - this.inBag().filter((it) => it.fixed).length))
@@ -537,7 +530,7 @@ export class CountCollectView extends TaskView {
         this.place(it, 550);
       });
     this.reflowBag();
-    await this.autoPick(want - 1, 850);
+    await this.autoPick(want - 1);
     const last = this.items.find((i) => i.where === 'tree');
     if (last) {
       wiggle(this.scene, last.obj, { repeat: 4 });

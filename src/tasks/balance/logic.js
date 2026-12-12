@@ -20,7 +20,7 @@ export const balance = {
   attachTo: ['bridge'],
   fixtures: ['deck'], // played on the place's missing deck (see PlaceView.fixture)
   needsSource: false,
-  lines: { ask: ['balance.ask', 'balance.askMixed'], other: ['balance.hint', 'balance.wrongKind', 'balance.notSame'] },
+  lines: { ask: [], other: [] }, // wordless: the bridge's own line says it is broken (rule 28)
   generate({ difficulty, rng, region }) {
     const lvl = config.levels[difficulty] ?? config.levels[1];
     const main = region?.source?.item ?? ITEMS[0];

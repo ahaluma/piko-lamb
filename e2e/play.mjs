@@ -209,8 +209,8 @@ async function roundAndReplay(browser, url, gateMission) {
   await tapMap(page, { x: gate.x, y: gate.y - 20 });
   await waitFor(page, () => !!globalThis.__piko.game.scene.getScene('Encounter')?.ready, 'the gate opens its scene');
   const view = (fn) => page.evaluate(new Function(`const v = globalThis.__piko.game.scene.getScene('Encounter').view; return (${fn})(v);`));
-  const info = await view((v) => ({ n: v.params.count, slot: v.panel.inputPoint(), tree: { x: v.treePos.x, y: v.treePos.y - 150 }, machine: { x: v.panel.x, y: v.panel.y - 120 } }));
-  // The tree stands apart: the child taps it to walk there, picks, and taps the machine to walk back.
+  const info = await view((v) => ({ n: v.params.count, take: v.animal.takePoint(), tree: { x: v.treePos.x, y: v.treePos.y - 150 }, animal: { x: v.animal.x, y: v.animal.y - 140 } }));
+  // The tree stands apart: the child taps it to walk there, picks, and taps the animal to walk back.
   const walkTo = async (where) => {
     await tapScene(page, info[where]);
     await waitFor(page, new Function(`return globalThis.__piko.game.scene.getScene('Encounter').view.at === '${where}'`), `the child walks to the ${where}`);
@@ -219,33 +219,41 @@ async function roundAndReplay(browser, url, gateMission) {
     const it = await view((v) => { const i = v.items.find((x) => x.where === 'tree'); return { x: i.obj.x, y: i.obj.y }; });
     await drag(page, it, await view((v) => ({ ...v.bagPos })));
   };
-  const putIn = async () => drag(page, await view((v) => { const it = v.inBag()[0]; return { x: it.obj.x, y: it.obj.y }; }), info.slot);
-  check((await view((v) => v.at)) === 'machine', 'the child starts at the machine');
-  // Picking is not possible from the machine: the tree is too far.
+  const handOver = async () => {
+    await drag(page, await view((v) => ({ ...v.bagPos })), info.take);
+    await waitFor(page, () => !globalThis.__piko.game.scene.getScene('Encounter').view.busy, 'the animal has looked into the basket', 20000);
+  };
+  check((await view((v) => v.at)) === 'animal', 'the child starts at the animal');
+  // Nobody counts along or shows the way at the start.
+  const startSaid = await page.evaluate(() => window.__said.slice());
+  check(startSaid.some((s) => /Hunger|knurrt/.test(s)), 'the animal says it is hungry');
+  // Picking is not possible from the animal: the tree is too far.
   await pick();
   check((await view((v) => v.inBag().length)) === 0, 'no picking from afar');
-  // Step 1, one too few: walk to the tree, pick n - 1 into the backpack. Step 2: back to the machine, put them in.
+  // One too few: walk to the tree, pick n - 1 into the basket, back to the animal, hand it over.
   await walkTo('tree');
   for (let i = 0; i < info.n - 1; i++) await pick();
-  await walkTo('machine');
-  for (let i = 0; i < info.n - 1; i++) await putIn();
-  check((await view((v) => v.mistakes)) === 1, 'picking one too few counts as a mistake');
-  check(!(await view((v) => v.solved)), 'the machine still waits');
-  // Back to the tree for the last one; with it the machine is done.
+  const afterPick = await page.evaluate(() => window.__said.length);
+  check(afterPick === startSaid.length, 'nobody counts along while the child picks');
+  await walkTo('animal');
+  await handOver();
+  check((await view((v) => v.mistakes)) === 1, 'one too few counts as a mistake');
+  check(!(await view((v) => v.solved)), 'the animal does not take too few');
+  check((await page.evaluate(() => window.__said)).some((s) => /zu wenig/i.test(s)), 'the animal says it is too few');
+  // Back to the tree for the last one; with the right amount the animal eats and the gate opens.
   await page.waitForTimeout(800);
   await walkTo('tree');
   await pick();
-  await walkTo('machine');
-  await putIn();
+  await walkTo('animal');
+  await handOver();
   await waitFor(page, () => globalThis.__piko.game.scene.getScene('Mission').finished, 'the round ends at the parents', 60000);
   // The map stays; a big "next" button starts a new round.
   await waitFor(page, () => !!globalThis.__piko.game.scene.getScene('Hud').next?.active, 'the next button shows', 45000);
   check(await page.evaluate(() => document.body.classList.contains('mode-game')), 'the game stays after the round');
   const said = await page.evaluate(() => window.__said);
-  check(said.some((s) => /Ticket kostet/.test(s)), 'Piko says what the ticket costs');
-  // Only the family at the very end says thank you (rule 22); no place or task does.
-  const endThanks = JSON.parse(readFileSync(new URL('../src/data/lang/de.json', import.meta.url), 'utf8'))['end.thanks'];
-  check(!said.some((s) => /Danke/.test(s) && !endThanks.includes(s.trim())), 'no place says thank you');
+  const de = JSON.parse(readFileSync(new URL('../src/data/lang/de.json', import.meta.url), 'utf8'));
+  check(said.some((s) => /Bring mir|Ich möchte|mache ich das Tor auf/.test(s)), 'the animal says what it wants');
+  check(said.some((s) => de['count.thanks'].includes(s.trim())), 'the fed animal says thank you');
   const btn = await page.evaluate(() => {
     const b = globalThis.__piko.game.scene.getScene('Hud').next;
     const k = globalThis.__piko.game.canvas.getBoundingClientRect().width / globalThis.__piko.game.scale.width;

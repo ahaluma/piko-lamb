@@ -3,6 +3,8 @@ import { setLanguage, setVariantPicker, t } from '../src/core/i18n.js';
 import de from '../src/data/lang/de.json';
 import { isSpoken } from './spoken.js';
 
+/** The count lines with an amount, each with its sentence for exactly one item. */
+const COUNT_LINES = [['count.request', 'count.requestOne'], ['count.tooMany', 'count.tooManyOne'], ['count.tooFew', 'count.tooFewOne']];
 const line = (manyKey, oneKey, id, n) =>
   n === 1 ? t(oneKey, { item: { key: `item.${id}.one` } }) : t(manyKey, { n: { key: `number.${n}` }, items: { key: `item.${id}.many` } });
 
@@ -13,20 +15,20 @@ describe('German count sentences', () => {
   });
 
   it('use the right number word and plural', () => {
-    expect(line('gate.count.request', 'gate.count.requestOne', 'apple', 1)).toBe('Das Ticket kostet einen Apfel.');
-    expect(line('gate.count.request', 'gate.count.requestOne', 'apple', 5)).toBe('Das Ticket kostet fünf Äpfel.');
-    expect(line('gate.count.request', 'gate.count.requestOne', 'berry', 1)).toBe('Das Ticket kostet eine Beere.');
-    expect(line('count.less', 'count.lessOne', 'berry', 3)).toBe('Zu viele! Nur drei Beeren.');
-    expect(line('count.less', 'count.lessOne', 'apple', 1)).toBe('Zu viele! Nur einen Apfel.');
-    expect(line('count.more', 'gate.count.want', 'apple', 4)).toBe('Noch mehr! Wir brauchen vier Äpfel.');
+    expect(line('count.request', 'count.requestOne', 'apple', 1)).toBe('Bring mir einen Apfel, dann öffne ich.');
+    expect(line('count.request', 'count.requestOne', 'apple', 5)).toBe('Bring mir fünf Äpfel, dann öffne ich.');
+    expect(line('count.request', 'count.requestOne', 'berry', 1)).toBe('Bring mir eine Beere, dann öffne ich.');
+    expect(line('count.tooMany', 'count.tooManyOne', 'berry', 3)).toBe('Ich möchte drei Beeren. Das sind zu viele.');
+    expect(line('count.tooMany', 'count.tooManyOne', 'apple', 1)).toBe('Ich möchte einen Apfel. Das sind zu viele.');
+    expect(line('count.tooFew', 'count.tooFewOne', 'apple', 4)).toBe('Ich möchte vier Äpfel. Das sind zu wenig.');
   });
 
   it('never leaves a raw key or placeholder in a spoken count line', () => {
     for (const id of ['apple', 'berry'])
       for (let n = 1; n <= 10; n++)
-        for (const [many, one] of [['gate.count.request', 'gate.count.requestOne'], ['count.less', 'count.lessOne'], ['count.more', 'gate.count.want'], ['gate.count.want', 'gate.count.wantOne']]) {
+        for (const [many, one] of COUNT_LINES) {
           const s = line(many, one, id, n);
-          expect(s).not.toMatch(/[{}]|\b(number|item|gate|count)\./);
+          expect(s).not.toMatch(/[{}]|\b(number|item|gate|count)\.\w/);
         }
   });
 
@@ -53,7 +55,7 @@ describe('spoken variants', () => {
   });
 
   it('varies the start, the end and the questions', () => {
-    for (const k of ['intro.lost', 'intro.parents', 'intro.tap', 'end.thanks', 'gate.count.request', 'count.request', 'count.less', 'count.more', 'row.ask', 'row.wrong', 'balance.ask'])
+    for (const k of ['intro.lost', 'intro.parents', 'intro.tap', 'end.thanks', 'count.hungry', 'count.request', 'count.tooMany', 'count.tooFew', 'count.thanks', 'bridge.broken'])
       expect(variants(de[k]).length, k).toBeGreaterThanOrEqual(3);
   });
 
@@ -65,13 +67,13 @@ describe('spoken variants', () => {
 });
 
 describe('place wording', () => {
-  it('a place says a task line in its own words when it has them', async () => {
+  it('a place says a task line in its own words when it has them, else the plain line', async () => {
     const { placeLine } = await import('../src/core/places.js');
     const { setLanguage } = await import('../src/core/i18n.js');
-    const { languages } = await import('../src/data/lang/index.js');
-    setLanguage(languages.de);
-    expect(placeLine('gate', 'count.request')).toBe('gate.count.request');
-    expect(placeLine('bridge', 'count.request')).toBe('count.request');
-    expect(placeLine('gate', { key: 'count.want', params: { n: 1 } })).toEqual({ key: 'gate.count.want', params: { n: 1 } });
+    setLanguage({ ...de, 'gate.piko.together': ['Am Tor zusammen!'] });
+    expect(placeLine('gate', 'piko.together')).toBe('gate.piko.together');
+    expect(placeLine('bridge', 'piko.together')).toBe('piko.together');
+    expect(placeLine('gate', { key: 'piko.together', params: { n: 1 } })).toEqual({ key: 'gate.piko.together', params: { n: 1 } });
+    setLanguage(de);
   });
 });

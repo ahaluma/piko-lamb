@@ -1,20 +1,22 @@
 /**
  * Base class for the scene view of a place template (src/core/places.js): the structure (a gate
- * with its ticket machine, a bridge), the reward and the way out. There is no character who asks:
- * the place explains itself with pictures (rule 1), and Piko says the question once in a few words.
- * Every place has exactly one broken part, its **fixture** (`def.fixture`): the gate's ticket
- * machine (`machine`, see panel()) or the bridge's missing deck (`deck`, see deck()). The task is
+ * with a hungry animal in front of it, a bridge), the reward and the way out. There is no helper
+ * who explains: the place explains itself with pictures (rule 1).
+ * Every place has exactly one need, its **fixture** (`def.fixture`): the hungry animal at the gate
+ * (`animal`, see animal()) or the bridge's missing deck (`deck`, see deck()). The task is
  * played *on* the fixture, so a scene shows one problem, and solving it is what opens the way.
  * A task type says which fixtures it can be played on (`fixtures` in its logic); the generator
  * only puts it at places with such a fixture. Its other props (a tree, a pile of planks) go into
  * `area()`, a free part of the scene.
  *
- * ctx = { def (the place data), region, node?, edge?, land ({ groundY, river }), hero }
+ * ctx = { def (the place data), region, node?, edge?, land ({ groundY, river }), hero,
+ *         say(key, { point }) (Piko says a line) }
  *
  * Flow (EncounterScene): the child walks to pikoSpot(); intro() (the place draws attention to
- * itself); the task's intro(), activate(), help(level); when the task is solved: reward(task) (no
- * words, rule 6), then the child and Piko walk along exitPath(), with atExitPoint(i) after each
- * point, through the opened gate or over the mended bridge.
+ * itself, and Piko says the place's one short line `def.line`, if it has one); the task's
+ * intro(), activate(), help(level); when the task is solved: reward(task) (no words from Piko,
+ * rule 6), then the child and Piko walk along exitPath(), with atExitPoint(i) after each point,
+ * through the opened gate or over the mended bridge.
  */
 export class PlaceView {
   constructor(scene, ctx) {
@@ -31,14 +33,14 @@ export class PlaceView {
   }
 
   /**
-   * The place's machine (a screen with a slot, see view/panel.js), or null: the fixture of a
-   * place whose fixture is 'machine' (the gate's ticket machine).
+   * The place's hungry animal (see view/animal.js), or null: the fixture of a place whose
+   * fixture is 'animal' (the gate).
    */
-  panel() {
+  animal() {
     return null;
   }
 
-  /** The broken part the task is played on: 'machine' or 'deck' (from the place data). */
+  /** The need the task is played on: 'animal' or 'deck' (from the place data). */
   fixture() {
     return this.def?.fixture ?? null;
   }
@@ -63,13 +65,19 @@ export class PlaceView {
     return [this.exitSpot()];
   }
 
-  /** Called after the child reached point i of exitPath() (for example: the ticket goes into the box). */
+  /** Called after the child reached point i of exitPath() (for example: a door that closes behind them). */
   async atExitPoint(_i) {}
 
-  /** The child arrived: the place draws attention to itself, without words. */
+  /** The child arrived: the place draws attention to itself; Piko says its one short line, if it has one. */
   async intro() {}
 
-  /** The task is solved: the place shows its reward, without words (rule 6). */
+  /** Piko says the place's line (`def.line`, for example "The bridge is broken."), pointing at `point`. Returns when it is said. */
+  sayLine(point) {
+    if (!this.def?.line || !this.ctx.say) return Promise.resolve();
+    return new Promise((resolve) => this.ctx.say(this.def.line, { point, onEnd: resolve }));
+  }
+
+  /** The task is solved: the place shows its reward, without words from Piko (rule 6). */
   async reward(_task) {}
 
   wait(ms) {

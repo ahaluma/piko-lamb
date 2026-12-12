@@ -8,7 +8,8 @@ const PLANK_H = 46;
  * Bridge, scene view: a river with the posts and rails of a bridge, but no deck. The deck is the
  * bridge's fixture: the task is played on it (the planks of a pattern, the seesaw over the river),
  * so the scene shows one problem, and solving it is what makes the bridge walkable. Nobody stands
- * there. Every bridge looks the same; only the task differs.
+ * there. Every bridge looks the same; only the task differs. Piko says one short line ("The
+ * bridge is broken."), nothing else: the gap shows what to do.
  * Reward: a chime, the rails and the deck bounce once, then both walk over the bridge.
  */
 export class BridgeView extends PlaceView {
@@ -55,9 +56,10 @@ export class BridgeView extends PlaceView {
     g.fillRoundedRect(x0 - 6, y + PLANK_H / 2 + 6, x1 - x0 + 12, 12, 6);
   }
 
-  /** The empty deck glows once, so the child sees what is missing. */
+  /** The empty deck glows, and Piko says only that the bridge is broken. No instructions. */
   async intro() {
     ring(this.scene, (this.x0 + this.x1) / 2, this.deckY, { repeat: 1 }).setScale(2.2);
+    await this.sayLine(() => [{ x: (this.x0 + this.x1) / 2, y: this.deckY, r: (this.x1 - this.x0) / 2 }]);
   }
 
   /** The bridge holds: a chime and one bounce, without words (rule 6). */

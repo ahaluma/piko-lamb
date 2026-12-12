@@ -1,6 +1,7 @@
 import { TaskView } from '../TaskView.js';
 import { balance } from './logic.js';
-import { drawItem, wiggle, pulse, ring } from '../../view/draw.js';
+import { drawItem, wiggle, pulse, dragHand } from '../../view/draw.js';
+import { highlight } from '../../view/highlight.js';
 import { draggable, target } from '../../view/drag.js';
 import { speakNumber } from '../../core/i18n.js';
 import { sfx } from '../../core/sfx.js';
@@ -13,7 +14,8 @@ const BASKET_W = 150;
 /**
  * Balance, scene view: a seesaw on a rock. The far basket (left, away from the child) holds the
  * items that stay; the child drags the same kind from the pile into the near basket (right). The seesaw tilts towards the heavier
- * side, and lies level when both sides hold the same number. Plays at any place.
+ * side, and lies level when both sides hold the same number. No words and no counting along:
+ * the bridge's line says it is broken, the crooked seesaw shows the rest. Counting aloud is help.
  */
 export class BalanceView extends TaskView {
   constructor(scene, ctx) {
@@ -167,7 +169,6 @@ export class BalanceView extends TaskView {
     entry.inBasket = true;
     this.near.push(entry);
     sfx.pop();
-    speakNumber(this.near.length);
     this.layoutNear();
     this.setTilt();
     this.scene.time.delayedCall(650, () => this.check());
@@ -178,7 +179,6 @@ export class BalanceView extends TaskView {
     if (this.solved || this.near.length !== this.params.count) return;
     if (balance.solved(this.params, this.nearIds())) return this.succeed();
     this.mistake();
-    this.say('balance.notSame', { point: () => [this.farBasketPoint()] });
     this.scene.tweens.add({ targets: this.beam, angle: { from: -4, to: 4 }, duration: 220, yoyo: true, repeat: 3, onComplete: () => this.setTilt() });
   }
 
@@ -204,10 +204,6 @@ export class BalanceView extends TaskView {
     if (!balance.fits(this.params, entry.id)) {
       // The other kind does not belong here: it rolls back. Visible, not punished.
       this.mistake();
-      this.say(
-        { key: 'balance.wrongKind', params: { items: { key: `item.${Object.keys(this.params.far)[0]}.many` } } },
-        { point: () => [this.farBasketPoint()] },
-      );
       wiggle(this.scene, entry.obj, { angle: 14, repeat: 1 });
       return this.goHome(entry, true);
     }
@@ -216,20 +212,19 @@ export class BalanceView extends TaskView {
 
   // ---------- flow ----------
 
+  /** The crooked seesaw wobbles once and the things to put in appear. Nothing is said. */
   async intro() {
-    const kinds = Object.keys(this.params.far);
-    this.say(kinds.length > 1 ? 'balance.askMixed' : { key: 'balance.ask', params: { items: { key: `item.${kinds[0]}.many` } } }, {
-      point: () => [this.nearBasketPoint(), this.farBasketPoint()],
-    });
     this.scene.tweens.add({ targets: this.beam, angle: this.beam.angle + 3, duration: 300, yoyo: true, repeat: 2 });
-    await this.wait(2200);
     this.buildPile();
     await this.wait(600);
   }
 
-  activate() {
-    super.activate();
-    ring(this.scene, this.nearBasketWorld().x, this.nearBasketWorld().y + 20, { repeat: 1 }).setScale(1.6);
+  /** Piko shows it: the far basket and the near basket glow, and his hand drags from the pile into the near basket. Never how many. */
+  showNextStep() {
+    const from = this.pile.find((e) => !e.inBasket);
+    this.ctx.piko?.hop?.();
+    highlight(this.scene, () => [this.farBasketPoint(), this.nearBasketPoint()]);
+    if (from) dragHand(this.scene, { x: from.obj.x, y: from.obj.y }, this.nearBasketWorld());
   }
 
   /** The far items hop one after another and are counted aloud. Returns the time it takes. */
@@ -243,7 +238,7 @@ export class BalanceView extends TaskView {
     return this.farItems.length * gap;
   }
 
-  /** Solved: the seesaw bumps once. No line here; the place says thank you (rule 6). */
+  /** Solved: the seesaw bumps once. No words (rule 6). */
   succeed() {
     if (this.solved) return;
     this.solved = true;
@@ -259,8 +254,7 @@ export class BalanceView extends TaskView {
   help(level) {
     if (this.solved || this.busy) return;
     if (level === 1) {
-      this.say('balance.hint', { point: () => [this.farBasketPoint(), this.nearBasketPoint()] });
-      this.countFar();
+      this.showNextStep();
       pulse(this.scene, this.beam, { scale: 1.03 });
     } else if (level === 2) {
       // Simplify: the other kind goes away, and too many come back out.
