@@ -1,6 +1,6 @@
 {
   "count": {
-    "maxLevel": 3,
+    "maxLevel": 5,
     "nameKey": "parent.skill.count",
     "fromAge": 3,
     "needs": []

@@ -1,0 +1,5 @@
+{
+  "door": { "at": "node", "checks": "button", "reward": "slide" },
+  "planks": { "at": "bridge", "checks": "piece", "reward": "slide" },
+  "seesaw": { "at": "bridge", "checks": "live", "reward": "slide" }
+}

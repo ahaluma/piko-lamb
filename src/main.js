@@ -1,13 +1,11 @@
 import './ui/style.css';
 import { useUiLanguage } from './ui/language.js';
-import { registerAllTaskTypes } from './tasks/index.js';
 import { renderLanding } from './ui/landing.js';
 import { renderParents, lockParents } from './ui/parents.js';
-import { keepAppLandscape } from './view/screen.js';
+import { startScreen } from './services/screen.js';
 import './ui/install.js';
 
 useUiLanguage();
-registerAllTaskTypes();
 
 /** Two pages, chosen by the address: '#eltern' is the parent page, anything else the landing page. */
 function route() {
@@ -20,7 +18,7 @@ function route() {
 }
 window.addEventListener('hashchange', route);
 route();
-keepAppLandscape();
+startScreen();
 
 // Offline: network first, cache as fallback (see public/sw.js). Skipped in dev and where not allowed.
 try {

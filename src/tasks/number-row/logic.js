@@ -11,11 +11,7 @@ import config from '../../data/tasks/number-row.json';
 export const numberRow = {
   id: 'number-row',
   skills: ['number-sequence'],
-  attachTo: ['bridge'],
-  obstacles: ['deck'], // played on the place's missing deck (see PlaceView.obstacle)
-  checks: 'piece', // every plank is checked as it is put in (concept rule 29)
-  needsSource: false,
-  lines: { ask: [], other: [] }, // wordless: the bridge's own line says it is broken (rule 28)
+  obstacles: ['planks'],
   generate({ difficulty, rng }) {
     const lvl = config.levels[difficulty] ?? config.levels[1];
     const first = rng.int(lvl.firstMin, lvl.firstMax);

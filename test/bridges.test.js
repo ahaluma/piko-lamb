@@ -48,7 +48,7 @@ describe('stairs bridge', () => {
           expect(p.blocks.some((b) => orderSize.check(p, i, b.id))).toBe(true);
         });
         expect(p.blocks.some((b) => !orderSize.check(p, 0, b.id))).toBe(true);
-        expect(p.dots).toBe(d < 3); // rule 27: a length with its number on the lower levels
+        expect(p.dots).toBe(d < 3); // a length comes with its number on the lower levels
       }
     }
   });

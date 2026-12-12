@@ -1,12 +1,13 @@
 /**
  * The path network of a mission.
  *
- * Nodes: { id, type: 'start'|'goal'|'station'|'crossing'|'source'|'junction', x, y, taskId?, belongsTo? }
- * Edges: { id, from, to, type: 'path'|'bridge', length, requires: [taskId] }
+ * Nodes: { id, type: 'start'|'goal'|'village'|'crossing'|'junction', x, y, obstacles? }
+ * Edges: { id, from, to, type: 'path'|'bridge', length, requires: [taskId], obstacle? }
+ * Obstacle: { id, kind, taskId, reward, slide }
  *
- * An edge is open when every task in `requires` is solved. A bridge requires its own task,
- * a path behind a station requires the station's task. Edges work in both directions and
- * stay open once solved.
+ * An edge is open when every task in `requires` is solved. A bridge requires the task of its
+ * own obstacle, a path behind a village requires the tasks of the village's obstacles. Edges
+ * work in both directions and stay open once solved.
  */
 export class Graph {
   constructor({ nodes, edges }) {
@@ -28,6 +29,11 @@ export class Graph {
 
   edgeBetween(a, b) {
     return this.edges.find((e) => (e.from === a && e.to === b) || (e.from === b && e.to === a));
+  }
+
+  /** Length of a route given as node ids. */
+  pathLength(path) {
+    return path.slice(1).reduce((sum, id, i) => sum + this.edgeBetween(path[i], id).length, 0);
   }
 
   isOpen(edge, solved) {
@@ -67,10 +73,6 @@ export class Graph {
   }
 
   /**
-   * Splits a route at the first locked edge.
-   * Returns { walk: node ids Piko can walk, blockedBy: edge or null }.
-   */
-  /**
    * The way home is free: a path from `from` to `to` on which every way is open and no place
    * still has an unsolved task. Returns that path, or null.
    */
@@ -79,13 +81,19 @@ export class Graph {
     if (!path) return null;
     const { walk } = this.walkable(path, solved);
     if (walk.length !== path.length) return null;
-    const blocked = path.some((id) => {
-      const n = this.node(id);
-      return n?.taskId && !solved.has(n.taskId);
-    });
+    const blocked = path.some((id) => this.openObstacle(id, solved));
     return blocked ? null : path;
   }
 
+  /** The first obstacle of a node that is not solved yet, or null. */
+  openObstacle(id, solved) {
+    return this.node(id)?.obstacles?.find((o) => !solved.has(o.taskId)) ?? null;
+  }
+
+  /**
+   * Splits a route at the first locked edge.
+   * Returns { walk: node ids that can be walked, blockedBy: edge or null }.
+   */
   walkable(path, solved) {
     const walk = [path[0]];
     for (let i = 1; i < path.length; i++) {

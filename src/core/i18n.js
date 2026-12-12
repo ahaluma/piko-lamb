@@ -12,7 +12,7 @@ let pick = (n) => Math.floor(Math.random() * n);
 
 /**
  * A language entry is a text or a list of texts that mean the same. For a list, one is
- * chosen at random each time, so Piko and the guards don't always say the same words.
+ * chosen at random each time, so Piko doesn't always say the same words.
  */
 export function setVariantPicker(fn) {
   pick = fn;
@@ -69,7 +69,7 @@ export function hasVoice(lang, waitMs = 1500) {
 
 /**
  * Text of a key. A param is a plain value, or { key } for a word from the language file,
- * for example t('guard.request', { n: { key: 'number.5' }, items: { key: 'item.apple.many' } }).
+ * for example t('piko.helloName', { name: 'Mia' }) or t(key, { n: { key: 'number.5' } }).
  */
 export function t(key, params = {}) {
   const entry = dict[key] ?? key;
@@ -93,7 +93,7 @@ export function numberWord(n) {
 /**
  * Speech queue. Every line waits until the line before it has ended, so two lines never
  * overlap and never cut each other off. A line that is already waiting is not queued twice
- * (a child tapping the guard three times hears the request once).
+ * (a child tapping three times hears the line once).
  * A watchdog moves on when a device never reports the end of a line.
  */
 const GAP_MS = 120;

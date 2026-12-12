@@ -11,11 +11,7 @@ const SHAPES = ['square', 'circle', 'triangle'];
 export const position = {
   id: 'position',
   skills: ['position'],
-  attachTo: ['bridge'],
-  obstacles: ['deck'],
-  checks: 'piece', // every tile is checked as it is put in (concept rule 29)
-  needsSource: false,
-  lines: { ask: [], other: [] }, // wordless: the bridge's own line says it is broken (rule 28)
+  obstacles: ['plan'],
   generate({ difficulty, rng }) {
     const lvl = config.levels[difficulty] ?? config.levels[1];
     const colors = rng.shuffle(config.colors);

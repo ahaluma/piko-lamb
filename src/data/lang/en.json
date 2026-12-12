@@ -18,15 +18,6 @@
     "Hi!",
     "There you are!"
   ],
-  "piko.thisWay": [
-    "This way?",
-    "Over here?",
-    "Shall we go this way?"
-  ],
-  "item.apple.one": "one apple",
-  "item.apple.many": "apples",
-  "item.berry.one": "one berry",
-  "item.berry.many": "berries",
   "piko.helloName": [
     "Hi {name}!",
     "Hello, {name}!",
@@ -155,56 +146,6 @@
     "Thank you, thank you!"
   ],
   "parent.skill.compare-sets": "Comparing amounts",
-  "count.request": [
-    "Bring me {n} {items}, and I'll let you through.",
-    "I'd like {n} {items}. Then I'll move.",
-    "Just {n} {items}, and I'll make way."
-  ],
-  "count.requestOne": [
-    "Bring me {item}, and I'll let you through.",
-    "I'd like {item}. Then I'll move.",
-    "Just {item}, and I'll make way."
-  ],
-  "count.requestNumeral": [
-    "Bring me as many {items} as the number shows.",
-    "Look at the number! That many {items}, please.",
-    "The number says how many {items} I want."
-  ],
-  "count.hungry": [
-    "I'm hungry!",
-    "My tummy is rumbling!",
-    "I'm so hungry!"
-  ],
-  "count.tooMany": [
-    "I want {n} {items}. That's too many.",
-    "Too many! Just {n} {items}, please.",
-    "That's too many. Only {n} {items}."
-  ],
-  "count.tooManyOne": [
-    "I want {item}. That's too many.",
-    "Too many! Just {item}, please.",
-    "That's too many. Only {item}."
-  ],
-  "count.tooFew": [
-    "I want {n} {items}. That's too few.",
-    "Not enough! I want {n} {items}.",
-    "That's too few. Bring {n} {items}, please."
-  ],
-  "count.tooFewOne": [
-    "I want {item}. That's not enough.",
-    "Not enough! I want {item}.",
-    "That's not enough. Bring {item}, please."
-  ],
-  "count.thanks": [
-    "Thank you! Yummy!",
-    "Thanks! That's tasty!",
-    "Yum! Thank you!"
-  ],
-  "bridge.broken": [
-    "The bridge is broken. Fix it to cross!",
-    "Oh no, the bridge is broken! Let's fix it.",
-    "The bridge is broken. We need to mend it."
-  ],
   "piko.myTry": [
     "Let me try!",
     "My turn to try!",

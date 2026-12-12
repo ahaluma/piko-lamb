@@ -1,36 +1,39 @@
 import { createRng } from './random.js';
-import { levelOf } from './learner.js';
-import { taskTypesFor } from './tasks.js';
+import { levelOf, isEased, dueReviews, dayNumber } from './learner.js';
 import { openSkills } from './skills.js';
-import { placeForSlot } from './places.js';
 
 /** River under every bridge, in grid units (the map view draws it with the same size). */
 export const RIVER = { half: 1.7, width: 0.75 };
 
 /**
  * Builds a mission (plain, serialisable data) from a mission template, the regions, the
- * learner model and the available task types. The path network is generated, not drawn by
- * hand:
+ * learner model and the catalog. The path network is generated, not drawn by hand:
  *
+ * - **Nodes and edges.** A `village` is a node with obstacles; its way on opens when all of them
+ *   are solved, and the last one is the automatic door. A `bridge` is an edge that is one
+ *   obstacle. Every obstacle carries one task and has a slide behind it.
  * - **Size grows with the child.** The template's `growth` table says, by finished rounds,
- *   which segments a round is made of: a `station` (a gate on the way) or a `choice` (a
- *   short, hard route and a long, easy detour). A child who needed a lot of help recently
- *   gets one step smaller.
- * - **Size = tasks on the shortest way.** How complex a round is, is the least number of
- *   tasks the child must solve on the way to the goal (`minTasks`), not the number of paths.
- *   Each segment adds one task to that shortest way.
+ *   which segments a round is made of: a `village` on the way or a `choice` (a short, hard
+ *   route and a long, easy detour). A child who needed a lot of help recently gets one step
+ *   smaller.
+ * - **Size = tasks on the shortest way.** How big a round is, is the least number of tasks the
+ *   child must solve on the way to the goal (`minTasks`), not the number of paths. Each
+ *   segment adds one task to that shortest way.
  * - **Short is a stretch, long is easy.** At a choice the short route has one task that is a
  *   little harder than the child's level, or a skill the child has not met yet; failing it is
- *   allowed, because the detour is there. The detour has more tasks (one more), each easier,
- *   and at least two places more. A station with no way around stays at the child's level.
- *   (Offsets from the template's `difficulty`.) So the routes differ
- *   in how many tasks they cost. `validateMission` checks this rule.
+ *   allowed, because the detour is there. The detour has one task more, each easier, and at
+ *   least two places more. A village with no way around stays at the child's level.
+ *   (Offsets from the template's `difficulty`.) `validateMission` checks this rule.
  * - **Only open skills.** A task trains a skill the child can meet now: its prerequisites are
  *   at level 2 and the child is old enough (see skills.js). `age` is optional.
- * - **Every round looks new:** segment order, sides, distances and task kinds are random
- *   (seeded), and the result is checked so that paths, rivers and places don't overlap.
+ * - **Learned things come back.** A level that is due again (see learner.js) is asked on the
+ *   easy detour; in a round without a detour it takes the village's place every second time.
+ * - **Smaller numbers after struggling.** A task at the child's level is `eased` when the
+ *   learner says so.
+ * - **Every round looks new:** segment order, sides, distances, task kinds and slides are
+ *   random (seeded), and the result is checked so that paths, rivers and places don't overlap.
  */
-export function generateMission({ template, regions, learner, taskTypes, skills, seed, age }) {
+export function generateMission({ template, regions, learner, catalog, skills, seed, age, day = dayNumber() }) {
   const rng = createRng(seed);
   const regionId = rng.pick(template.regions);
   const region = regions[regionId];
@@ -38,13 +41,13 @@ export function generateMission({ template, regions, learner, taskTypes, skills,
   const plan = rng.pick(stage.options);
 
   for (let attempt = 0; attempt < 60; attempt++) {
-    const mission = build({ plan, template, region, regionId, learner, taskTypes, skills, rng, seed, age });
+    const mission = build({ plan, template, region, regionId, learner, catalog, skills, rng, seed, age, day });
     mission.stage = stage.minMissions;
     mission.size = plan.length; // every segment adds one task to the shortest way
     if (validateMission(mission).length === 0) return mission;
   }
   // Extremely unlikely: fall back to the smallest round, which always fits.
-  const small = build({ plan: ['station'], template, region, regionId, learner, taskTypes, skills, rng, seed, age });
+  const small = build({ plan: ['village'], template, region, regionId, learner, catalog, skills, rng, seed, age, day });
   small.stage = 0;
   small.size = 1;
   return small;
@@ -53,7 +56,7 @@ export function generateMission({ template, regions, learner, taskTypes, skills,
 /**
  * The newest unlocked growth stage, one smaller when the child struggled recently.
  * Older children start bigger: `template.startByAge` maps an age to the number of tasks on the shortest way
- * (each station or choice adds one) a round has at least, e.g. { "5": 2, "6": 3 }; younger children start
+ * (each village or choice adds one) a round has at least, e.g. { "5": 2, "6": 3 }; younger children start
  * with one. From there the round grows with the finished rounds as usual.
  */
 export function pickStage(template, learner, age) {
@@ -76,43 +79,53 @@ export function startSize(template, age) {
   return size;
 }
 
-function build({ plan, template, region, regionId, learner, taskTypes, skills, rng, seed, age }) {
+function build({ plan, template, region, regionId, learner, catalog, skills, rng, seed, age, day }) {
   const nodes = [];
   const edges = [];
   const tasks = {};
   const choices = [];
-  const offsets = { station: 0, stretch: 1, easy: -1, ...template.difficulty };
+  const offsets = { village: 0, stretch: 1, easy: -1, ...template.difficulty };
+  const slides = catalog.playthings.slide?.kinds ?? [];
+  const hasChoice = plan.includes('choice');
   let count = 0;
   const id = (prefix) => `${prefix}${++count}`;
 
   const addNode = (type, x, y, extra = {}) => {
-    const prefix = { station: 's', source: 'src', crossing: 'c', junction: 'n' }[type];
+    const prefix = { village: 'v', crossing: 'c', junction: 'n' }[type];
     const n = { id: prefix ? id(prefix) : type, type, x, y, ...extra };
     nodes.push(n);
     return n;
   };
   const open = openSkills(skills, learner, age);
-  const playable = (list, place) => list.filter((s) => taskTypesFor(taskTypes, s, place).length);
-  // Open skills first; if none fits this place, any skill with a task type there.
-  const skillsFor = (place) => {
-    const fit = playable(open, place);
-    return fit.length ? fit : playable(Object.keys(skills), place);
+  const playable = (list, at) => list.filter((s) => catalog.taskTypesFor(s, at).length);
+  // Open skills first; if none fits this kind of place, any skill with a task type there.
+  const skillsFor = (at) => {
+    const fit = playable(open, at);
+    return fit.length ? fit : playable(Object.keys(skills), at);
   };
   const isNew = (skill) => (learner.skills[skill]?.attempts ?? 0) === 0 && levelOf(learner, skill) === 1;
-  const record = (place, at, skill, difficulty, role) => {
-    const type = rng.pick(taskTypesFor(taskTypes, skill, place));
-    const taskId = `t-${at}`;
-    tasks[taskId] = { id: taskId, type: type.id, place: placeForSlot(place).id, skill, difficulty, role, level: levelOf(learner, skill), fresh: isNew(skill), at, params: type.generate({ difficulty, rng, region, age }) };
-    return taskId;
+  // Learned levels that are due again; each is asked at most once per round.
+  const due = new Map(dueReviews(learner, day).map((r) => [r.skill, r.level]));
+
+  /** Makes the task and the obstacle that carries it. `at` is 'node' or 'bridge', `where` the id of the place. */
+  const record = (at, where, skill, difficulty, role, review = false) => {
+    const type = rng.pick(catalog.taskTypesFor(skill, at));
+    const kind = rng.pick(catalog.obstaclesFor(type, at));
+    const level = levelOf(learner, skill);
+    const eased = difficulty === level && isEased(learner, skill);
+    const taskId = `t-${where}`;
+    tasks[taskId] = { id: taskId, type: type.id, obstacle: kind, skill, difficulty, role, level, fresh: isNew(skill), eased, review, at: where, params: type.generate({ difficulty, rng, region, age, eased }) };
+    const reward = catalog.obstacles[kind].reward ?? null;
+    return { id: `o-${where}`, kind, taskId, reward, slide: reward === 'slide' && slides.length ? rng.pick(slides) : null };
   };
   /**
-   * role 'station': a gate with no way around, at the child's level.
+   * role 'village': a village with no way around, at the child's level.
    * role 'easy': a detour task, easier than the child's level, preferably a skill already played.
    * role 'stretch': the short route of a choice. A little harder than the child's level, or a
    *   skill the child has not met yet (at level 1). Failing it is allowed: the detour is there.
    */
-  const makeTask = (place, at, role) => {
-    const pool = skillsFor(place);
+  const makeObstacle = (at, where, role) => {
+    const pool = skillsFor(at);
     if (role === 'stretch') {
       const options = [];
       for (const skill of pool) {
@@ -123,70 +136,75 @@ function build({ plan, template, region, regionId, learner, taskTypes, skills, r
       }
       if (options.length) {
         const [skill, difficulty] = rng.pick(options);
-        return record(place, at, skill, difficulty, 'stretch');
+        return record(at, where, skill, difficulty, 'stretch');
       }
       // Everything is at its top level: the top level it is.
+    }
+    const again = pool.filter((sk) => due.has(sk));
+    if (again.length && (role === 'easy' || (!hasChoice && rng.next() < 0.5))) {
+      const skill = rng.pick(again);
+      const level = due.get(skill);
+      due.delete(skill);
+      return record(at, where, skill, level, role, true);
     }
     const known = role === 'easy' ? pool.filter((sk) => !isNew(sk)) : [];
     const skill = rng.pick(known.length ? known : pool);
     const maxLevel = skills[skill]?.maxLevel ?? 3;
-    const offset = role === 'easy' ? offsets.easy : offsets.station;
-    return record(place, at, skill, clamp(levelOf(learner, skill) + offset, 1, maxLevel), role);
+    const offset = role === 'easy' ? offsets.easy : offsets.village;
+    return record(at, where, skill, clamp(levelOf(learner, skill) + offset, 1, maxLevel), role);
   };
-  // Gates: the way on from a station opens when its task is solved.
-  const addEdge = (from, to, type = 'path', gate = null) => {
+  // The way on from a village opens when all its obstacles are solved.
+  const addEdge = (from, to, type = 'path', village = null) => {
     const e = { id: `e${edges.length + 1}`, from: from.id, to: to.id, type, length: Math.hypot(from.x - to.x, from.y - to.y), requires: [] };
-    if (gate) e.requires.push(gate.taskId);
+    if (village) e.requires.push(...village.obstacles.map((o) => o.taskId));
     edges.push(e);
     return e;
   };
-  const addStation = (x, y, role, sourceSide) => {
-    const s = addNode('station', x, y);
-    s.taskId = makeTask('station', s.id, role);
-    const src = addNode('source', x + rng.range(-0.8, 0.8), y + sourceSide * rng.range(2, 2.4), { belongsTo: s.id });
-    addEdge(s, src);
-    return s;
+  const addVillage = (x, y, role) => {
+    const v = addNode('village', x, y, { obstacles: [] });
+    v.obstacles.push(makeObstacle('node', v.id, role));
+    return v;
   };
 
   let cur = addNode('start', 0, 0);
-  let gate = null; // a station whose task must be solved before going on
+  let behind = null; // the village just passed: its obstacles lock the way on
   let lastSide = rng.next() < 0.5 ? -1 : 1;
 
   for (const seg of plan) {
-    if (seg === 'station') {
-      const s = addStation(cur.x + rng.range(2.4, 2.9), cur.y + rng.range(-0.4, 0.4), 'station', lastSide);
-      addEdge(cur, s, 'path', gate);
-      cur = s;
-      gate = s;
+    if (seg === 'village') {
+      const v = addVillage(cur.x + rng.range(2.4, 2.9), cur.y + rng.range(-0.4, 0.4), 'village');
+      addEdge(cur, v, 'path', behind);
+      cur = v;
+      behind = v;
       continue;
     }
 
     // ----- choice: crossing, short hard route, long easy detour, join -----
     const c = addNode('crossing', cur.x + rng.range(2, 2.6), cur.y + rng.range(-0.4, 0.4));
-    addEdge(cur, c, 'path', gate);
-    gate = null;
+    addEdge(cur, c, 'path', behind);
+    behind = null;
     const side = -lastSide;
     lastSide = side;
     const span = rng.range(3.4, 3.9);
     const j = addNode('junction', c.x + span, c.y + rng.range(-0.4, 0.4));
 
-    // Short route: a bridge, or a station right on the way.
+    // Short route: a bridge, or a village right on the way.
     const kinds = [];
     if (skillsFor('bridge').length) kinds.push('bridge');
-    if (skillsFor('station').length) kinds.push('station');
+    if (skillsFor('node').length) kinds.push('village');
     const kind = rng.pick(kinds);
     const short = { nodes: [c.id], taskId: null };
     if (kind === 'bridge') {
       const e = addEdge(c, j, 'bridge');
-      e.taskId = makeTask('bridge', e.id, 'stretch');
-      e.requires.push(e.taskId);
-      short.taskId = e.taskId;
+      e.obstacle = makeObstacle('bridge', e.id, 'stretch');
+      e.requires.push(e.obstacle.taskId);
+      short.taskId = e.obstacle.taskId;
     } else {
-      const h = addStation((c.x + j.x) / 2, (c.y + j.y) / 2 + rng.range(-0.3, 0.3), 'stretch', -side);
-      addEdge(c, h);
-      addEdge(h, j, 'path', h);
-      short.nodes.push(h.id);
-      short.taskId = h.taskId;
+      const v = addVillage((c.x + j.x) / 2, (c.y + j.y) / 2 + rng.range(-0.3, 0.3), 'stretch');
+      addEdge(c, v);
+      addEdge(v, j, 'path', v);
+      short.nodes.push(v.id);
+      short.taskId = v.obstacles[0].taskId;
     }
     short.nodes.push(j.id);
 
@@ -195,44 +213,33 @@ function build({ plan, template, region, regionId, learner, taskTypes, skills, r
     const inner = short.nodes.length - 2 + 2 + (plan.length > 2 ? 0 : rng.int(0, 1));
     const depth = side * rng.range(2.8, 3.3);
     // The detour costs one task more than the short route: its first and last places are
-    // stations with easier tasks.
+    // villages with easier tasks.
     const easyAt = new Set([0, inner - 1]);
     const detour = { nodes: [c.id], taskIds: [] };
     let prev = c;
-    let prevGate = null;
+    let prevVillage = null;
     for (let k = 0; k < inner; k++) {
       const t = inner === 1 ? 0.5 : 0.04 + (0.92 * k) / (inner - 1);
       const x = c.x + (j.x - c.x) * t + rng.range(-0.15, 0.15);
       const y = c.y + (j.y - c.y) * t + depth + rng.range(-0.2, 0.2);
       const easy = easyAt.has(k);
-      const n = easy ? addStation(x, y, 'easy', side) : addNode('junction', x, y);
-      addEdge(prev, n, 'path', prevGate);
-      prevGate = easy ? n : null;
-      if (easy) detour.taskIds.push(n.taskId);
+      const n = easy ? addVillage(x, y, 'easy') : addNode('junction', x, y);
+      addEdge(prev, n, 'path', prevVillage);
+      prevVillage = easy ? n : null;
+      if (easy) detour.taskIds.push(n.obstacles[0].taskId);
       detour.nodes.push(n.id);
       prev = n;
     }
-    addEdge(prev, j, 'path', prevGate);
+    addEdge(prev, j, 'path', prevVillage);
     detour.nodes.push(j.id);
     choices.push({ crossing: c.id, join: j.id, short, detour });
     cur = j;
   }
 
   const goal = addNode('goal', cur.x + rng.range(2, 2.6), cur.y + rng.range(-0.5, 0.5));
-  addEdge(cur, goal, 'path', gate);
+  addEdge(cur, goal, 'path', behind);
 
-  const mission = {
-    templateId: template.id,
-    seed,
-    regionId,
-    start: 'start',
-    goal: 'goal',
-    nodes,
-    edges,
-    tasks,
-    choices,
-    state: { pikoAt: 'start', solved: [], progress: {} },
-  };
+  const mission = { templateId: template.id, seed, day, regionId, start: 'start', goal: 'goal', nodes, edges, tasks, choices };
   mission.minTasks = minTasks(mission);
   return mission;
 }

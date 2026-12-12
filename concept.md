@@ -1,5 +1,8 @@
 # Piko the Lamb: Game Concept
 
+> **Note:** this document describes the first version of the game. The game is being rebuilt
+> (see README.md, "The rebuild"); this document is rewritten at the end of the rebuild.
+
 Status: draft, December 2026
 
 ## 1. Goal and audience

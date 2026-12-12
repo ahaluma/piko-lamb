@@ -1,5 +1,5 @@
 import { describe, it, expect, afterAll } from 'vitest';
-import { setLanguage, setVariantPicker, t, digits } from '../src/core/i18n.js';
+import { setLanguage, digits } from '../src/core/i18n.js';
 import { languages, matchLanguage, files, GERMAN_ONLY } from '../src/data/lang/index.js';
 import { validateProfile, newProfile } from '../src/core/profiles.js';
 import { isSpoken } from './spoken.js';
@@ -43,35 +43,10 @@ describe.each(Object.entries(languages))('language %s', (code, lang) => {
       expect(variants(lang[key]).length, `${code} ${key}`).toBeGreaterThanOrEqual(variants(value).length);
     }
   });
-
-  it('builds the count lines without raw keys for every amount and item', () => {
-    setLanguage(lang);
-    for (let pick = 0; pick < 4; pick++) {
-      setVariantPicker((n) => Math.min(pick, n - 1));
-      for (const id of ['apple', 'berry'])
-        for (let n = 1; n <= 10; n++)
-          for (const [many, one] of [['count.request', 'count.requestOne'], ['count.tooMany', 'count.tooManyOne'], ['count.tooFew', 'count.tooFewOne']]) {
-            const s = n === 1 ? t(one, { item: { key: `item.${id}.one` } }) : t(many, { n: { key: `number.${n}` }, items: { key: `item.${id}.many` } });
-            expect(s).not.toMatch(/[{}]|\b(number|item|gate|count)\.\w/);
-          }
-    }
-    setVariantPicker((n) => Math.floor(Math.random() * n));
-  });
 });
 
 describe('language details', () => {
   afterAll(() => setLanguage(de));
-
-  it('English and Nepali say amounts naturally', () => {
-    setVariantPicker(() => 0);
-    setLanguage(languages.en);
-    expect(t('count.request', { n: { key: 'number.5' }, items: { key: 'item.apple.many' } })).toBe("Bring me five apples, and I'll let you through.");
-    expect(t('count.requestOne', { item: { key: 'item.berry.one' } })).toBe("Bring me one berry, and I'll let you through.");
-    setVariantPicker(() => 0);
-    setLanguage(languages.ne);
-    expect(t('count.request', { n: { key: 'number.5' }, items: { key: 'item.apple.many' } })).toBe('मलाई पाँचवटा स्याउ ल्याइदेऊ, अनि बाटो छोडिदिन्छु।');
-    expect(t('count.requestOne', { item: { key: 'item.apple.one' } })).toBe('मलाई एउटा स्याउ ल्याइदेऊ, अनि बाटो छोडिदिन्छु।');
-  });
 
   it('writes Nepali digits in Devanagari, the others in Latin digits', () => {
     setLanguage(languages.ne);

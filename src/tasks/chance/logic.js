@@ -16,11 +16,7 @@ import config from '../../data/tasks/chance.json';
 export const chance = {
   id: 'chance',
   skills: ['chance'],
-  attachTo: ['bridge'],
-  obstacles: ['deck'],
-  checks: 'piece', // every ball is checked as it comes out (concept rule 29)
-  needsSource: false,
-  lines: { ask: [], other: [] }, // wordless: the bridge's own line says it is broken (rule 28)
+  obstacles: ['balls'],
   generate({ difficulty, rng }) {
     const lvl = config.levels[difficulty] ?? config.levels[1];
     const n = rng.pick(lvl.gaps);
