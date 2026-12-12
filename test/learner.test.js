@@ -24,6 +24,23 @@ describe('learner model', () => {
     for (let i = 0; i < 10; i++) recordTask(l, skills, { skill: 'pattern', solved: false, maxHelp: 4 });
     expect(l.skills.pattern.level).toBe(1);
   });
+  it('a failed or avoided stretch task costs no level; a clean one moves the child up to it', () => {
+    const l = createLearner(skills);
+    l.skills.count.level = 2;
+    recordTask(l, skills, { skill: 'count', solved: false, maxHelp: 4, difficulty: 3 });
+    expect(l.skills.count.level).toBe(2);
+    recordTask(l, skills, { skill: 'count', solved: true, maxHelp: 3, difficulty: 3 });
+    expect(l.skills.count.level).toBe(2);
+    recordTask(l, skills, { skill: 'count', solved: true, difficulty: 3 });
+    expect(l.skills.count.level).toBe(3);
+  });
+  it('records every outcome: solved, solved with help, avoided', () => {
+    const l = createLearner(skills);
+    recordTask(l, skills, { skill: 'count', solved: true });
+    recordTask(l, skills, { skill: 'count', solved: true, maxHelp: 2 });
+    recordTask(l, skills, { skill: 'count', solved: false, maxHelp: 4 });
+    expect(l.history.map((h) => [h.solved, h.maxHelp])).toEqual([[true, 0], [true, 2], [false, 4]]);
+  });
   it('adds new skills to a stored learner', () => {
     const l = createLearner({ count: { maxLevel: 3 } });
     migrateLearner(l, skills);

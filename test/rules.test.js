@@ -21,6 +21,7 @@ import skills from '../src/data/skills.json';
 import template from '../src/data/missions/piko-lost.json';
 import { dotRows } from '../src/view/dots.js';
 import meadow from '../src/data/regions/meadow.json';
+import { isSpoken, spokenKeys } from './spoken.js';
 import forest from '../src/data/regions/forest.json';
 
 const TASK_TYPES = [countCollect, countComplete, countNumeral, patternRow, numberRow, balance];
@@ -32,6 +33,8 @@ const PLACE_BASE = 'src/places/PlaceView.js';
 const PLACE_MARKERS = { gate: 'src/places/gate/marker.js', bridge: 'src/places/bridge/marker.js' };
 const DRAG = 'src/view/drag.js';
 const src = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+/** A source file without its comments. */
+const code = (path) => src(path).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
 const variants = (v) => (Array.isArray(v) ? v : [v]);
 const linesOf = (type) => [...type.lines.ask, ...type.lines.other];
 /** Every task line in a place's own wording, where the place has one. */
@@ -109,6 +112,12 @@ describe('rules for nodes and edges', () => {
     expect((enc.match(/new View\(this/g) ?? []).length).toBe(1);
   });
 
+  it('28: the map shows only the place (closed or open), never its fixture or its task', () => {
+    for (const [id, path] of Object.entries(PLACE_MARKERS)) expect(code(path), id).not.toMatch(/Panel|machine|ticket|drawItem|digits\(|dotRows/i);
+    // The gate is drawn in one piece at its node; nothing stands beside it (the machine stood there before).
+    expect(code(PLACE_MARKERS.gate)).not.toMatch(/p\.x [+-] \d/);
+  });
+
   it('1: a task is only the math: the task view draws no structure or helper', () => {
     for (const file of VIEWS) {
       const code = src(file);
@@ -140,7 +149,7 @@ describe('rules for nodes and edges', () => {
     expect(methodBody(src('src/tasks/count-collect/view.js'), 'showTree')).toMatch(/drawSource\(scene, T\.x, T\.y, source\)/);
   });
 
-  it('4: on the lower count levels the backpack has numbered places, and the machine shows the amount', () => {
+  it('4: on the lower count levels the backpack has numbered places, and the machine lights one item per item it takes', () => {
     for (const type of [countCollect, countComplete]) {
       for (const level of [1, 2]) {
         for (let seed = 0; seed < 50; seed++) {
@@ -154,9 +163,14 @@ describe('rules for nodes and edges', () => {
     expect(methodBody(view, 'buildBag')).toMatch(/if \(this\.slots\)[\s\S]*for \(let i = 0; i < cap; i\+\+\)[\s\S]*digits\(i \+ 1\)/);
     // One of the wanted things lights up on the machine per item it took.
     expect(methodBody(view, 'insert')).toMatch(/this\.lightDot\(this\.inserted - 1\)/);
-    // The screen shows the things themselves, not dots.
-    expect(methodBody(view, 'buildDisplay')).toMatch(/drawItem\(scene, x, y, this\.params\.item/);
-    expect(methodBody(view, 'buildDisplay')).not.toMatch(/add\.circle/);
+  });
+
+  it('5: no "wrong" said aloud, no points, no stars', () => {
+    const wrong = { de: /\b(falsch|richtig)\b/i, en: /\b(wrong|right|correct)\b/i, ne: /गलत|सही/ };
+    for (const [code, lang] of Object.entries(languages)) {
+      for (const key of spokenKeys(lang)) for (const s of variants(lang[key])) expect(s, `${code} ${key}`).not.toMatch(wrong[code]);
+    }
+    for (const file of [...ALL_DRAWING, 'src/scenes/HudScene.js']) expect(code(file), file).not.toMatch(/\b(score|stars?|badges?)\b/i);
   });
 
   it('6: on success nothing is said: the way opens and Piko hops twice', () => {
@@ -197,7 +211,7 @@ describe('rules for nodes and edges', () => {
     const bad = /(^|[\s,.!?¡¿])(m+h+|h+m+|hm|ps+t|sh+|ups|äh+m*|öh+|grr+|brr+|uh+|um+|whoa)(?=$|[\s,.!?])/i;
     for (const [code, lang] of Object.entries(languages)) {
       for (const [key, value] of Object.entries(lang)) {
-        if (!/^(piko|guard|intro|end|bridge)\./.test(key)) continue;
+        if (!isSpoken(key)) continue;
         for (const s of variants(value)) expect(s, `${code} ${key}`).not.toMatch(bad);
       }
     }
@@ -246,8 +260,6 @@ describe('rules for nodes and edges', () => {
 });
 
 describe('few words', () => {
-  const spokenKeys = (lang) => Object.keys(lang).filter((k) => /^(piko|guard|intro|end|bridge|gate|count|row|balance|helper)\./.test(k));
-
   it('19: every spoken line is short (at most 9 words), in every language', () => {
     for (const [code, lang] of Object.entries(languages)) {
       for (const key of spokenKeys(lang)) {
@@ -326,7 +338,7 @@ describe('through the opened way', () => {
     }
     // Bridge: up onto the mended bridge, across it, and down on the far bank.
     expect(methodBody(src(PLACE_VIEWS.bridge), 'exitPath')).toMatch(/this\.x0[\s\S]*this\.x1[\s\S]*exitSpot/);
-    // Gate: the guard gives a ticket; it goes into the box at the gate, and only then the gate opens.
+    // Gate: the machine gives out the ticket; it goes into the box at the gate, and only then the gate opens.
     const gate = src(PLACE_VIEWS.gate);
     expect(methodBody(gate, 'exitPath')).toMatch(/boxSpot\(\)[\s\S]*exitSpot\(\)/);
     expect(methodBody(gate, 'reward')).toMatch(/giveTicket\(/);
@@ -378,7 +390,12 @@ describe('pointing', () => {
     return out;
   }
 
-  it('27: a number is always shown with its dots', () => {
+  it('27: a number is always shown with its amount', () => {
+    // On the machine's screen: the things themselves (the digit with small items), not dots.
+    const display = methodBody(src('src/tasks/count-collect/view.js'), 'buildDisplay');
+    expect(display).toMatch(/drawItem\(scene, x, y, this\.params\.item/);
+    expect(display).not.toMatch(/add\.circle/);
+    // Everywhere else a digit is drawn, the matching dots are drawn with it.
     for (const file of [...VIEWS, 'src/view/draw.js']) {
       const code = src(file);
       const digitCalls = code.match(/digits\(([^)]*\)?)\)/g) ?? [];
@@ -403,6 +420,14 @@ describe('pointing', () => {
       for (const c of said) expect(c, `${path}: ${c}`).toMatch(/point: /);
       expect(calls(code, 'speak'), path).toEqual([]);
     }
+  });
+
+  it('26: Piko\'s hand shows the next step, one item at a time, never the answer', () => {
+    const next = methodBody(src('src/tasks/count-collect/view.js'), 'showNextStep');
+    expect(next).toMatch(/tapHand\(/); // walk to the tree
+    expect(next).toMatch(/dragHand\(/); // pick, put in
+    // It shows one item and never how many: the amount is the child's to find.
+    expect(next).not.toMatch(/params\.count|for \(|forEach/);
   });
 
 });

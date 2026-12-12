@@ -229,11 +229,12 @@ names start with the rule number); the other rules are checked by playing.
 
 4. **The result is visible and needs no judgement.** For example, the backpack has exactly as
    many places as requested on the lower levels, marked with digits, and the machine's screen
-   lights one dot for each apple it takes. *(Test: count tasks have numbered places in the
-   backpack on the lower levels, and the machine lights a dot per item.)*
+   lights one of the apples it shows for each apple it takes. *(Test: count tasks have numbered
+   places in the backpack on the lower levels, and the machine lights one item per item.)*
 5. **No "wrong" said aloud, no points, no stars.** A mistake is counted for the learner model,
    but the child only sees the situation (the machine still waits, apples are left over). The
-   situation itself is the reward.
+   situation itself is the reward. *(Test: no spoken line says "wrong" or "right", in any
+   language, and nothing draws a score, stars or badges.)*
 6. **After solving, nobody speaks and the way opens.** The place rewards with a sound and a
    small animation: at a gate the machine gives out the ticket, at a bridge the bridge bounces once.
    Piko says nothing and hops twice. *(Test: the task and the place say nothing when it is
@@ -277,7 +278,7 @@ names start with the rule number); the other rules are checked by playing.
 16. **Opened places and ways stay open, and the child can go back.** *(Tests: `graph.test.js`,
     edges work in both directions; here: a solved task stays solved.)*
 17. **The result goes into the learner model:** solved, solved with help, or avoided.
-    *(Tests: `learner.test.js`.)*
+    *(Tests: `learner.test.js`, including that a failed stretch task costs no level.)*
 
 **Controls**
 
@@ -333,13 +334,15 @@ names start with the rule number); the other rules are checked by playing.
     another, starting with the line, not before. There is no helper character; the glow and
     Piko's hop show who speaks and what about. Besides, Piko shows the next action with his hand
     (a tap or a drag) when it becomes the next step, never the answer (section 4b). *(Test: Piko's lines in a scene start the glow,
-    and every line a task has Piko say is said with something to point at.)*
+    every line a task has Piko say is said with something to point at, and Piko's hand shows
+    one step with one item, never the amount.)*
 
 27. **A number is always shown with its amount.** On the machine's screen the amount is the things
     themselves (the digit with small apples below it). Wherever else a digit appears (the
     numbered places in the backpack, the numbered planks), the matching dots are shown with it, in
-    rows of up to five, so the child can count when the digit is not known yet. *(Test: every
-    place that draws a digit also draws `dotRows` for the same number.)*
+    rows of up to five, so the child can count when the digit is not known yet. *(Test: the
+    machine's screen draws the items, not dots, and every place that draws a digit also draws
+    `dotRows` for the same number.)*
 
 **Reason for the action** (an abstract rule for every node and edge, now and later)
 
@@ -364,9 +367,12 @@ names start with the rule number); the other rules are checked by playing.
       bridge holds)? (4) Is the situation one the child knows from life? If an answer is no,
       the task needs its own situation before it is built.
     - A scene never shows a need that the task does not meet, and never two needs.
+    - **The map shows only the place, closed or open** (a closed gate, a broken bridge). The
+      fixture (the ticket machine, the deck) and the task appear only in the scene view.
     *(Test: every place names one fixture, every task is only put where its fixture is, the
-    bridge has no machine or ticket, and the scene builds exactly one place and one task; see
-    rule 1. The four questions are checked by playing.)*
+    bridge has no machine or ticket, the scene builds exactly one place and one task (see
+    rule 1), and no map marker draws a fixture or anything beside the place. The four
+    questions are checked by playing.)*
 
     | Task | Place | Situation (what blocks, what is wanted, what lifts it) |
     | --- | --- | --- |
