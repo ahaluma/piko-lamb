@@ -15,7 +15,7 @@ export const AT = {
   machine: { x: 520, y: 300, width: 250, height: 342 },
   display: { x: 548, y: 326, width: 194, height: 114 },
   tube: { x: 548, y: 478, width: 58, height: 152 },
-  slot: { x: 577, y: 462, reach: 92 }, // `reach`: how near a ball must be let go
+  slot: { x: 577, y: 462, reach: 125 }, // `reach`: how near a ball must be let go
   button: { x: 690, y: 520, r: 44 },
   flap: { x: 686, y: 605 },
   door: { x: 860, top: 436, width: 120 },

@@ -12,7 +12,7 @@
  * usual places (GitHub's Ubuntu runners have Google Chrome installed).
  *
  * The rebuild adds a scenario with every step: so far the pages, the frame of the game, a
- * round on the map, the automatic door with Piko's help, and the plank bridge.
+ * round on the map, the automatic door with Piko's help, the plank bridge and the seesaw bridge.
  */
 import { existsSync } from 'node:fs';
 import { preview } from 'vite';
@@ -248,10 +248,10 @@ async function playHome(page, what) {
       const next = await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').nextPlace());
       await tapPlace(page, next);
     }
-    await waitFor(page, () => ['map', 'end'].includes(globalThis.__piko.game.scene.getScene('Map').round.phase) || ['Door', 'Planks'].some((k) => globalThis.__piko.game.scene.isActive(k)), `${what}: the walk ends (tap ${taps + 1})`, 40000);
-    const closeUp = await page.evaluate(() => ['Door', 'Planks'].find((k) => globalThis.__piko.game.scene.isActive(k)) ?? null);
+    await waitFor(page, () => ['map', 'end'].includes(globalThis.__piko.game.scene.getScene('Map').round.phase) || ['Door', 'Planks', 'Seesaw'].some((k) => globalThis.__piko.game.scene.isActive(k)), `${what}: the walk ends (tap ${taps + 1})`, 40000);
+    const closeUp = await page.evaluate(() => ['Door', 'Planks', 'Seesaw'].find((k) => globalThis.__piko.game.scene.isActive(k)) ?? null);
     if (closeUp) {
-      await (closeUp === 'Door' ? playDoor(page) : playPlanks(page));
+      await { Door: playDoor, Planks: playPlanks, Seesaw: playSeesaw }[closeUp](page);
       await waitFor(page, () => ['map', 'walking', 'home', 'end'].includes(globalThis.__piko.game.scene.getScene('Map').round.phase), `${what}: the map goes on after the ${closeUp}`, 40000);
     }
   }
@@ -371,38 +371,39 @@ async function playPlanks(page) {
   await waitFor(page, () => !globalThis.__piko.game.scene.isActive('Planks'), 'both are over the bridge and down the slide', 60000);
 }
 
-/** Starts a round that has a plank bridge with a task of `type`, and walks to the bridge (doors on the way are played). */
-async function walkToPlanks(page, type) {
+/** Starts a round that has a bridge of `kind` with a task of `type`, and walks to the bridge (doors on the way are played). */
+async function walkToBridge(page, kind, type) {
+  const scene = { planks: 'Planks', seesaw: 'Seesaw' }[kind];
   await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map')?.round?.phase === 'map', 'the first greeting ends', 30000);
-  const seed = await page.evaluate((want) => {
+  const seed = await page.evaluate(([kind, want]) => {
     const { app } = globalThis.__piko;
     for (let s = 1; s < 4000; s++) {
       const m = app.newMission(s);
-      if (m.edges.some((e) => e.obstacle?.kind === 'planks' && m.tasks[e.obstacle.taskId].type === want)) return s;
+      if (m.edges.some((e) => e.obstacle?.kind === kind && m.tasks[e.obstacle.taskId].type === want)) return s;
     }
     return null;
-  }, type);
-  check(seed !== null, `some round has a plank bridge with ${type}`);
+  }, [kind, type]);
+  check(seed !== null, `some round has a ${kind} bridge with ${type}`);
   await page.evaluate((seed) => {
     globalThis.__piko.director.clear();
     globalThis.__piko.game.scene.start('Map', { seed });
   }, seed);
   await page.waitForTimeout(300);
   await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map')?.round?.phase === 'map', 'the greeting ends', 40000);
-  const bridge = await page.evaluate((want) => {
+  const bridge = await page.evaluate(([kind, want]) => {
     const m = globalThis.__piko.game.scene.getScene('Map');
-    return m.mission.edges.find((e) => e.obstacle?.kind === 'planks' && m.mission.tasks[e.obstacle.taskId].type === want).id;
-  }, type);
+    return m.mission.edges.find((e) => e.obstacle?.kind === kind && m.mission.tasks[e.obstacle.taskId].type === want).id;
+  }, [kind, type]);
   for (let i = 0; i < 8; i++) {
     await tapPlace(page, bridge);
-    await waitFor(page, () => ['Door', 'Planks'].some((k) => globalThis.__piko.game.scene.isActive(k)) || globalThis.__piko.game.scene.getScene('Map').round.phase === 'map', 'the walk ends', 40000);
-    if (await page.evaluate(() => globalThis.__piko.game.scene.isActive('Planks'))) return bridge;
+    await waitFor(page, () => ['Door', 'Planks', 'Seesaw'].some((k) => globalThis.__piko.game.scene.isActive(k)) || globalThis.__piko.game.scene.getScene('Map').round.phase === 'map', 'the walk ends', 40000);
+    if (await page.evaluate((k) => globalThis.__piko.game.scene.isActive(k), scene)) return bridge;
     if (await page.evaluate(() => globalThis.__piko.game.scene.isActive('Door'))) {
       await playDoor(page);
       await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map').round.phase === 'map', 'the map goes on after the door', 40000);
     }
   }
-  throw new Error('the plank bridge was not reached');
+  throw new Error(`the ${kind} bridge was not reached`);
 }
 
 /**
@@ -415,7 +416,7 @@ async function plankBridge(browser, url) {
   const { page, errors, tap } = await openPage(browser, url, { rounds: 12 });
   await tap('.player');
   await waitFor(page, gameShows, 'the game shows');
-  const bridge = await walkToPlanks(page, 'pattern-row');
+  const bridge = await walkToBridge(page, 'planks', 'pattern-row');
   const saidBefore = (await page.evaluate(() => window.__said)).length;
   await waitFor(page, planksReady, 'the bridge is ready for the child', 40000);
   const start = await planksState(page);
@@ -485,7 +486,7 @@ async function numberBridge(browser, url) {
   const { page, errors, tap } = await openPage(browser, url, { rounds: 12, skills: { count: skill(2), 'number-sequence': skill(2) } });
   await tap('.player');
   await waitFor(page, gameShows, 'the game shows');
-  await walkToPlanks(page, 'number-row');
+  await walkToBridge(page, 'planks', 'number-row');
   await waitFor(page, planksReady, 'the bridge is ready for the child', 40000);
   const start = await planksState(page);
   check(start.type === 'number-row' && start.open.length >= 1, 'numbers are missing on the bridge');
@@ -493,6 +494,119 @@ async function numberBridge(browser, url) {
   await playPlanks(page);
   const result = await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').round.results.at(-1));
   check(result.solved && result.mistakes === 0 && result.maxHelp === 0, `laid right at once, without help (${JSON.stringify(result)})`);
+  await finish(page, errors);
+}
+
+// ---------- the seesaw bridge ----------
+
+const seesawReady = () => {
+  const g = globalThis.__piko.game;
+  return g.scene.isActive('Seesaw') && g.scene.getScene('Seesaw').busy === false;
+};
+const seesawOver = () => !globalThis.__piko.game.scene.isActive('Seesaw') || globalThis.__piko.game.scene.getScene('Seesaw').won;
+const seesawState = (page) =>
+  page.evaluate(() => {
+    const s = globalThis.__piko.game.scene.getScene('Seesaw');
+    return { near: [...s.see.near], far: s.task.params.far, count: s.task.params.count, pile: s.see.pile.length, mistakes: s.see.mistakes, help: s.help.level, canFail: s.help.canFail, difference: s.difference(), angle: s.angle, arrow: !!s.arrow, back: !!s.back, won: s.won };
+  });
+
+/** Drags a thing from `from` to `to` (names of the scene's screenOf), the way a finger does. */
+async function dragThing(page, from, to) {
+  // A thing that is still rolling to its place cannot be taken yet.
+  let a = null;
+  let b = null;
+  for (let i = 0; i < 20 && !(a && b); i++) {
+    [a, b] = await page.evaluate(([f, t]) => {
+      const s = globalThis.__piko.game.scene.getScene('Seesaw');
+      return [s.screenOf(f), s.screenOf(t)];
+    }, [from, to]);
+    if (!(a && b)) await page.waitForTimeout(60);
+  }
+  check(a && b, `there is something to drag from ${from} to ${to}`);
+  await page.mouse.move(a.x, a.y);
+  await page.mouse.down();
+  await page.mouse.move((a.x + b.x) / 2, Math.min(a.y, b.y) - 50, { steps: 3 });
+  await page.mouse.move(b.x, b.y, { steps: 3 });
+  await page.mouse.up();
+  await page.waitForTimeout(260);
+}
+
+/** Makes the near basket hold what the far one holds, thing by thing, and waits until the slide is over. */
+async function playSeesaw(page) {
+  for (let i = 0; i < 30; i++) {
+    await waitFor(page, () => !globalThis.__piko.game.scene.isActive('Seesaw') || globalThis.__piko.game.scene.getScene('Seesaw').won || globalThis.__piko.game.scene.getScene('Seesaw').busy === false, 'the seesaw is ready for the child', 60000);
+    if (await page.evaluate(seesawOver)) break;
+    const [kind, d] = Object.entries((await seesawState(page)).difference)[0] ?? [];
+    if (!kind) {
+      await page.waitForTimeout(300); // level: it is judged after a still moment
+      continue;
+    }
+    await (d > 0 ? dragThing(page, `take:${kind}`, 'pile') : dragThing(page, `put:${kind}`, 'basket'));
+  }
+  await waitFor(page, () => !globalThis.__piko.game.scene.isActive('Seesaw'), 'both are over the seesaw and down the slide', 60000);
+}
+
+/**
+ * The seesaw bridge: the far basket shows the amount and the tilt shows that something is
+ * missing, without a word. Nothing stops at the right amount: one apple too many tips the board
+ * the other way and is noticed. Piko's hand shows the steps; then Piko fills the basket himself,
+ * counts aloud and is one off. The child sets it right: level, across, down the slide.
+ */
+async function seesawBridge(browser, url) {
+  const skill = (level) => ({ level, attempts: 6, successes: 6, recent: [], fails: 0, eased: false, review: null });
+  const { page, errors, tap } = await openPage(browser, url, { rounds: 12, skills: { count: skill(2), 'compare-sets': skill(1) } });
+  await tap('.player');
+  await waitFor(page, gameShows, 'the game shows');
+  const bridge = await walkToBridge(page, 'seesaw', 'balance');
+  const saidBefore = (await page.evaluate(() => window.__said)).length;
+  await waitFor(page, seesawReady, 'the seesaw is ready for the child', 40000);
+  const start = await seesawState(page);
+  check((await page.evaluate(() => window.__said)).length === saidBefore, 'nobody speaks at the seesaw');
+  check(start.near.length === 0 && start.angle > 0 && start.arrow && start.pile > start.count, `the far side is down, the near basket empty, and the pile holds more than needed (${JSON.stringify(start)})`);
+  await shot(page, 'seesaw-1-question');
+
+  // A thing let go beside the basket goes back to the pile.
+  await dragThing(page, 'thing', 'pile');
+  check((await seesawState(page)).near.length === 0, 'a thing let go beside the basket is not put in');
+
+  // One too many: the board tips the other way, and that is noticed.
+  const kind = Object.keys(start.far)[0];
+  for (let i = 0; i < start.count + 1; i++) await dragThing(page, `put:${kind}`, 'basket');
+  check((await seesawState(page)).near.length === start.count + 1, 'one thing too many is in the basket: nothing stops at the right amount');
+  await page.waitForTimeout(1500);
+  await waitFor(page, seesawReady, 'first mistake: the child may go on', 40000);
+  const first = await seesawState(page);
+  check(first.angle < 0 && first.mistakes === 1 && !first.won, `the near side is down and the board is no bridge (${JSON.stringify(first)})`);
+  check(first.help === 1, 'after the first mistake the hand shows the steps');
+  await shot(page, 'seesaw-2-too-many');
+
+  // Still wrong: Piko has a try, counts aloud, and is one off here.
+  await page.evaluate(() => {
+    window.__random = Math.random;
+    Math.random = () => 0.9;
+  });
+  const before = (await page.evaluate(() => window.__said)).length;
+  await dragThing(page, `put:${kind}`, 'basket');
+  await page.waitForTimeout(1500);
+  await waitFor(page, seesawReady, 'second mistake: the child may go on', 60000);
+  await page.evaluate(() => (Math.random = window.__random));
+  const second = await seesawState(page);
+  const words = (await page.evaluate(() => window.__said)).slice(before);
+  check(second.help === 2 && second.mistakes === 2, `after the second mistake Piko tries, and his try is not the child's mistake (${JSON.stringify(second)})`);
+  check(Math.abs(second.near.length - start.count) === 1 && !second.won, `Piko put in ${second.near.length} for ${start.count}: one off`);
+  check(words.length === second.near.length + 1, `Piko says that he tries and counts every thing aloud (${words.join(' / ')})`);
+  await shot(page, 'seesaw-3-piko-tried');
+
+  await playSeesaw(page);
+  const after = await page.evaluate((bridge) => {
+    const m = globalThis.__piko.game.scene.getScene('Map');
+    const e = m.mission.edges.find((x) => x.id === bridge);
+    return { open: m.round.solved.has(e.obstacle.taskId), at: m.round.at, ends: [e.from, e.to], result: m.round.results.at(-1) };
+  }, bridge);
+  check(after.open && after.ends.includes(after.at), `the seesaw is a bridge and the child is on its far side (${JSON.stringify(after)})`);
+  check(after.result.solved && after.result.mistakes === 2 && after.result.maxHelp === 2 && after.result.taskType === 'balance', `the round knows: solved after two mistakes with Piko's try (${JSON.stringify(after.result)})`);
+  await page.waitForTimeout(1200);
+  await shot(page, 'seesaw-4-far-bank');
   await finish(page, errors);
 }
 
@@ -684,7 +798,7 @@ const url = server.resolvedUrls.local[0];
 const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
 // The scenarios on the pages run side by side. The ones that play a round draw a lot, so they
 // run one after another: side by side they slow each other down on a small test machine.
-const groups = [{ startAndComeBack, turnThePhone, parentsTryTheGame }, { firstRoundOnTheMap }, { bigRoundOnTheMap }, { pikoHelpsAtTheDoor }, { pikoHelpsAfterAPause }, { anotherWay }, { plankBridge }, { numberBridge }];
+const groups = [{ startAndComeBack, turnThePhone, parentsTryTheGame }, { firstRoundOnTheMap }, { bigRoundOnTheMap }, { pikoHelpsAtTheDoor }, { pikoHelpsAfterAPause }, { anotherWay }, { plankBridge }, { numberBridge }, { seesawBridge }];
 // `node e2e/play.mjs <name> ...` plays only the scenarios named.
 const only = process.argv.slice(2);
 let failed = 0;

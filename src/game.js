@@ -4,6 +4,7 @@ import { Director } from './core/director.js';
 import { MapScene } from './scenes/MapScene.js';
 import { DoorScene } from './scenes/DoorScene.js';
 import { PlanksScene } from './scenes/PlanksScene.js';
+import { SeesawScene } from './scenes/SeesawScene.js';
 import { FACE, faceDataUrl } from './view/face.js';
 import { HudScene } from './scenes/HudScene.js';
 import { enterGame, leaveGame, watchScreen } from './services/screen.js';
@@ -70,6 +71,7 @@ function launch(face) {
     setFace(face).then(() => {
       game.scene.add('Door', DoorScene, false);
       game.scene.add('Planks', PlanksScene, false);
+      game.scene.add('Seesaw', SeesawScene, false);
       game.scene.add('Map', MapScene, true);
       game.scene.bringToTop('Hud');
     }),
@@ -117,7 +119,7 @@ function stopGame() {
   director.clear();
   stopSpeech();
   useUiLanguage();
-  if (game) for (const key of ['Hud', 'Map', 'Door', 'Planks']) game.scene.stop(key);
+  if (game) for (const key of ['Hud', 'Map', 'Door', 'Planks', 'Seesaw']) game.scene.stop(key);
   container().hidden = true;
   document.body.classList.replace('mode-game', 'mode-page');
   leaveGame();
