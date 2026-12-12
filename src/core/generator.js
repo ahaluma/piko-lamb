@@ -13,7 +13,7 @@ export const RIVER = { half: 1.7, width: 0.75 };
  * hand:
  *
  * - **Size grows with the child.** The template's `growth` table says, by finished rounds,
- *   which segments a round is made of: a `station` (a guard on the way) or a `choice` (a
+ *   which segments a round is made of: a `station` (a gate on the way) or a `choice` (a
  *   short, hard route and a long, easy detour). A child who needed a lot of help recently
  *   gets one step smaller.
  * - **Short is hard, long is easy.** At a choice the short route has a task at the child's
@@ -107,7 +107,7 @@ function build({ plan, template, region, regionId, learner, taskTypes, skills, r
     return e;
   };
   const addStation = (x, y, difficultyOffset, sourceSide) => {
-    const s = addNode('station', x, y, { guard: rng.pick(region.guards).id });
+    const s = addNode('station', x, y);
     s.taskId = makeTask('station', s.id, difficultyOffset);
     const src = addNode('source', x + rng.range(-0.8, 0.8), y + sourceSide * rng.range(2, 2.4), { belongsTo: s.id });
     addEdge(s, src);

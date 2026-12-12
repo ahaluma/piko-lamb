@@ -14,7 +14,7 @@ Piko the Lamb is a browser game that helps children aged 3 to 6 build a deeper u
 
 Piko the lamb cheerfully wanders off, and the child brings him back to his parents. Every round is short, with a new path network and a new region.
 
-**Helpers who ask for help:** every place has a character who asks the child for help. At a gate the guard sells a ticket; at a broken bridge the beaver needs help to mend it. What the helper asks for is the math task (bring five apples, continue the pattern, make the seesaw level), and every task can be asked at every place. Every helper stands on the child's side and greets the child as soon as they arrive. All spoken lines have several equivalent variants, one is picked at random, so a round sounds a little different every day.
+**Places that explain themselves:** there are no characters in the scenes. A place shows by itself what it needs: a gate has a ticket machine whose screen shows the price as dots (or a digit), at a broken bridge the gaps in the planks are plainly visible. Piko says the question in a few words, while the things he talks about glow ("The ticket costs five apples."). The child does the task alone, so wrong answers are possible and are counted; Piko only helps when the child gets stuck (section 3). Every task can be asked at every place. All spoken lines have several equivalent variants, one is picked at random, so a round sounds a little different every day.
 
 **The child's own character:** the child plays a small character that wears their profile picture (the chosen animal or the photo) as its head. The child taps a place, the character walks there, and Piko follows behind it, on the map and in the scenes. A guest plays the fox.
 
@@ -33,8 +33,8 @@ Piko is also the child's friend and helper. He:
 
 ## 3. Design principles
 
-- **Tasks come from the situation.** A task is never an abstract quiz; it is part of the world (for example, a monkey guarding a gate wants three apples).
-- **Visible feedback.** The result is shown, not judged. For example, a tray has exactly as many slots as requested, so the child sees whether it fits.
+- **Tasks come from the situation.** A task is never an abstract quiz; it is part of the world (for example, the ticket machine at a gate takes three apples).
+- **Visible feedback.** The result is shown, not judged. For example, the backpack has exactly as many places as requested, and the machine lights a dot for each apple it takes, so the child sees whether it fits.
 - **No punishment, no points, no stars.** The situation itself is the reward: the gate opens, the bridge holds, Piko gets home.
 - **As little language as possible.** See section 5.
 - **Simple start screen.** There is no growing home map, just a simple start screen.
@@ -45,12 +45,12 @@ Piko is also the child's friend and helper. He:
 The game switches between two views.
 
 1. **Map view:** the whole map of the mission is visible, with Piko, the paths, the places and the goal (his parents). The child always sees where Piko has to go. On the map the child only taps the next place, and Piko walks there. Gates and bridges show whether they are still closed or broken. The child and Piko stop in front of a closed gate. A broken bridge opens its scene from either bank, and a tap on the bridge itself works too (rule 25).
-2. **Scene view:** when Piko reaches a place with a task (a gate with a guard, a broken bridge), a separate, detailed scene opens. It shows a beautiful landscape with sky, hills, flowers, butterflies and birds, and the task is played there with large, simple elements:
-   - A scene is put together from two templates: the **place** (section 4a) and the **task**. The place draws the structure and the helper, the task is played in the free part of the scene in front of it.
-   - At a gate, the child and Piko walk in and the guard asks in a few words, for example "The ticket costs three apples.", with the amount also shown as dots. Once the task is solved, the guard says thank you and hands over a ticket. The child walks to the box on the gate post, the ticket goes into its slot, the lamp turns green, and only then does the gate open.
-   - At a bridge, the beaver on the child's side greets them and asks. Every bridge looks the same: its middle planks are missing. Once the task is solved, the beaver says thank you, the missing planks fly in, and the child and Piko walk over the bridge.
-   - The tasks: bring apples from the tree onto the tray (count, complete, digit and amount); drag the plank that continues a pattern of colours or numbers into each gap of a row; put the same things, in the same number, into the child's basket of a seesaw as lie in the basket over there, until it lies level (a higher level mixes two kinds in different numbers).
-3. **Back to the map:** once the task is solved, with or without help, only the helper says thank you and Piko hops twice. The child and Piko walk through the open gate or over the bridge until both have left the picture, and the map comes back with the way open. There they go through the gate; after a bridge they already stand on the far bank, because they crossed it in the scene. Then they continue to where the child wanted to go (rule 24).
+2. **Scene view:** when Piko reaches a place with a task (a gate with a ticket machine, a broken bridge), a separate, detailed scene opens. It shows a beautiful landscape with sky, hills, flowers, butterflies and birds, and the task is played there with large, simple elements:
+   - A scene is put together from two templates: the **place** (section 4a) and the **task**. The place draws the structure and offers building blocks (a free area, a machine with a screen), the task takes what it needs and is played in front of it.
+   - At a gate, the child and Piko walk in, the screen of the ticket machine lights up, and Piko says the price, for example "The ticket costs three apples.", with the amount shown as dots on the screen. When the machine has what it wants, it gives out the ticket by itself, like a real machine. The child walks to the box on the gate post, the ticket goes into its slot, the lamp turns green, and only then does the gate open.
+   - At a bridge, the gaps between the planks light up and Piko says what is missing. Every bridge looks the same: its middle planks are missing. Once the task is solved, the missing planks drop in, and the child and Piko walk over the bridge.
+   - The tasks: pick apples from the tree into the backpack, then put them into the machine one by one (count, complete, digit and amount; section 4b); drag the plank that continues a pattern of colours or numbers into each gap of a row; put the same things, in the same number, into the child's basket of a seesaw as lie in the basket over there, until it lies level (a higher level mixes two kinds in different numbers).
+3. **Back to the map:** once the task is solved, with or without help, nobody speaks: the place rewards with a sound and a small animation (the ticket comes out, the planks drop in), and Piko hops twice. The child and Piko walk through the open gate or over the bridge until both have left the picture, and the map comes back with the way open. There they go through the gate; after a bridge they already stand on the far bank, because they crossed it in the scene. Then they continue to where the child wanted to go (rule 24).
 
 If the child needs help level 4 (avoid) and another way exists, a signpost in the scene points back to the map, where the start of the other way is highlighted.
 
@@ -58,9 +58,19 @@ If the child needs help level 4 (avoid) and another way exists, a signpost in th
 
 A scene is a **place** plus a **task**, and they are independent: a seesaw bridge and a pattern bridge differ only in their task, and the same pattern can be asked at a gate.
 
-- **Place template** (`src/data/places/<id>.json` and `src/places/<id>/`): where it stands in the graph (a station node or a bridge edge), the helper, the greeting, the thank-you, the structure in the scene and on the map, the reward and the way out. So far: `gate` (ticket, box, gate opens) and `bridge` (the planks fly in, walk over it).
-- **Task** (`src/tasks/<id>/`): only the math. It draws its props in the free part of the scene the place gives it, and speaks through the place's helper. Its lines are neutral ("I need five apples"); a place can phrase a line its own way ("The ticket costs five apples").
+- **Place template** (`src/data/places/<id>.json` and `src/places/<id>/`): where it stands in the graph (a station node or a bridge edge), the structure in the scene and on the map, the building blocks it offers the task (the free area, and a machine if it has one), the silent reward and the way out. So far: `gate` (ticket machine, ticket, box, gate opens) and `bridge` (the planks drop in, walk over it).
+- **Task** (`src/tasks/<id>/`): only the math. Each task brings its own setup: it draws its props in the free area, uses the place's machine or puts up its own, and has Piko say the question, always pointing at the things it is about. Its lines are neutral ("We need five apples."); a place can phrase a line its own way ("The ticket costs five apples.").
+- **Building blocks** (`src/view/`): the machine with a screen and a slot (`panel.js`), the glow that shows what a line is about (`highlight.js`), and the drawn things (`draw.js`). New places and tasks are put together from them.
 - The generator picks the place from the mission template (station or bridge) and the task from the skill the child should practise; any task fits any place.
+
+## 4b. Counting with the backpack
+
+The count tasks (count, complete, digit and amount) are played in two steps, so the child can make a mistake while picking:
+
+1. **Pick:** the child drags apples from the tree into the backpack. Piko counts along with each one. Apples can also be put back on the tree.
+2. **Put in:** the child drags them from the backpack into the slot of the machine, one at a time. The screen lights one dot for each apple it takes. At the Nth apple the machine gives out the ticket (or the bridge is mended), like a real machine.
+
+The skill is measured while picking, because the machine can't react to too many: the first apple put in after a trip to the tree checks how many are in the backpack. Too few is a mistake, and the child has to go back to the tree ("More! We need five apples."). Too many is also a mistake, and the extra apples are left over in the backpack at the end. This setup belongs to the count tasks only; other tasks bring their own.
 
 ## 5. Graphics and offline use
 
@@ -74,7 +84,6 @@ A scene is a **place** plus a **task**, and they are independent: a seesaw bridg
 - **Tap to move:** the child taps a place and Piko walks there by himself. No steering needed.
 - **Gates and bridges:** tapping the place of a gate opens its scene. A broken bridge opens from either bank, or when the bridge itself is tapped.
 - **Walking by itself:** going through an opened gate or over a mended bridge, and the last stretch home, need no tap.
-- **Tap the helper:** in a scene, tapping the guard or the beaver hands over the tray or brings a hint (the request again, or counting along).
 - **Large targets:** everything tappable is large, with generous hit areas for small fingers.
 - **Visible affordances:** things that can be tapped or dragged wiggle or shine when the child hesitates.
 - **Error tolerant:** accidental taps do no harm, and a dragged item snaps back if it doesn't fit.
@@ -85,7 +94,7 @@ A scene is a **place** plus a **task**, and they are independent: a seesaw bridg
 ## 7. Language and text
 
 - The child never sees written text.
-- Only minimal language is used, and it is spoken: short, child-friendly sentences such as the guard's request, number words and small exclamations from Piko.
+- Only minimal language is used, and it is spoken: short, child-friendly sentences such as Piko's question, number words and small exclamations from Piko.
 - All spoken and written strings live in language files. The game speaks German, English and Nepali (chosen per child profile); more languages can be added without code changes.
 
 ## 8. Help levels
@@ -108,7 +117,7 @@ From the outside in:
 The world is Piko's home. It consists of several **regions**, such as meadow, forest, farm and river. A region provides:
 
 - the look (tiles and decoration),
-- the matching guards and sources,
+- the matching sources,
 - obstacles such as rivers or gorges.
 
 ### Mission
@@ -122,8 +131,8 @@ A mission is one round, for example "Piko got lost". It has:
 
 The graph is generated for every round from the learner model. It is a chain of segments:
 
-- **station:** a guard on the way, with a source (tree, bush) beside it.
-- **choice:** a crossing with a signpost. The **short route** has fewer places and a task at the child's level (a bridge or a guard right on the way). The **detour** goes out to one side, has at least two places more, and an easier task. Both meet again at a junction.
+- **station:** a gate on the way, with a source (tree, bush) beside it.
+- **choice:** a crossing with a signpost. The **short route** has fewer places and a task at the child's level (a bridge or a gate right on the way). The **detour** goes out to one side, has at least two places more, and an easier task. Both meet again at a junction.
 
 A growth table in the mission template (data) says which segments a round has, by finished rounds: one station, then one choice, then two or three segments. Older children start bigger (`startByAge`): up to 4 years one obstacle, at 5 two, from 6 three; from there the round grows with the finished rounds. If the child needed a lot of help in the last tasks, the next round is one step smaller. Each generated round is checked (short route has fewer places and is shorter, its task is not easier than the detour's, places keep their distance, paths don't cross, rivers only cross their own bridge); a round that fails is generated again.
 
@@ -136,7 +145,7 @@ The path network of a mission. The generator builds it from the learner model an
 A node is a place where Piko can stand. Node types:
 
 - **Start and goal.**
-- **Station:** an entrance with a guard and a task, for example the monkey who wants apples.
+- **Station:** a gate with a ticket machine and a task, for example a ticket for three apples.
 - **Crossing:** has a signpost, which can itself be a small task.
 - **Source:** a place to collect things, such as an apple tree. It belongs to a nearby station and is always freely accessible.
 
@@ -184,34 +193,40 @@ names start with the rule number); the other rules are checked by playing.
 
 **Setup**
 
-1. **A character asks.** Every node and edge has a character, a guard or a helper such as the
-   beaver. The character wants something or asks for help, and the task comes from that
-   situation. The character belongs to the place, the task is only the math, and every task can
-   be played at every place. *(Test: every place template names its `helper` and puts it in the
-   scene, every region has that character, and the task views draw no structure or helper.)*
+1. **The place explains itself; there are no characters.** A node or edge shows by itself what
+   it needs: a gate has a ticket machine whose screen shows the price, a bridge shows its gaps.
+   Piko says the question. The place is only the structure and its building blocks, the task is
+   only the math, each task brings its own setup, and every task can be played at every place.
+   The child does the task alone, so a wrong answer is possible (counting: picking and putting
+   in are two steps, section 4b). *(Test: no guards, helpers or pointers in the scenes or the
+   regions, the gate has a ticket machine, the task views draw no structure, and a count task
+   measures the picking and can go wrong.)*
 2. **Every task trains a skill from skills.md,** with levels, prerequisites and a minimum age.
    *(Test: every task type's skills exist in `skills.json` with `maxLevel`, `needs` and
    `fromAge`, and every level generates a task.)*
-3. **What the child needs lies visibly nearby,** like the apple tree next to the tray, at every
+3. **What the child needs lies visibly nearby,** like the apple tree above the backpack, at every
    place. *(Test: every region has a source, and the counting view grows it in the scene.)*
 
 **Feedback**
 
-4. **The result is visible and needs no judgement.** For example, the tray has exactly as many
-   places as requested, clearly marked with digits. *(Test: count tasks have numbered slots on
-   the lower levels, and the number of slots is the number asked for.)*
-5. **No "wrong", no points, no stars.** The situation itself is the reward.
-6. **After solving, the character only says "thank you" and the way opens.** At a gate the
-   thank-you comes with the ticket ("Thank you! Here is your ticket."). Piko says nothing
-   and hops twice. *(Test: the task says nothing when it is solved, the place speaks only its
-   `thanks` line, and the scene says nothing.)*
+4. **The result is visible and needs no judgement.** For example, the backpack has exactly as
+   many places as requested on the lower levels, marked with digits, and the machine's screen
+   lights one dot for each apple it takes. *(Test: count tasks have numbered places in the
+   backpack on the lower levels, and the machine lights a dot per item.)*
+5. **No "wrong" said aloud, no points, no stars.** A mistake is counted for the learner model,
+   but the child only sees the situation (the machine still waits, apples are left over). The
+   situation itself is the reward.
+6. **After solving, nobody speaks and the way opens.** The place rewards with a sound and a
+   small animation: at a gate the machine gives out the ticket, at a bridge the planks drop in.
+   Piko says nothing and hops twice. *(Test: the task and the place say nothing when it is
+   solved, and no place has a thank-you line.)*
 
 **Language**
 
 7. **Few, spoken-only sentences in very simple language; no text to read.** *(Test: the game
    only draws digits as text, apart from Piko's sleeping "z z z".)*
-8. **Every line has several equal variants,** one is picked at random. *(Test: every line a
-   character says has at least two variants, in every language.)*
+8. **Every line has several equal variants,** one is picked at random. *(Test: every line Piko
+   says in a task has at least two variants, in every language.)*
 9. **No sound words** such as "Mmh", "Hmm" or "Psst" that a voice spells out letter by letter.
    *(Test, in every language.)*
 10. **Lines always come one after another and never overlap.** *(Tests: `speech.test.js`.)*
@@ -228,8 +243,9 @@ names start with the rule number); the other rules are checked by playing.
 
 13. **Help levels:** first a hint without words, then simplify or count along, then Piko splits
     up, takes over a part or shows it, and finally he shows the detour. *(Tests: `help.test.js`.)*
-14. **Every item is counted exactly once, never twice.** *(Test: when the guard checks the tray,
-    no number is said again.)*
+14. **Every item is counted exactly once, never twice.** Piko counts while the child picks; when
+    the apples go into the machine, no number is said again. *(Test: counting happens in the
+    pick step, putting in says no number.)*
 
 **Route and generator**
 
@@ -250,11 +266,11 @@ names start with the rule number); the other rules are checked by playing.
 
 19. **As few words as possible; pictures and symbols carry the meaning.** Every spoken line is
     short: at most 9 words. Where a picture can say it (dots, a digit, a glowing target, a hand
-    that taps), the picture says it and the line is left out. *(Test: word count of every line in
+    that taps on the map), the picture says it and the line is left out. *(Test: word count of every line in
     every language.)*
 20. **A math question is unambiguous in simple words plus picture.** The request names the amount
     and the thing ("The ticket costs five apples"), or points at the digit on the sign, and the picture
-    shows the same amount (dots, the digit, numbered places). *(Test: every request line contains
+    shows the same amount (dots or the digit on the machine's screen, numbered places). *(Test: every request line contains
     the amount and the item, or the word for "number".)*
 21. **A short start.** A greeting, then one short line. The story and the controls ("tap here")
     are explained only in the first 2 rounds of a child.
@@ -287,15 +303,14 @@ names start with the rule number); the other rules are checked by playing.
 
 **Pointing**
 
-26. **The helper points at what it talks about.** Every guard and helper has a pointer: a big
-    hand that comes out of the helper while it speaks and points at the things the line is about
-    ("here", "over there", the tray, the gaps, the basket), one after another. Pointing starts
-    with the line, not before. Every new helper line that talks about things in the scene names
-    them. *(Test: every place gives its helper a pointer, and every line a task has the helper say
-    is said with something to point at.)*
+26. **The things a line is about glow while Piko says it.** Every line Piko says about things in
+    the scene (the screen, the tree, the backpack, the gaps, the basket) makes them glow one after
+    another, starting with the line, not before. There is no pointing hand or helper; the glow
+    and Piko's hop show who speaks and what about. *(Test: Piko's lines in a scene start the glow,
+    and every line a task has Piko say is said with something to point at.)*
 
-27. **A number is always shown with its dots.** Wherever a digit appears (the guard's sign, the
-    numbered places on the tray, the numbered planks), the matching dots are shown with it, in
+27. **A number is always shown with its dots.** Wherever a digit appears (the machine's screen, the
+    numbered places in the backpack, the numbered planks), the matching dots are shown with it, in
     rows of up to five, so the child can count when the digit is not known yet. *(Test: every
     place that draws a digit also draws `dotRows` for the same number.)*
 

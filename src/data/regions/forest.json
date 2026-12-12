@@ -22,20 +22,6 @@
       ]
     }
   ],
-  "guards": [
-    {
-      "id": "fox",
-      "color": 15105570,
-      "face": 16772322,
-      "ears": "pointy"
-    },
-    {
-      "id": "hedgehog",
-      "color": 7949891,
-      "face": 14205322,
-      "ears": "round"
-    }
-  ],
   "source": {
     "id": "berry-bush",
     "kind": "bush",
@@ -45,13 +31,5 @@
       "shape": "berry",
       "id": "berry"
     }
-  },
-  "bridgeKeeper": {
-    "id": "beaver",
-    "color": 7951688,
-    "face": 14142664,
-    "ears": "round",
-    "teeth": true,
-    "tail": 5125166
   }
 }
