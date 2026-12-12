@@ -61,9 +61,10 @@ browser cannot run the unbuilt source.
   solved it becomes the way. Places are templates: the place brings the structure, the obstacle
   (a hungry bear or a missing deck), a free area, the reward and the way out. The math task is a
   separate part and is played on the obstacle, so a scene always shows one problem.
-  - **Station:** a hungry bear sits in a narrow pass between two rocks: "I'm hungry! Bring me
-    five apples, and I'll let you through." Its thought bubble shows the apples. Fed with
-    exactly that many, it says thank you, gets up and trots off.
+  - **Station:** a node is a black box with a barrier as its way out. Inside, a hungry bear sits
+    on the path in front of the closed barrier: "I'm hungry! Bring me five apples, and I'll let
+    you through." Its thought bubble shows the apples. Fed with exactly that many, it says thank
+    you and steps off the path, the barrier opens, and you walk through it.
   - **Bridge:** Piko says only "The bridge is broken." The deck over the river is missing. The
     task is the deck (the planks of a pattern, or a seesaw over the river); solved, the bridge
     holds and you walk over it.
@@ -79,16 +80,16 @@ browser cannot run the unbuilt source.
     there, until the seesaw is level. Harder: two kinds in different numbers.
 - No help at the start. Only after a pause or a mistake does Piko show the next step with his
   hand.
-- When the task is solved, Piko says nothing (only the fed bear says thank you): the bear
-  trots off, or the bridge bounces. You and Piko walk through the pass or over the bridge, and
-  the map comes back.
+- When the task is solved, Piko says nothing (only the fed bear says thank you): the bear steps
+  aside and the barrier opens, or the bridge bounces. You and Piko walk through the barrier or
+  over the bridge, and the map comes back.
 - When no task is left on the way, the last stretch walks by itself and Piko runs home to his
   parents.
 - The house button goes home. The round is kept and continues next time.
 
 The path network is generated for every round from the learner model (`src/core/generator.js`).
 Its size is the least number of tasks on the way home, not the number of paths. It is built
-from segments, each adds one task to the shortest way: a *station* (a bear in the way, at the
+from segments, each adds one task to the shortest way: a *station* (a node with a barrier and a bear in the way, at the
 child's level) or a *choice* (a short route with one task that stretches the child, a little
 harder or a new skill, or a long detour with two easier tasks and at least two places more).
 Where another way exists, Piko helps but does not give away the answer, so failing is allowed

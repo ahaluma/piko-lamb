@@ -227,7 +227,7 @@ async function roundAndReplay(browser, url, gateMission) {
   check((await view((v) => v.mistakes)) === 1, 'one too few counts as a mistake');
   check(!(await view((v) => v.solved)), 'the bear does not eat too few');
   check((await page.evaluate(() => window.__said)).some((s) => /zu wenig/i.test(s)), 'the bear says it is too few');
-  // The last one; with the right amount the bear eats and leaves the pass.
+  // The last one; with the right amount the bear eats, steps aside, and the barrier opens.
   await page.waitForTimeout(500);
   await pick();
   await bearLooks();

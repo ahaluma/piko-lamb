@@ -18,20 +18,31 @@ If the two ever disagree, the concept wins, and this guide must be fixed.
 These are not suggestions. Most of them are checked by `test/rules.test.js`; the rest are
 checked by playing (see the checklist in part 4).
 
-### 1.0 The obstacle is the task (the core rule)
+### 1.0 A node is a black box; an obstacle is the task (the core rule)
 
-At every node and every edge the child solves a task, and only then may they go on. Every
-place follows the same pattern (concept section 3, "The obstacle is the task", and rule 29):
+At every node and every edge the child solves a task, and only then may they go on (concept
+section 3 and rule 29).
 
-1. **One obstacle visibly blocks the way** (a river without a deck, a bear sitting in a pass).
-   Never an obstacle *and* a separate task next to it (a gate plus an animal that opens it).
+**A node is a black box, like a little village:** it can hold things to play with or look at
+(a slide, an ice-cream van) and **0 to n obstacles**, which are the math tasks, with a
+**barrier** as its way out. A node may be crossed once all its obstacles are cleared; a node
+with none can be crossed right away and needs no barrier. The
+barrier is no task; it opens once every obstacle inside is cleared, and the child and Piko walk
+through it, between its posts. On the map a node shows only its barrier, closed or open. An
+**edge** (a bridge) is one obstacle. So far a station holds one obstacle (the bear); several per
+node are the next step.
+
+**Every obstacle** follows the same pattern:
+
+1. **It visibly blocks the way** (a river without a deck, a bear sitting on the path).
 2. **The obstacle shows by itself what it needs** (gaps, a thought bubble, a crooked seesaw).
 3. **The material lies right beside it, and the child puts it straight in.** No carrier in
    between and no walking: the child drags a piece to where it belongs.
 4. **The obstacle reacts with its body, never with "wrong"** (a plank falls back, the seesaw
    tilts, what has no partner wiggles). The mistake is reported to `ctx.onMistake`.
-5. **Solved, the obstacle becomes the way** (the bridge holds, the bear trots off), and the
-   child and Piko walk through by themselves.
+5. **Solved, it clears the way** (the bridge holds, the bear steps off the path); once a node's
+   obstacles are all cleared, its barrier opens, and the child and Piko walk through by
+   themselves.
 
 **When the obstacle looks:** every task names one of three ways in its logic (`checks`):
 
@@ -44,9 +55,8 @@ place follows the same pattern (concept section 3, "The obstacle is the task", a
 With `settle`, a grab cancels the wait and each change starts it again, so a child who is still
 busy is never interrupted; nothing stops them at the right number.
 
-**Several tasks at one place (later):** several parts of one obstacle (two broken stretches of
-a bridge, two locks on a door), each a task in the same pattern; the way opens when all are
-solved.
+**Several obstacles per node (next step):** each a task in the same pattern; the barrier opens
+when all are cleared.
 
 ### 1.1 The situation explains the task
 
@@ -210,24 +220,25 @@ need a new obstacle (3.3) or a new place (3.2) first.
 A place is the scene around a task: its structure, its one obstacle, its reward and its way
 out. It lives in `src/places/<id>/`.
 
-**First, on paper:** what blocks the way here (a bear sitting in a pass, a river without a
-deck)? That is its obstacle, and the obstacle is the task (1.0). Which task kinds fit it?
+**First, on paper:** is it a node (a black box with a barrier and obstacles inside) or an edge
+(one obstacle, like a river without a deck)? What blocks the way? That is its obstacle, and the
+obstacle is the task (1.0). Which task kinds fit it?
 
 **Individual work:**
 
 - `src/data/places/<id>.json`: `id`, `slot` (`station` or `bridge`), `obstacle`, `river`
   (or `null`), and `line` (optional: its one short line, such as `bridge.broken`).
 - `view.js`, a subclass of `PlaceView`:
-  - draws the structure around the obstacle (the rocks of the pass, the bridge's posts) and
-    nothing that belongs to a task; no second barrier (like a gate) behind the obstacle;
+  - draws the structure (a node's barrier across the path, with one post behind and one in
+    front of the walkers; a bridge's posts) and nothing that belongs to a task;
   - implements its obstacle method (`animal()` for an animal, `deck()` for a deck);
   - its one short line `line` in the data, said with `sayLine(point)` in `intro()`, if the
     situation needs naming;
-  - `intro`, the silent reward (the obstacle becomes the way: the bear trots off, the bridge
-    holds), `pikoSpot`, `exitPath` (through where the obstacle was), `atExitPoint`.
-- `marker.js`: how the place looks on the map: the obstacle, blocking or gone (the bear in its
-  pass, a broken bridge), drawn at its node. Never the task (no tree, fruit or amount; concept
-  rules 28 and 29).
+  - `intro`, the silent reward (the obstacle clears the way, a node's barrier opens),
+    `pikoSpot`, `exitPath` (through the barrier, between its posts), `atExitPoint`.
+- `marker.js`: how the place looks on the map: only the way through, closed or open (a node's
+  barrier across the way, so the walkers pass between its posts; a broken or whole bridge).
+  Never what is inside a node, never the task (concept rules 28 and 29).
 - Registration in `src/core/places.js`, in `PLACE_VIEWS` and `PLACE_MARKERS` in
   `src/places/index.js`.
 - Tests: list it in `test/rules.test.js` (one obstacle, matching tasks exist).
@@ -236,7 +247,7 @@ deck)? That is its obstacle, and the obstacle is the task (1.0). Which task kind
 ### 3.3 New obstacle kind
 
 An obstacle is what blocks the way and shows what it needs; the task is played on it (today:
-`animal`, the bear in the pass; `deck`, the missing deck of a bridge). Add one when a
+`animal`, the bear in front of a station's barrier; `deck`, the missing deck of a bridge). Add one when a
 new kind of math needs a new kind of situation (for example a scale, a door with a number
 lock, a fence with gaps).
 
@@ -285,7 +296,8 @@ A region gives the look and the source items (apples in the meadow, berries in t
 
 - [ ] The four check questions are answered, with the sound off.
 - [ ] The obstacle is the task: it blocks the way, shows what it needs, takes the pieces
-      straight in (no carrier, no walking), reacts with its body, and becomes the way.
+      straight in (no carrier, no walking), reacts with its body, and clears the way. A node's
+      barrier opens only when all its obstacles are cleared, and the walkers pass through it.
 - [ ] The task names `checks` (`piece`, `live` or `settle`).
 - [ ] One problem per scene: the place shows one obstacle, the task is played on it.
 - [ ] No helper explains; a creature that is the need only says what it wants.

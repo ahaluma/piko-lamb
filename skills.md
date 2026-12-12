@@ -29,7 +29,7 @@ this document is the plan for that file and for the task types still to be built
 
 | Place | In the repo | What it asks for |
 | --- | --- | --- |
-| **Station** | `station` | Sets and numbers: bring, give, fill or split. The obstacle is the task (concept.md, rules 28 and 29), and each kind of task needs its own obstacle: bringing an amount has the hungry bear sitting in the pass; sorting, one-to-one or ordinal need their own (a shape box, chicks that each want one corn, a row of doors). A source (tree, bush) is beside it. |
+| **Station** | `station` | Sets and numbers: bring, give, fill or split. The obstacle is the task (concept.md, rules 28 and 29), and each kind of task needs its own obstacle: bringing an amount has the hungry bear sitting in front of the station's barrier; sorting, one-to-one or ordinal need their own (a shape box, chicks that each want one corn, a row of doors). A source (tree, bush) is beside it. |
 | **Bridge (obstacle)** | `bridge` | Put the missing pieces back: patterns, sequences, shapes, sizes. The missing deck is the situation; the task's pieces are the deck. Piko says only "The bridge is broken." No animal, no machine. |
 | **Signpost (crossing)** | `signpost` (new) | One short choice that repairs the sign: digits, comparing, positions. |
 | **Route choice (map)** | the graph itself | Choosing between short and long ways. Observed, never a task. |
@@ -50,7 +50,7 @@ existing ones. "Source" names the items in the original list.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `one-to-one` | Give each one exactly one | 2.4, 2.15 | 3–4 | 2–3 / 4–5 / up to 6, with leftovers | none | gate | Each of the hen's chicks gets one corn; is a chick left without one? |
 | `subitize` | See small sets at a glance | 2.1 | 3–4 | 1–3 / up to 4 / up to 5, dice and scattered | none | gate, signpost | The animal's bubble shows a basket of pears for a moment; the child picks the card with as many dots. |
-| `count` (exists) | Count out a set for a number | 2.3, 2.5, 2.10 | 3–4 | 1–3 / 2–5 / 3–6 without slots | `one-to-one` | gate | The hungry bear in the pass wants 4 apples; put them from the tree onto its plate. (`count-collect`) |
+| `count` (exists) | Count out a set for a number | 2.3, 2.5, 2.10 | 3–4 | 1–3 / 2–5 / 3–6 without slots | `one-to-one` | gate | The hungry bear in front of the barrier wants 4 apples; put them from the tree onto its plate. (`count-collect`) |
 | `compare-sets` (exists) | More, fewer, the same | 2.8, 2.6 | 3–4 | very different / differ by 2 / differ by 1 or equal, spread out | `count` (until `subitize` exists) | bridge | The seesaw: the basket over there holds 3 apples; put 3 in your basket until it is level. Level 3 mixes two kinds in different numbers. (`balance`) |
 | `ordinal` (new) | First, second, third | not in the list | 4–5 | 1st–3rd / up to 5th / up to 5th, from the other end | `count` | gate | "Bring me the apple from the third tree." |
 | `match-sets` | The same amount, shown differently | 2.7, 1.15 | 4–5 | dots to objects up to 4 / up to 6 / fingers and dice up to 8 | `count`, `subitize` | gate | The animal's bubble shows 5 dots; the child picks the basket with 5 plums. |
