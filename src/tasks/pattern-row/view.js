@@ -1,6 +1,7 @@
 import { TaskView } from '../TaskView.js';
 import { patternRow } from './logic.js';
-import { drawToken, makeHit, wiggle, pulse, ring } from '../../view/draw.js';
+import { drawToken, wiggle, pulse, ring } from '../../view/draw.js';
+import { draggable, target } from '../../view/drag.js';
 import { sfx } from '../../core/sfx.js';
 
 const LINES = { ask: 'row.ask', hint: 'row.hint', wrong: 'row.wrong' };
@@ -81,39 +82,19 @@ export class PatternRowView extends TaskView {
 
   spawnPileToken(tok, home) {
     const obj = drawToken(this.scene, home.x, home.y, this.params.tokens[tok], PILE).setDepth(home.y + 500);
-    makeHit(obj, 56, { draggable: true });
-    const entry = { obj, tok, home };
-    obj.on('dragstart', () => {
-      entry.dragging = this.active && !this.busy && !this.solved;
-      if (!entry.dragging) return;
-      this.ctx.onActivity();
-      obj.setDepth(9000);
+    const entry = draggable(this, obj, { tok, home }, {
+      radius: 56,
+      targets: () => this.openGaps().map((g) => target.circle('gap', () => this.spots[g], 75, { gap: g })),
+      onDrop: (e, t) => this.onDrop(e, t),
     });
-    obj.on('drag', (_p, x, y) => entry.dragging && obj.setPosition(x, y));
-    obj.on('dragend', () => entry.dragging && this.onDrop(entry));
     obj.setScale(0);
     this.scene.tweens.add({ targets: obj, scale: 1, duration: 250, ease: 'Back.easeOut' });
     this.pile.push(entry);
     return entry;
   }
 
-  nearestGap(x, y) {
-    let best = null;
-    let bestD = 75;
-    for (const g of this.openGaps()) {
-      const d = Math.hypot(this.spots[g].x - x, this.spots[g].y - y);
-      if (d < bestD) {
-        best = g;
-        bestD = d;
-      }
-    }
-    return best;
-  }
-
-  onDrop(entry) {
-    entry.dragging = false;
-    this.ctx.onActivity();
-    const gap = this.nearestGap(entry.obj.x, entry.obj.y);
+  onDrop(entry, to) {
+    const gap = to ? to.gap : null;
     if (gap === null) {
       this.goHome(entry);
       return;

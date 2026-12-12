@@ -1,6 +1,7 @@
 import { TaskView } from '../TaskView.js';
 import { countCollect } from './logic.js';
-import { drawItem, drawSource, makeHit, wiggle, pulse, ring, dotRows } from '../../view/draw.js';
+import { drawItem, drawSource, wiggle, pulse, ring, dotRows } from '../../view/draw.js';
+import { draggable, target } from '../../view/drag.js';
 import { speakNumber, digits } from '../../core/i18n.js';
 import { sfx } from '../../core/sfx.js';
 import { Panel } from '../../view/panel.js';
@@ -162,11 +163,13 @@ export class CountCollectView extends TaskView {
   makeItem(home, where) {
     const { scene } = this;
     const obj = drawItem(scene, home.x, home.y, this.params.item, ITEM_R);
-    makeHit(obj, 44, { draggable: true });
-    const item = { obj, home, where };
-    obj.on('dragstart', () => this.onDragStart(item));
-    obj.on('drag', (_p, x, y) => item.dragging && obj.setPosition(x, y));
-    obj.on('dragend', () => item.dragging && this.onDrop(item));
+    const item = draggable(this, obj, { home, where }, {
+      radius: 44,
+      lift: 1.2,
+      canDrag: (it) => it.where !== 'gone',
+      targets: () => this.dropTargets(),
+      onDrop: (it, t) => this.onDrop(it, t),
+    });
     this.items.push(item);
     this.place(item);
     return item;
@@ -290,36 +293,22 @@ export class CountCollectView extends TaskView {
     });
   }
 
-  overBag(obj) {
-    return Math.abs(obj.x - this.bagPos.x) < this.bagW / 2 + 50 && Math.abs(obj.y - this.bagPos.y) < this.bagH / 2 + 60;
-  }
-
-  overSlot(obj) {
-    const p = this.panel.inputPoint();
-    return Math.hypot(obj.x - p.x, obj.y - p.y) < 110;
-  }
-
-  overTree(obj) {
-    return Math.abs(obj.x - this.treePos.x) < 150 && obj.y < this.treePos.y + 20;
+  /** Where an item can go: the backpack, the machine's slot, back onto the tree. */
+  dropTargets() {
+    return [
+      target.box('bag', () => ({ x: this.bagPos.x, y: this.bagPos.y, w: this.bagW + 100, h: this.bagH + 120 })),
+      target.circle('slot', () => this.panel.inputPoint(), 110),
+      target.box('tree', () => ({ x: this.treePos.x, y: this.treePos.y - 200, w: 300, h: 440 })),
+    ];
   }
 
   // ---------- interaction ----------
 
-  onDragStart(item) {
-    item.dragging = this.active && !this.busy && !this.solved && item.where !== 'gone';
-    if (!item.dragging) return;
-    this.ctx.onActivity();
-    item.obj.setDepth(9000);
-    this.scene.tweens.add({ targets: item.obj, scale: 1.2, duration: 100 });
-  }
-
-  onDrop(item) {
-    item.dragging = false;
-    this.ctx.onActivity();
-    this.scene.tweens.add({ targets: item.obj, scale: 1, duration: 100 });
+  onDrop(item, to) {
+    const at = to?.id;
     if (item.where === 'tree') {
       // Step 1: from the tree into the backpack. Piko counts along.
-      if (this.overBag(item.obj) && this.inBag().length < this.capacity()) {
+      if (at === 'bag' && this.inBag().length < this.capacity()) {
         item.where = 'bag';
         sfx.pop();
         this.reflowBag();
@@ -327,7 +316,7 @@ export class CountCollectView extends TaskView {
         return;
       }
       // Straight from the tree into the machine does not work: first into the backpack.
-      if (this.overSlot(item.obj)) {
+      if (at === 'slot') {
         sfx.boing();
         ring(this.scene, this.bagPos.x, this.bagPos.y, { repeat: 1 }).setScale(2.5);
       }
@@ -335,12 +324,12 @@ export class CountCollectView extends TaskView {
       return;
     }
     // Step 2: from the backpack into the machine, one by one.
-    if (this.overSlot(item.obj)) {
+    if (at === 'slot') {
       this.insert(item);
       return;
     }
     // Back onto the tree, or back into the backpack.
-    if (this.overTree(item.obj) && !item.fixed) {
+    if (at === 'tree' && !item.fixed) {
       item.where = 'tree';
       this.place(item, 300);
       this.reflowBag();

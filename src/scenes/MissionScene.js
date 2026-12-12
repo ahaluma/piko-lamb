@@ -9,6 +9,7 @@ import { introLines, END_LINES } from '../core/story.js';
 import { sfx } from '../core/sfx.js';
 import { ensureFullscreen } from '../view/screen.js';
 import { drawHero, HERO_FACE } from '../view/hero.js';
+import { PLACE_MARKERS } from '../places/index.js';
 import { Follower } from '../view/follow.js';
 import { preloadArt, keys } from '../view/art.js';
 import { toScreen, toGrid, TILE_W, TILE_H } from '../view/iso.js';
@@ -341,79 +342,17 @@ export class MissionScene extends Phaser.Scene {
     }
   }
 
-  /** Map markers for the places: a closed gate with its ticket machine, or a bridge with missing planks (whatever the task). */
+  /** Map markers come from the place templates (src/places/<id>/marker.js), whatever the task. */
   createMarkers() {
     this.markers = new Map();
     for (const task of Object.values(this.mission.tasks)) {
       const node = this.mission.nodes.find((n) => n.taskId === task.id);
       const edge = this.mission.edges.find((e) => e.taskId === task.id);
-      if (node) this.markers.set(task.id, this.gateMarker(node));
-      else if (edge) this.markers.set(task.id, this.bridgeMarker(edge));
-      if (this.solved.has(task.id)) this.markers.get(task.id).open(false);
+      const draw = PLACE_MARKERS[task.place ?? (edge ? 'bridge' : 'gate')];
+      const marker = draw(this, { node, edge, pos: (id) => this.pos(id), onTap: edge ? () => this.onBridgeTap(edge) : undefined });
+      this.markers.set(task.id, marker);
+      if (this.solved.has(task.id)) marker.open(false);
     }
-  }
-
-  gateMarker(node) {
-    const p = this.pos(node.id);
-    const c = this.add.container(p.x, p.y).setDepth(p.y - 2);
-    const g = this.add.graphics();
-    g.fillStyle(0x8d6e63, 1);
-    g.fillRoundedRect(-44, -70, 10, 74, 4);
-    g.fillRoundedRect(34, -70, 10, 74, 4);
-    const bar = this.add.graphics({ x: -39, y: -44 });
-    bar.fillStyle(0xef5350, 1);
-    bar.fillRoundedRect(0, -6, 80, 12, 5);
-    bar.fillStyle(0xffffff, 1);
-    for (let i = 0; i < 3; i++) bar.fillRect(12 + i * 24, -6, 9, 12);
-    c.add([g, bar]);
-    // The ticket machine beside the gate (nobody stands there).
-    const m = this.add.graphics({ x: p.x + 66, y: p.y + 4 }).setDepth(p.y + 4);
-    m.fillStyle(0x1e88e5, 1);
-    m.fillRoundedRect(-17, -62, 34, 62, 6);
-    m.fillStyle(0xffffff, 1);
-    m.fillRoundedRect(-12, -55, 24, 18, 4);
-    m.fillStyle(0x66bb6a, 1);
-    m.fillCircle(0, -24, 6);
-    return {
-      open: (animate = true) => {
-        if (animate) this.tweens.add({ targets: bar, angle: -80, duration: 600, ease: 'Back.easeOut' });
-        else bar.setAngle(-80);
-      },
-    };
-  }
-
-  /** Every bridge looks the same: wooden planks over the river, the middle ones missing. The task does not change it. */
-  bridgeMarker(edge) {
-    const a = this.pos(edge.from);
-    const b = this.pos(edge.to);
-    const angle = Math.atan2(b.y - a.y, b.x - a.x);
-    const PLANKS = 7;
-    const HOLES = [2, 3, 4];
-    const holes = [];
-    const plank = (x, y) => this.add.rectangle(x, y, 18, 26, 0xa1887f).setStrokeStyle(2, 0x6d4c41).setRotation(angle).setDepth(y);
-    for (let i = 0; i < PLANKS; i++) {
-      const t = 0.12 + (0.76 * i) / (PLANKS - 1);
-      const x = a.x + (b.x - a.x) * t;
-      const y = a.y + (b.y - a.y) * t;
-      if (HOLES.includes(i)) holes.push({ x, y, mark: this.add.rectangle(x, y, 18, 26, 0x1a237e, 0.25).setStrokeStyle(2, 0xffffff, 0.8).setRotation(angle).setDepth(y) });
-      else plank(x, y);
-    }
-    // The bridge itself can be tapped too.
-    const zone = this.add.zone((a.x + b.x) / 2, (a.y + b.y) / 2, 110, 110).setDepth(Math.min(a.y, b.y) - 100);
-    zone.setInteractive({ hitArea: new Phaser.Geom.Circle(55, 55, 55), hitAreaCallback: Phaser.Geom.Circle.Contains, useHandCursor: true });
-    zone.on('pointerdown', () => this.onBridgeTap(edge));
-    return {
-      open: (animate = true) => {
-        holes.forEach((h, i) => {
-          h.mark.destroy();
-          const p = plank(h.x, h.y);
-          if (animate) {
-            p.setScale(0);
-            this.tweens.add({ targets: p, scale: 1, duration: 300, delay: i * 120, ease: 'Back.easeOut' });
-          }
-        });
-      },
-    };
   }
 
   // ---------- Piko ----------

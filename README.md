@@ -116,11 +116,13 @@ src/
   tasks/        task types, one folder each (logic.js + view.js), see src/tasks/README.md:
                 count-collect (also count-complete, count-numeral), pattern-row,
                 number-row, balance (seesaw)
-  places/       place views (gate, bridge): structure, building blocks, reward, way out, see src/places/README.md
+  places/       place views and map markers (gate, bridge): structure, building blocks,
+                reward, way out, see src/places/README.md
   ui/           landing page, parent page, install, avatars (plain DOM, no Phaser)
   game.js       starts and stops the Phaser game for a profile
   scenes/       Mission (map view), Encounter (scene view), Hud (Phaser)
-  view/         building blocks: 2.5D projection, drawings, machine (panel.js), glow
+  view/         building blocks: 2.5D projection, drawings, machine (panel.js), drag and
+                drop (drag.js), glow
                 (highlight.js), scene landscape, turn-the-phone picture
 test/           vitest unit tests
 ```

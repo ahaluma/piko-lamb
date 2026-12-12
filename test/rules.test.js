@@ -29,13 +29,15 @@ const REGIONS = { meadow, forest };
 const VIEWS = ['src/tasks/count-collect/view.js', 'src/tasks/pattern-row/view.js', 'src/tasks/number-row/view.js', 'src/tasks/balance/view.js'];
 const PLACE_VIEWS = { gate: 'src/places/gate/view.js', bridge: 'src/places/bridge/view.js' };
 const PLACE_BASE = 'src/places/PlaceView.js';
+const PLACE_MARKERS = { gate: 'src/places/gate/marker.js', bridge: 'src/places/bridge/marker.js' };
+const DRAG = 'src/view/drag.js';
 const src = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const variants = (v) => (Array.isArray(v) ? v : [v]);
 const linesOf = (type) => [...type.lines.ask, ...type.lines.other];
 /** Every task line in a place's own wording, where the place has one. */
 const placeLines = (lang) => Object.values(PLACES).flatMap((p) => TASK_TYPES.flatMap(linesOf).map((k) => `${p.id}.${k}`).filter((k) => k in lang));
 /** Everything that draws a scene or a map: nobody stands there to ask (rule 1). */
-const ALL_DRAWING = [...VIEWS, ...Object.values(PLACE_VIEWS), PLACE_BASE, 'src/view/draw.js', 'src/view/panel.js', 'src/scenes/MissionScene.js', 'src/scenes/EncounterScene.js'];
+const ALL_DRAWING = [...VIEWS, ...Object.values(PLACE_VIEWS), ...Object.values(PLACE_MARKERS), PLACE_BASE, 'src/view/draw.js', 'src/view/panel.js', 'src/scenes/MissionScene.js', 'src/scenes/EncounterScene.js'];
 
 /** The body of a method `name(...) {` in a source file (up to the closing brace at the same indent). */
 function methodBody(code, name) {
@@ -67,8 +69,8 @@ describe('rules for nodes and edges', () => {
     const count = src('src/tasks/count-collect/view.js');
     const drop = methodBody(count, 'onDrop');
     // From the tree only into the backpack; from the backpack into the machine.
-    expect(drop).toMatch(/item\.where === 'tree'[\s\S]*overBag[\s\S]*item\.where = 'bag'/);
-    expect(drop).toMatch(/overSlot\(item\.obj\)\) \{\n\s+this\.insert\(item\)/);
+    expect(drop).toMatch(/item\.where === 'tree'[\s\S]*at === 'bag'[\s\S]*item\.where = 'bag'/);
+    expect(drop).toMatch(/at === 'slot'\) \{\n\s+this\.insert\(item\)/);
     // The backpack holds every item there is, so too many is possible ...
     expect(methodBody(count, 'capacity')).toMatch(/this\.params\.items/);
     // ... the picking is measured at the first item of a trip, and the machine is done at the last one it wants.
@@ -143,7 +145,7 @@ describe('rules for nodes and edges', () => {
   });
 
   it('7: the game draws no text to read, only digits (and Piko\'s sleeping "z z z")', () => {
-    for (const file of [...VIEWS, ...Object.values(PLACE_VIEWS), PLACE_BASE, 'src/view/draw.js', 'src/scenes/MissionScene.js', 'src/scenes/EncounterScene.js', 'src/scenes/HudScene.js']) {
+    for (const file of [...VIEWS, ...Object.values(PLACE_VIEWS), ...Object.values(PLACE_MARKERS), PLACE_BASE, 'src/view/draw.js', 'src/scenes/MissionScene.js', 'src/scenes/EncounterScene.js', 'src/scenes/HudScene.js']) {
       const calls = src(file).match(/\.text\([^,]+,[^,]+,[^,]+/g) ?? [];
       for (const c of calls) expect(c, file).toMatch(/digits\(|'z z z'/);
     }
@@ -192,9 +194,22 @@ describe('rules for nodes and edges', () => {
   });
 
   it('18: everything a child taps or drags in a task has a big hit area', () => {
-    for (const file of [...VIEWS, PLACE_BASE, 'src/scenes/EncounterScene.js', 'src/scenes/HudScene.js']) {
+    for (const file of [...VIEWS, PLACE_BASE, DRAG, 'src/scenes/EncounterScene.js', 'src/scenes/HudScene.js']) {
       for (const m of src(file).matchAll(/makeHit\([^,]+,\s*(\d+)/g)) expect(Number(m[1]), file).toBeGreaterThanOrEqual(44);
+      for (const m of src(file).matchAll(/radius:\s*(\d+)/g)) expect(Number(m[1]), file).toBeGreaterThanOrEqual(44);
     }
+    // The drag block never makes a hit area smaller than MIN_HIT = 44.
+    expect(src(DRAG)).toMatch(/MIN_HIT = 44/);
+    expect(src(DRAG)).toMatch(/makeHit\(obj, Math\.max\(MIN_HIT, radius\)/);
+  });
+
+  it('18: every task drags through the shared drag-and-drop block', () => {
+    for (const file of VIEWS) {
+      const code = src(file);
+      expect(code, file).not.toMatch(/on\('drag(start|end)?'/);
+      expect(code, file).not.toMatch(/draggable: true/);
+    }
+    for (const file of ['src/tasks/count-collect/view.js', 'src/tasks/pattern-row/view.js', 'src/tasks/balance/view.js']) expect(src(file), file).toMatch(/draggable\(this, obj/);
   });
 });
 
@@ -307,7 +322,8 @@ describe('bridges', () => {
     expect(methodBody(code, 'bridgeAt')).toMatch(/edges\.find\(\(e\) => e\.taskId/);
     expect(methodBody(code, 'onPlaceTap')).toMatch(/this\.wantBridge = bridgeTask \?\? this\.bridgeAt\(id\)/);
     expect(methodBody(code, 'arrive')).toMatch(/this\.wantBridge/);
-    expect(methodBody(code, 'bridgeMarker')).toMatch(/onBridgeTap\(edge\)/);
+    expect(methodBody(code, 'createMarkers')).toMatch(/onBridgeTap\(edge\)/);
+    expect(src(PLACE_MARKERS.bridge)).toMatch(/zone\.on\('pointerdown', \(\) => onTap/);
     expect(methodBody(code, 'onBridgeTap')).toMatch(/onPlaceTap\(end, edge\.taskId\)/);
   });
 });
