@@ -100,10 +100,14 @@ describe('rules for nodes and edges', () => {
   it('29: the obstacle is the task: every task says when its obstacle looks', () => {
     for (const type of TASK_TYPES) expect(['piece', 'live', 'settle'], type.id).toContain(type.checks);
     expect(countCollect.checks).toBe('settle');
-    // The station has no gate: the bear sits in the pass and is the obstacle.
+    // A node is a black box: its barrier is its way out, its obstacle (the bear) sits in front of it.
     const station = src(PLACE_VIEWS.gate);
-    expect(code(PLACE_VIEWS.gate)).not.toMatch(/buildGate|this\.bar\b/);
-    expect(station).toMatch(/exitPath\(\) \{\n\s+return \[\{ x: this\.passX/);
+    expect(station).toMatch(/this\.buildGate\(\);[\s\S]*this\.hungry = new HungryAnimal\(/);
+    // The barrier stands across the path: one post behind the walkers, one in front of them.
+    expect(methodBody(station, 'buildGate')).toMatch(/post\(back\.x, back\.y, back\.h, y - \d+\), post\(front\.x, front\.y, front\.h, y \+ \d+\)/);
+    // It is no task: it opens only in the reward, after the bear stepped off the path.
+    expect(methodBody(station, 'reward')).toMatch(/targets: a\.c[\s\S]*targets: this\.bar/);
+    for (const name of ['intro', 'area', 'animal']) expect(methodBody(station, name) ?? '', name).not.toMatch(/this\.bar/);
   });
 
   it('1 and 28: one problem per scene: every place gives one reason (its obstacle), and a task is only played on it', () => {
@@ -134,12 +138,14 @@ describe('rules for nodes and edges', () => {
     expect((enc.match(/new View\(this/g) ?? []).length).toBe(1);
   });
 
-  it('28 and 29: the map shows the obstacle (blocking or gone), never the task', () => {
-    for (const [id, path] of Object.entries(PLACE_MARKERS)) expect(code(path), id).not.toMatch(/Panel|machine|ticket|drawItem|drawSource|digits\(|dotRows/i);
-    // The station's marker is the bear in its pass; once open, the bear has left.
+  it('28 and 29: the map shows only the node\'s barrier, closed or open, never what is inside or the task', () => {
+    for (const [id, path] of Object.entries(PLACE_MARKERS)) expect(code(path), id).not.toMatch(/Panel|machine|ticket|animal|bear|drawItem|drawSource|digits\(|dotRows/i);
+    // The barrier stands across the way (perpendicular on the isometric ground), so the walkers
+    // pass between its posts; the post nearer the bottom is drawn in front of them.
     const gate = code(PLACE_MARKERS.gate);
-    expect(gate).toMatch(/const bear = /);
-    expect(methodBody(gate, 'open') ?? gate).toMatch(/targets: bear[\s\S]*alpha: 0|bear\.setVisible\(false\)/);
+    expect(gate).toMatch(/const perp = \{ x: -g0\.y, y: g0\.x \/ 2 \}/);
+    expect(gate).toMatch(/post\(back, back\.y - \d\), post\(front, front\.y \+ \d\)/);
+    expect(src('src/scenes/MissionScene.js')).toMatch(/through: node \? this\.wayThrough\(node\.id\)/);
   });
 
   it('1: a task is only the math: the task view draws no structure or helper', () => {
@@ -353,7 +359,7 @@ describe('way home', () => {
 });
 
 describe('through the opened way', () => {
-  it('24: every place leads out through the pass or over the bridge, and Piko leaves too', () => {
+  it('24: every place leads out through the barrier or over the bridge, and Piko leaves too', () => {
     const base = src(PLACE_BASE);
     expect(methodBody(base, 'exitPath')).toMatch(/exitSpot\(\)/);
     expect(methodBody(base, 'exitSpot')).toMatch(/this\.W \+ \d+/);
@@ -364,10 +370,10 @@ describe('through the opened way', () => {
     }
     // Bridge: up onto the mended bridge, across it, and down on the far bank.
     expect(methodBody(src(PLACE_VIEWS.bridge), 'exitPath')).toMatch(/this\.x0[\s\S]*this\.x1[\s\S]*exitSpot/);
-    // Station: the fed bear gets up and leaves the pass; then through the pass, where it sat, and out.
+    // Station: the fed bear steps off the path and the barrier opens; then through it and out.
     const gate = src(PLACE_VIEWS.gate);
-    expect(methodBody(gate, 'exitPath')).toMatch(/this\.passX[\s\S]*exitSpot\(\)/);
-    expect(methodBody(gate, 'reward')).toMatch(/targets: a\.c[\s\S]*x: this\.W \+ \d+/);
+    expect(methodBody(gate, 'exitPath')).toMatch(/this\.gateX[\s\S]*exitSpot\(\)/);
+    expect(methodBody(gate, 'reward')).toMatch(/targets: a\.c[\s\S]*targets: this\.bar/);
     const enc = methodBody(src('src/scenes/EncounterScene.js'), 'onSolved');
     expect(enc).toMatch(/this\.place\.reward\([\s\S]*this\.place\.exitPath\(\)/);
     expect(enc).toMatch(/last\.x \+ \d+/); // a step further, so Piko (behind) also leaves

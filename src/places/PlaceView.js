@@ -1,8 +1,8 @@
 /**
- * Base class for the scene view of a place template (src/core/places.js): the structure (a pass
- * with a hungry bear sitting in it, a bridge), the reward and the way out. There is no helper
+ * Base class for the scene view of a place template (src/core/places.js): the structure (a node's
+ * barrier with a hungry bear in front of it, a bridge), the reward and the way out. There is no helper
  * who explains: the place explains itself with pictures (rule 1).
- * Every place has exactly one need, its **obstacle** (`def.obstacle`): the hungry bear in the pass
+ * Every place has exactly one need, its **obstacle** (`def.obstacle`): the hungry bear in front of the barrier
  * (`animal`, see animal()) or the bridge's missing deck (`deck`, see deck()). The task is
  * played *on* the obstacle, so a scene shows one problem, and solving it is what opens the way.
  * A task type says which obstacles it can be played on (`obstacles` in its logic); the generator
@@ -16,7 +16,7 @@
  * itself, and Piko says the place's one short line `def.line`, if it has one); the task's
  * intro(), activate(), help(level); when the task is solved: reward(task) (no words from Piko,
  * rule 6), then the child and Piko walk along exitPath(), with atExitPoint(i) after each point,
- * through the pass or over the mended bridge.
+ * through the opened barrier or over the mended bridge.
  */
 export class PlaceView {
   constructor(scene, ctx) {

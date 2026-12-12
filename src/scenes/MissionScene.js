@@ -349,7 +349,7 @@ export class MissionScene extends Phaser.Scene {
       const node = this.mission.nodes.find((n) => n.taskId === task.id);
       const edge = this.mission.edges.find((e) => e.taskId === task.id);
       const draw = PLACE_MARKERS[task.place ?? (edge ? 'bridge' : 'gate')];
-      const marker = draw(this, { node, edge, pos: (id) => this.pos(id), onTap: edge ? () => this.onBridgeTap(edge) : undefined });
+      const marker = draw(this, { node, edge, pos: (id) => this.pos(id), through: node ? this.wayThrough(node.id) : undefined, onTap: edge ? () => this.onBridgeTap(edge) : undefined });
       this.markers.set(task.id, marker);
       if (this.solved.has(task.id)) marker.open(false);
     }
@@ -580,6 +580,15 @@ export class MissionScene extends Phaser.Scene {
         this.pikoSay('piko.thisWay');
       });
     }
+  }
+
+  /** The direction of the way into node `id` on the screen (a unit vector), from a neighbour; a node's barrier stands across it. */
+  wayThrough(id) {
+    const p = this.pos(id);
+    const e = this.mission.edges.find((x) => x.from === id || x.to === id);
+    const a = e ? this.pos(e.from === id ? e.to : e.from) : { x: p.x - 1, y: p.y };
+    const l = Math.hypot(p.x - a.x, p.y - a.y) || 1;
+    return { x: (p.x - a.x) / l, y: (p.y - a.y) / l };
   }
 
   /** A point `d` pixels from node `id`, on the line towards the point `toward`. */

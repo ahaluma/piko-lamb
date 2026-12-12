@@ -7,9 +7,9 @@ import { hasKey } from './i18n.js';
  * situation around the task, a task (src/tasks) is the math inside it, and any task can be
  * played where its obstacle is. No helper stands at a place to explain: it explains itself (rule 1).
  *
- *   gate    the station, on a node: a hungry bear sits in a narrow pass and wants an exact
- *           amount of fruit (the obstacle is the task, rule 29; there is no gate, the id stays
- *           so saved rounds still load). Reward: the fed bear trots off, the pass is free.
+ *   gate    the station, on a node: a black box with a barrier as its way out (rule 29). Its
+ *           obstacle, a hungry bear, sits in front of it and wants an exact amount of fruit.
+ *           Reward: the fed bear steps aside, the barrier opens, both walk through it.
  *   bridge  on a bridge edge: a river, a bridge with missing planks. Reward: the planks drop
  *           in, the bridge is whole, both walk over it.
  *
