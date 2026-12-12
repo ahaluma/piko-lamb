@@ -98,11 +98,11 @@ function build({ plan, template, region, regionId, learner, taskTypes, skills, r
     const fit = playable(open, place);
     return fit.length ? fit : playable(Object.keys(skills), place);
   };
-  const isNew = (skill) => (learner.skills[skill]?.attempts ?? 0) === 0;
+  const isNew = (skill) => (learner.skills[skill]?.attempts ?? 0) === 0 && levelOf(learner, skill) === 1;
   const record = (place, at, skill, difficulty, role) => {
     const type = rng.pick(taskTypesFor(taskTypes, skill, place));
     const taskId = `t-${at}`;
-    tasks[taskId] = { id: taskId, type: type.id, place: placeForSlot(place).id, skill, difficulty, role, at, params: type.generate({ difficulty, rng, region }) };
+    tasks[taskId] = { id: taskId, type: type.id, place: placeForSlot(place).id, skill, difficulty, role, level: levelOf(learner, skill), fresh: isNew(skill), at, params: type.generate({ difficulty, rng, region }) };
     return taskId;
   };
   /**
@@ -268,7 +268,7 @@ export function minTasks(m, from = m.start, to = m.goal) {
 /**
  * Returns a list of problems (empty when the mission is fine):
  * - at every choice the short route has fewer places than the detour, is shorter, costs
- *   fewer tasks, and its task is at least as hard as each of the detour's,
+ *   fewer tasks, its task is not below the child's level, and no detour task is above it,
  * - the round's size is the number of tasks on the shortest way (`minTasks`),
  * - places keep their distance, paths don't cross, rivers only cross their own bridge.
  */
@@ -281,8 +281,13 @@ export function validateMission(m) {
     if (ch.short.nodes.length >= ch.detour.nodes.length) problems.push(`choice ${ch.crossing}: short route has not fewer places`);
     if (routeLength(ch.short.nodes) >= routeLength(ch.detour.nodes)) problems.push(`choice ${ch.crossing}: short route is not shorter`);
     if (ch.detour.taskIds.length <= 1) problems.push(`choice ${ch.crossing}: detour does not cost more tasks`);
+    // Measured against the child, not across skills: the short task stretches (above the
+    // child's level, a new skill, or the top level), each detour task is at most the level.
+    const short = m.tasks[ch.short.taskId];
+    if (short.level != null && short.difficulty < short.level) problems.push(`choice ${ch.crossing}: short route is easier than the child`);
     for (const t of ch.detour.taskIds)
-      if (m.tasks[ch.short.taskId].difficulty < m.tasks[t].difficulty) problems.push(`choice ${ch.crossing}: detour is harder`);
+      if (m.tasks[t].level != null ? m.tasks[t].difficulty > m.tasks[t].level : short.difficulty < m.tasks[t].difficulty)
+        problems.push(`choice ${ch.crossing}: detour is harder`);
   }
   if (m.size != null && minTasks(m) !== m.size) problems.push(`round needs ${minTasks(m)} tasks, not ${m.size}`);
 

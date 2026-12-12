@@ -101,6 +101,17 @@ describe('mission generator', () => {
     }, 100);
   });
 
+  it('every round is valid when one skill is at its top level and another is new', () => {
+    for (const age of [3, 6])
+      many((seed) => {
+        const l = learnerAt(10, { count: 3 });
+        l.skills.count.attempts = 5;
+        const m = gen(l, seed, age);
+        expect(m.size).toBe(pickStage(template, l, age).options.find((o) => o.length === m.size)?.length);
+        expect(validateMission(m)).toEqual([]);
+      }, 50);
+  });
+
   it('the round size is the least number of tasks to the goal, and the detour costs more tasks', () => {
     for (const missions of [0, 2, 4, 7, 10])
       for (const age of [3, 5, 6])
