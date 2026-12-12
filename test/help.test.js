@@ -23,4 +23,13 @@ describe('HelpLadder', () => {
     h.tick(900);
     expect(h.level).toBe(HELP.NONE);
   });
+
+  it('with a way around, Piko does not solve it: after simplify comes avoid', () => {
+    const levels = [];
+    const l = new HelpLadder({ canFail: true, onLevel: (x) => levels.push(x) });
+    l.mistake();
+    l.mistake();
+    l.mistake();
+    expect(levels).toEqual([HELP.HINT, HELP.SIMPLIFY, HELP.AVOID]);
+  });
 });

@@ -78,13 +78,18 @@ browser cannot run the unbuilt source.
 - The house button goes home. The round is kept and continues next time.
 
 The path network is generated for every round from the learner model (`src/core/generator.js`).
-It is built from segments: a *station* (a gate on the way) or a *choice* (a short route with a
-task at the child's level, or a long detour with an easier task and at least two places more).
+Its size is the least number of tasks on the way home, not the number of paths. It is built
+from segments, each adds one task to the shortest way: a *station* (a gate on the way, at the
+child's level) or a *choice* (a short route with one task that stretches the child, a little
+harder or a new skill, or a long detour with two easier tasks and at least two places more).
+Where another way exists, Piko helps but does not give away the answer, so failing is allowed
+and the child tries the detour; where no other way is left, he shows the solution.
 The `growth` table in the mission template says which segments a round has: one station at the
 start, a choice after 2 rounds, then more segments after 4, 7 and 10 rounds. Older children start
-bigger (`startByAge`: 5 years two obstacles, from 6 three; up to 4 one). A child who needed a
-lot of help recently gets one step smaller. Every round is checked: the short route has fewer
-places, nothing overlaps, and rivers only cross their own bridge.
+bigger (`startByAge`: 5 years two tasks on the shortest way, from 6 three; up to 4 one). A child
+who needed a lot of help recently gets one step smaller. Every round is checked: the short route
+has fewer places and fewer tasks, the shortest way has exactly the round's size in tasks,
+nothing overlaps, and rivers only cross their own bridge.
 
 ## Structure
 

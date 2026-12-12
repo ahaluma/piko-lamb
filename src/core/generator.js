@@ -16,9 +16,15 @@ export const RIVER = { half: 1.7, width: 0.75 };
  *   which segments a round is made of: a `station` (a gate on the way) or a `choice` (a
  *   short, hard route and a long, easy detour). A child who needed a lot of help recently
  *   gets one step smaller.
- * - **Short is hard, long is easy.** At a choice the short route has a task at the child's
- *   level and fewer places; the detour has an easier task (difficultyOffset from the
- *   template) and at least two places more. `validateMission` checks this rule.
+ * - **Size = tasks on the shortest way.** How complex a round is, is the least number of
+ *   tasks the child must solve on the way to the goal (`minTasks`), not the number of paths.
+ *   Each segment adds one task to that shortest way.
+ * - **Short is a stretch, long is easy.** At a choice the short route has one task that is a
+ *   little harder than the child's level, or a skill the child has not met yet; failing it is
+ *   allowed, because the detour is there. The detour has more tasks (one more), each easier,
+ *   and at least two places more. A station with no way around stays at the child's level.
+ *   (Offsets from the template's `difficulty`.) So the routes differ
+ *   in how many tasks they cost. `validateMission` checks this rule.
  * - **Only open skills.** A task trains a skill the child can meet now: its prerequisites are
  *   at level 2 and the child is old enough (see skills.js). `age` is optional.
  * - **Every round looks new:** segment order, sides, distances and task kinds are random
@@ -34,18 +40,20 @@ export function generateMission({ template, regions, learner, taskTypes, skills,
   for (let attempt = 0; attempt < 60; attempt++) {
     const mission = build({ plan, template, region, regionId, learner, taskTypes, skills, rng, seed, age });
     mission.stage = stage.minMissions;
+    mission.size = plan.length; // every segment adds one task to the shortest way
     if (validateMission(mission).length === 0) return mission;
   }
   // Extremely unlikely: fall back to the smallest round, which always fits.
   const small = build({ plan: ['station'], template, region, regionId, learner, taskTypes, skills, rng, seed, age });
   small.stage = 0;
+  small.size = 1;
   return small;
 }
 
 /**
  * The newest unlocked growth stage, one smaller when the child struggled recently.
- * Older children start bigger: `template.startByAge` maps an age to the number of obstacles
- * (stations or choices) a round has at least, e.g. { "5": 2, "6": 3 }; younger children start
+ * Older children start bigger: `template.startByAge` maps an age to the number of tasks on the shortest way
+ * (each station or choice adds one) a round has at least, e.g. { "5": 2, "6": 3 }; younger children start
  * with one. From there the round grows with the finished rounds as usual.
  */
 export function pickStage(template, learner, age) {
@@ -60,7 +68,7 @@ export function pickStage(template, learner, age) {
   return stages[Math.max(0, i)];
 }
 
-/** How many obstacles a round has at least for a child of this age (1 when the age is unknown). */
+/** How many tasks the shortest way of a round has at least for a child of this age (1 when the age is unknown). */
 export function startSize(template, age) {
   if (age == null) return 1;
   let size = 1;
@@ -73,7 +81,7 @@ function build({ plan, template, region, regionId, learner, taskTypes, skills, r
   const edges = [];
   const tasks = {};
   const choices = [];
-  const offsets = template.difficulty ?? { hard: 0, easy: -1 };
+  const offsets = { station: 0, stretch: 1, easy: -1, ...template.difficulty };
   let count = 0;
   const id = (prefix) => `${prefix}${++count}`;
 
@@ -90,14 +98,40 @@ function build({ plan, template, region, regionId, learner, taskTypes, skills, r
     const fit = playable(open, place);
     return fit.length ? fit : playable(Object.keys(skills), place);
   };
-  const makeTask = (place, at, difficultyOffset) => {
-    const skill = rng.pick(skillsFor(place));
+  const isNew = (skill) => (learner.skills[skill]?.attempts ?? 0) === 0;
+  const record = (place, at, skill, difficulty, role) => {
     const type = rng.pick(taskTypesFor(taskTypes, skill, place));
-    const maxLevel = skills[skill]?.maxLevel ?? 3;
-    const difficulty = clamp(levelOf(learner, skill) + difficultyOffset, 1, maxLevel);
     const taskId = `t-${at}`;
-    tasks[taskId] = { id: taskId, type: type.id, place: placeForSlot(place).id, skill, difficulty, at, params: type.generate({ difficulty, rng, region }) };
+    tasks[taskId] = { id: taskId, type: type.id, place: placeForSlot(place).id, skill, difficulty, role, at, params: type.generate({ difficulty, rng, region }) };
     return taskId;
+  };
+  /**
+   * role 'station': a gate with no way around, at the child's level.
+   * role 'easy': a detour task, easier than the child's level, preferably a skill already played.
+   * role 'stretch': the short route of a choice. A little harder than the child's level, or a
+   *   skill the child has not met yet (at level 1). Failing it is allowed: the detour is there.
+   */
+  const makeTask = (place, at, role) => {
+    const pool = skillsFor(place);
+    if (role === 'stretch') {
+      const options = [];
+      for (const skill of pool) {
+        const maxLevel = skills[skill]?.maxLevel ?? 3;
+        const level = levelOf(learner, skill);
+        if (isNew(skill)) options.push([skill, 1]);
+        else if (level < maxLevel) options.push([skill, clamp(level + offsets.stretch, 1, maxLevel)]);
+      }
+      if (options.length) {
+        const [skill, difficulty] = rng.pick(options);
+        return record(place, at, skill, difficulty, 'stretch');
+      }
+      // Everything is at its top level: the top level it is.
+    }
+    const known = role === 'easy' ? pool.filter((sk) => !isNew(sk)) : [];
+    const skill = rng.pick(known.length ? known : pool);
+    const maxLevel = skills[skill]?.maxLevel ?? 3;
+    const offset = role === 'easy' ? offsets.easy : offsets.station;
+    return record(place, at, skill, clamp(levelOf(learner, skill) + offset, 1, maxLevel), role);
   };
   // Gates: the way on from a station opens when its task is solved.
   const addEdge = (from, to, type = 'path', gate = null) => {
@@ -106,9 +140,9 @@ function build({ plan, template, region, regionId, learner, taskTypes, skills, r
     edges.push(e);
     return e;
   };
-  const addStation = (x, y, difficultyOffset, sourceSide) => {
+  const addStation = (x, y, role, sourceSide) => {
     const s = addNode('station', x, y);
-    s.taskId = makeTask('station', s.id, difficultyOffset);
+    s.taskId = makeTask('station', s.id, role);
     const src = addNode('source', x + rng.range(-0.8, 0.8), y + sourceSide * rng.range(2, 2.4), { belongsTo: s.id });
     addEdge(s, src);
     return s;
@@ -120,7 +154,7 @@ function build({ plan, template, region, regionId, learner, taskTypes, skills, r
 
   for (const seg of plan) {
     if (seg === 'station') {
-      const s = addStation(cur.x + rng.range(2.4, 2.9), cur.y + rng.range(-0.4, 0.4), offsets.hard, lastSide);
+      const s = addStation(cur.x + rng.range(2.4, 2.9), cur.y + rng.range(-0.4, 0.4), 'station', lastSide);
       addEdge(cur, s, 'path', gate);
       cur = s;
       gate = s;
@@ -144,11 +178,11 @@ function build({ plan, template, region, regionId, learner, taskTypes, skills, r
     const short = { nodes: [c.id], taskId: null };
     if (kind === 'bridge') {
       const e = addEdge(c, j, 'bridge');
-      e.taskId = makeTask('bridge', e.id, offsets.hard);
+      e.taskId = makeTask('bridge', e.id, 'stretch');
       e.requires.push(e.taskId);
       short.taskId = e.taskId;
     } else {
-      const h = addStation((c.x + j.x) / 2, (c.y + j.y) / 2 + rng.range(-0.3, 0.3), offsets.hard, -side);
+      const h = addStation((c.x + j.x) / 2, (c.y + j.y) / 2 + rng.range(-0.3, 0.3), 'stretch', -side);
       addEdge(c, h);
       addEdge(h, j, 'path', h);
       short.nodes.push(h.id);
@@ -160,18 +194,21 @@ function build({ plan, template, region, regionId, learner, taskTypes, skills, r
     // least two places more than the short route.
     const inner = short.nodes.length - 2 + 2 + (plan.length > 2 ? 0 : rng.int(0, 1));
     const depth = side * rng.range(2.8, 3.3);
-    const easyAt = Math.floor((inner - 1) / 2) + rng.int(0, inner % 2 === 0 ? 1 : 0);
-    const detour = { nodes: [c.id], taskId: null };
+    // The detour costs one task more than the short route: its first and last places are
+    // stations with easier tasks.
+    const easyAt = new Set([0, inner - 1]);
+    const detour = { nodes: [c.id], taskIds: [] };
     let prev = c;
     let prevGate = null;
     for (let k = 0; k < inner; k++) {
       const t = inner === 1 ? 0.5 : 0.04 + (0.92 * k) / (inner - 1);
       const x = c.x + (j.x - c.x) * t + rng.range(-0.15, 0.15);
       const y = c.y + (j.y - c.y) * t + depth + rng.range(-0.2, 0.2);
-      const n = k === easyAt ? addStation(x, y, offsets.easy, side) : addNode('junction', x, y);
+      const easy = easyAt.has(k);
+      const n = easy ? addStation(x, y, 'easy', side) : addNode('junction', x, y);
       addEdge(prev, n, 'path', prevGate);
-      prevGate = k === easyAt ? n : null;
-      if (k === easyAt) detour.taskId = n.taskId;
+      prevGate = easy ? n : null;
+      if (easy) detour.taskIds.push(n.taskId);
       detour.nodes.push(n.id);
       prev = n;
     }
@@ -184,7 +221,7 @@ function build({ plan, template, region, regionId, learner, taskTypes, skills, r
   const goal = addNode('goal', cur.x + rng.range(2, 2.6), cur.y + rng.range(-0.5, 0.5));
   addEdge(cur, goal, 'path', gate);
 
-  return {
+  const mission = {
     templateId: template.id,
     seed,
     regionId,
@@ -196,14 +233,43 @@ function build({ plan, template, region, regionId, learner, taskTypes, skills, r
     choices,
     state: { pikoAt: 'start', solved: [], progress: {} },
   };
+  mission.minTasks = minTasks(mission);
+  return mission;
+}
+
+/**
+ * The least number of tasks the child must solve to get from the start to the goal: the
+ * round's real size. A task counts once, however many ways it locks.
+ */
+export function minTasks(m, from = m.start, to = m.goal) {
+  // Dijkstra over (node), cost = tasks newly needed on the edge.
+  const best = new Map([[from, { cost: 0, need: new Set() }]]);
+  const queue = [from];
+  while (queue.length) {
+    queue.sort((a, b) => best.get(a).cost - best.get(b).cost);
+    const id = queue.shift();
+    const { need } = best.get(id);
+    for (const e of m.edges) {
+      if (e.from !== id && e.to !== id) continue;
+      const next = e.from === id ? e.to : e.from;
+      const more = new Set(need);
+      for (const t of e.requires ?? []) more.add(t);
+      if (!best.has(next) || more.size < best.get(next).cost) {
+        best.set(next, { cost: more.size, need: more });
+        queue.push(next);
+      }
+    }
+  }
+  return best.get(to)?.cost ?? Infinity;
 }
 
 // ---------- checks ----------
 
 /**
  * Returns a list of problems (empty when the mission is fine):
- * - at every choice the short route has fewer places than the detour, is shorter, and its
- *   task is at least as hard as the detour's,
+ * - at every choice the short route has fewer places than the detour, is shorter, costs
+ *   fewer tasks, and its task is at least as hard as each of the detour's,
+ * - the round's size is the number of tasks on the shortest way (`minTasks`),
  * - places keep their distance, paths don't cross, rivers only cross their own bridge.
  */
 export function validateMission(m) {
@@ -214,8 +280,11 @@ export function validateMission(m) {
   for (const ch of m.choices ?? []) {
     if (ch.short.nodes.length >= ch.detour.nodes.length) problems.push(`choice ${ch.crossing}: short route has not fewer places`);
     if (routeLength(ch.short.nodes) >= routeLength(ch.detour.nodes)) problems.push(`choice ${ch.crossing}: short route is not shorter`);
-    if (m.tasks[ch.short.taskId].difficulty < m.tasks[ch.detour.taskId].difficulty) problems.push(`choice ${ch.crossing}: detour is harder`);
+    if (ch.detour.taskIds.length <= 1) problems.push(`choice ${ch.crossing}: detour does not cost more tasks`);
+    for (const t of ch.detour.taskIds)
+      if (m.tasks[ch.short.taskId].difficulty < m.tasks[t].difficulty) problems.push(`choice ${ch.crossing}: detour is harder`);
   }
+  if (m.size != null && minTasks(m) !== m.size) problems.push(`round needs ${minTasks(m)} tasks, not ${m.size}`);
 
   for (let i = 0; i < m.nodes.length; i++)
     for (let k = i + 1; k < m.nodes.length; k++)

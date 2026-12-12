@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { generateMission, validateMission, pickStage } from '../src/core/generator.js';
+import { generateMission, validateMission, pickStage, minTasks, startSize } from '../src/core/generator.js';
 import { createLearner } from '../src/core/learner.js';
 import { Graph } from '../src/core/graph.js';
 import { countCollect } from '../src/tasks/count-collect/logic.js';
@@ -11,7 +11,7 @@ import forest from '../src/data/regions/forest.json';
 
 const regions = { meadow, forest };
 const taskTypes = [countCollect, patternRow];
-const gen = (learner, seed = 1) => generateMission({ template, regions, learner, taskTypes, skills, seed });
+const gen = (learner, seed = 1, age) => generateMission({ template, regions, learner, taskTypes, skills, seed, age });
 
 const learnerAt = (missions, levels = {}) => {
   const l = createLearner(skills);
@@ -77,9 +77,50 @@ describe('mission generator', () => {
       const m = gen(learnerAt(7, { count: 3, pattern: 3 }), seed);
       for (const ch of m.choices) {
         expect(ch.detour.nodes.length - ch.short.nodes.length).toBeGreaterThanOrEqual(2);
-        expect(m.tasks[ch.detour.taskId].difficulty).toBeLessThan(m.tasks[ch.short.taskId].difficulty);
+        for (const t of ch.detour.taskIds) expect(m.tasks[t].difficulty).toBeLessThan(m.tasks[ch.short.taskId].difficulty);
       }
     });
+  });
+
+  it('the short route is a stretch: a little harder than the child, or a new skill', () => {
+    many((seed) => {
+      const l = learnerAt(7, { count: 2, pattern: 1 });
+      l.skills.count.attempts = 3; // count is known, pattern still new
+      const m = gen(l, seed);
+      for (const ch of m.choices) {
+        const t = m.tasks[ch.short.taskId];
+        expect(t.role).toBe('stretch');
+        if (t.skill === 'count') expect(t.difficulty).toBe(3);
+        else expect(l.skills[t.skill].attempts).toBe(0);
+        for (const id of ch.detour.taskIds) {
+          expect(m.tasks[id].role).toBe('easy');
+          expect(m.tasks[id].difficulty).toBeLessThanOrEqual(l.skills[m.tasks[id].skill].level);
+        }
+      }
+      for (const t of Object.values(m.tasks).filter((x) => x.role === 'station')) expect(t.difficulty).toBe(l.skills[t.skill].level);
+    }, 100);
+  });
+
+  it('the round size is the least number of tasks to the goal, and the detour costs more tasks', () => {
+    for (const missions of [0, 2, 4, 7, 10])
+      for (const age of [3, 5, 6])
+        many((seed) => {
+          const m = gen(learnerAt(missions), seed, age);
+          const stage = pickStage(template, learnerAt(missions), age);
+          const size = Math.min(...stage.options.map((o) => o.length));
+          expect(m.minTasks).toBe(minTasks(m));
+          expect(m.minTasks).toBe(m.size);
+          expect(m.minTasks).toBeGreaterThanOrEqual(size);
+          expect(m.minTasks).toBeGreaterThanOrEqual(startSize(template, age));
+          for (const ch of m.choices) {
+            expect(ch.detour.taskIds.length).toBe(2);
+            // From the crossing to the join: the short route costs 1 task, the detour 2.
+            expect(minTasks(m, ch.crossing, ch.join)).toBe(1);
+          }
+          // Every detour costs one task more than its short route: the way over all detours
+          // needs minTasks + choices tasks; in all there are minTasks + 2 per choice.
+          expect(Object.keys(m.tasks)).toHaveLength(m.minTasks + 2 * m.choices.length);
+        }, 20);
   });
 
   it('the graph agrees: avoiding the short task leads over the detour with more places', () => {
@@ -102,6 +143,9 @@ describe('mission generator', () => {
     const ch = m.choices[0];
     ch.detour.nodes = ch.short.nodes.slice(); // pretend the detour is as short
     expect(validateMission(m).some((p) => p.includes('fewer places'))).toBe(true);
+    const m2 = gen(learnerAt(2), 3);
+    m2.choices[0].detour.taskIds = m2.choices[0].detour.taskIds.slice(0, 1); // detour as cheap as the short route
+    expect(validateMission(m2).some((p) => p.includes('more tasks'))).toBe(true);
   });
 
   it('is deterministic per seed and serialisable', () => {
