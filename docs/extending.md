@@ -1,0 +1,236 @@
+# Extending Piko the Lamb
+
+This guide is for anyone who adds something to the game: a new task type, place, fixture,
+region, mission, skill or language. It has three parts:
+
+1. **General rules** that hold for every extension, now and later.
+2. **Shared building blocks** to reuse instead of writing again.
+3. **What each kind of extension implements on its own**, with a checklist per kind.
+
+The reasons behind the rules are in `concept.md` (section 3, "Why math is always solved for a
+purpose", and the rules in section 10). This guide says *what* to do; the concept says *why*.
+If the two ever disagree, the concept wins, and this guide must be fixed.
+
+---
+
+## 1. General rules (for every extension)
+
+These are not suggestions. Most of them are checked by `test/rules.test.js`; the rest are
+checked by playing (see the checklist in part 4).
+
+### 1.1 The situation explains the task
+
+- **Math is solved for a purpose.** Every task needs a visible situation that makes the math
+  necessary: a machine that wants apples for a ticket, a bridge with a gap in its deck, a
+  seesaw that must be level to cross. The child never solves math "because the game asks".
+  (concept rule 28)
+- **The situation fits the kind of math.** A counting need (a machine wants N items) suits
+  counting; a missing piece in a row suits patterns; two sides that must be equal suit
+  comparing. Do not reuse the ticket machine for everything: the machine is one example of a
+  situation, not the rule.
+- **The four check questions** (concept rule 28). Before building a task, answer them with the
+  sound turned off:
+  1. What does the child want here (the goal)?
+  2. What visibly stands in the way?
+  3. Why does exactly this math remove the obstacle?
+  4. How does the child see, without words, that it worked?
+  If one answer is missing or needs a sentence of explanation, the situation is not ready.
+- **One problem per scene.** A place has exactly one fixture (its broken part or its need),
+  and the task is played on it. Never put two needs side by side (a machine *and* a broken
+  bridge). (concept rule 28, §4a)
+- **No characters who explain.** No guards, no helpers. The place explains itself. Piko may
+  say the question and may show the next step with a hand, but never the answer.
+  (concept rules 1, 26)
+- **What the child needs lies visibly nearby,** in the same scene (the tree for the apples,
+  the planks next to the bridge). (concept rule 3)
+
+### 1.2 Language and speech
+
+- Spoken only, never text to read. At most 9 words per line, simple words.
+  (concept rules 7, 19)
+- Every line has at least 2 equal variants. (rule 8)
+- Every key exists in German, English and Nepali, each written natively, not translated word
+  for word. (rules 11, 12)
+- No sound words ("Hmm", "Psst"). Lines never overlap. (rules 9, 10)
+- Lines are neutral ("We need five apples."). A place may phrase a line its own way with a
+  key `<place>.<key>`.
+- The things a line is about glow while Piko says it: always pass `point` to `say`.
+  (rule 26)
+- A number is always shown together with its amount, drawn as the very items it is about
+  (two apples, not two dots). (rule 27)
+
+### 1.3 Interaction
+
+- Only tap and drag. Targets are big (hit radius at least 44 px at 1280x720). (rule 18)
+- All dragging goes through the shared drag block (`src/view/drag.js`). Do not write a new
+  drag handler.
+- The child does the task alone. A mistake must be *possible* and is reported to
+  `ctx.onMistake`. A task that cannot be done wrong measures nothing.
+- No "wrong" said aloud, no points, no stars. Success is silent: the place rewards with a
+  sound and an opened way. (rules 5, 6)
+- Every item is counted exactly once. (rule 14)
+
+### 1.4 Help and failing
+
+- The help ladder is: hint without words, then simplify, then demonstrate, then avoid.
+  (rule 13)
+- While another route exists, the child may fail here and take the detour. Help never gives
+  the answer then (`canFail` skips "demonstrate"). Only when no alternative is left does Piko
+  show the solution, so the child always reaches the goal. (concept §8)
+
+### 1.5 Architecture
+
+- **Everything is a swappable component.** Place, fixture, task, region, mission, language,
+  graphics and voice can each be replaced without touching the others. The core (graph,
+  generator, learner model, help ladder) does not change for a new task or place.
+- **Data, not code,** wherever possible: difficulty tables, places, regions, missions and
+  lines are JSON.
+- **Logic is pure.** A task's `logic.js` has no Phaser and no randomness except the `rng` it
+  is given, so it can be tested.
+- **Offline and private.** No network calls at run time. Child data stays on the device.
+- **Free assets only** (CC0 or drawn in code), each listed in `ASSETS.md`.
+- **Code and docs in English.**
+
+---
+
+## 2. Shared building blocks (reuse, do not rewrite)
+
+| Block | Where | What it gives you |
+|-------|-------|-------------------|
+| `PlaceView` | `src/places/PlaceView.js` | Base class of every place: `area()`, `fixture()`, `panel()`, `deck()`, `pikoSpot()`, `exitSpot()`, `exitPath()`, `wait()`, `tween()` |
+| `TaskView` | `src/tasks/TaskView.js` | Base class of every task view: `say(key, { point })`, the help hooks, the report callbacks |
+| Panel | `src/view/panel.js` | The ticket machine: screen, slot, ticket output |
+| Drag block | `src/view/drag.js`, `src/view/drop.js` | `draggable(view, obj, entry, { radius, lift, canDrag, onStart, targets, onDrop })`, `target.circle`, `target.box`, `findTarget` |
+| Highlight | `src/view/highlight.js` | Glow on the things a line is about |
+| Piko's hand | `src/view/draw.js` | `tapHand`, `dragHand`: show the next step, never the answer |
+| Amounts | `src/view/dots.js` (`dotRows`), `draw.js` | Lay out a number as rows of items |
+| Landscape, art | `src/view/landscape.js`, `art.js`, `iso.js` | Ground, river, trees, items |
+| Graph, generator | `src/core/graph.js`, `generator.js` | Builds the mission map and fills it with tasks |
+| Learner model | `src/core/learner.js` | Levels per skill, history |
+| Help ladder | `src/core/help.js` | Help levels, `canFail` |
+| i18n | `src/core/i18n.js` | Lines, variants, recorded audio per key |
+| Registries | `src/core/tasks.js`, `src/core/places.js`, `src/tasks/index.js`, `src/places/index.js` | Where new parts are listed |
+
+If you need something that two parts would share and no block offers it, add a new block
+under `src/view/` (or `src/core/` for logic) instead of copying code between parts.
+
+---
+
+## 3. What each extension implements on its own
+
+### 3.1 New task type
+
+A task type is the math part of a scene. It lives in `src/tasks/<id>/`.
+
+**First, on paper:** the situation. Answer the four check questions (1.1). Decide which
+place and which fixture it is played on. If no existing fixture fits the kind of math, you
+need a new fixture (3.3) or a new place (3.2) first.
+
+**Individual work:**
+
+- `logic.js` exports `{ id, skills, attachTo, fixtures, generate, check, lines, needsSource }`:
+  - `skills`: the skill(s) it trains, from `src/data/skills.json`.
+  - `attachTo`: the graph slots it can be played at (`station`, `bridge`).
+  - `fixtures`: the fixture kinds it is played on (`machine`, `deck`). Every place in
+    `attachTo` must have one of them (a test checks this).
+  - `generate({ difficulty, rng, region })`: plain, serialisable params.
+  - `check(params, given)`: pure.
+  - `lines`: the keys Piko says (`ask`, `other`).
+  - `needsSource`: whether it needs the region's source (tree, bush).
+- `src/data/tasks/<id>.json`: the difficulty table, levels 1 and up. Level 1 must be easy
+  enough for a child who meets the skill for the first time.
+- `view.js`, a subclass of `TaskView`:
+  - sets itself up on the fixture (`ctx.panel` or `ctx.deck`), never draws a second need;
+  - draws only its own props inside `ctx.area`;
+  - `intro()`: Piko says the question with `point`;
+  - `activate()`: makes things tappable or draggable through the drag block;
+  - `help(level)` for levels 1 to 3;
+  - reports `onActivity`, `onMistake`, `onProgress`, `onSolved`; says nothing on success.
+- Language keys in `de.json`, `en.json`, `ne.json`, at least 2 variants each.
+- A skill entry in `src/data/skills.json` (if the skill is new, see 3.6) and a row in `skills.md`.
+- Registration in `src/tasks/index.js`.
+- Tests: list it in `test/rules.test.js`; add logic tests for `generate` and `check`.
+- A row in the table in `src/tasks/README.md`.
+
+### 3.2 New place
+
+A place is the scene around a task: its structure, its one fixture, its reward and its way
+out. It lives in `src/places/<id>/`.
+
+**First, on paper:** what is the place's own reason to exist (a gate that blocks a path, a
+bridge over a river)? Which fixture does it carry? Which task kinds fit that fixture?
+
+**Individual work:**
+
+- `src/data/places/<id>.json`: `id`, `slot` (`station` or `bridge`), `fixture`, `river`
+  (or `null`).
+- `view.js`, a subclass of `PlaceView`:
+  - draws the structure (gate, bridge) and nothing that belongs to a task;
+  - implements its fixture method (`panel()` for a machine, `deck()` for a deck);
+  - `intro`, the silent reward (sound, opened way), `pikoSpot`, `exitPath`, `atExitPoint`.
+- `marker.js`: how the place looks on the map.
+- Registration in `src/core/places.js`, in `PLACE_VIEWS` and `PLACE_MARKERS` in
+  `src/places/index.js`.
+- Tests: list it in `test/rules.test.js` (one fixture, matching tasks exist).
+- A row in the place table in `skills.md`, notes in `src/places/README.md`.
+
+### 3.3 New fixture kind
+
+A fixture is the visible need a task is played on (today: `machine`, `deck`). Add one when a
+new kind of math needs a new kind of situation (for example a scale, a door with a number
+lock, a fence with gaps).
+
+**Individual work:**
+
+- A method on `PlaceView` that returns where and how big it is (like `panel()` or `deck()`),
+  plus a drawing block under `src/view/` if more than one place will use it.
+- The fixture name in the place data and in the `fixtures` of the tasks that use it.
+- A row in concept §4a and in the task/place/situation table of concept rule 28.
+- Tests for the place/task/fixture match.
+
+### 3.4 New region
+
+A region gives the look and the source items (apples in the meadow, berries in the forest).
+
+- `src/data/regions/<id>.json` with its source item and look.
+- Its items drawn in code or as CC0 art, listed in `ASSETS.md`.
+- Item names in all three languages (for lines like "five berries").
+- Listed in the mission template that uses it.
+
+### 3.5 New mission
+
+- A template in `src/data/missions/`: `regions`, `start` and `goal` actors, the `difficulty`
+  offsets per role (`station`, `stretch`, `easy`) and `startByAge` (round size by age).
+- The generator does the rest (route sizes, short stretch route, easy detour). Do not place
+  tasks by hand.
+- Run the generator tests: the detour must keep more tasks than the short route.
+
+### 3.6 New skill
+
+- An entry in `src/data/skills.json`: `maxLevel`, `nameKey` (its name in the parent area, in all
+  three languages), `fromAge`, `needs` (prerequisite skills).
+- A section in `skills.md`: what the child learns, levels, which situation trains it.
+- At least one task type that trains it (3.1).
+
+### 3.7 New language
+
+- `src/data/lang/<code>.json` with every key of `de.json`, written natively by someone who
+  speaks it, at least 2 variants per line, at most 9 words.
+- Listed in `src/data/lang/index.js`.
+- Optional recorded audio per key (see `src/core/i18n.js`).
+
+---
+
+## 4. Checklist before a pull request
+
+- [ ] The four check questions are answered, with the sound off.
+- [ ] One problem per scene: the place shows one fixture, the task is played on it.
+- [ ] No new characters; Piko's hand shows the next step, not the answer.
+- [ ] A mistake is possible and reported.
+- [ ] Lines: 3 languages, at least 2 variants, at most 9 words, `point` passed.
+- [ ] Numbers shown with their amount, as the real items.
+- [ ] `npx vitest run` passes.
+- [ ] `node e2e/play.mjs` passes against `vite preview`.
+- [ ] Screenshots of the new scene at every difficulty level look right.
+- [ ] New assets are listed in `ASSETS.md`; no network calls at run time.
+- [ ] Docs updated: the README of the folder, `skills.md`, and concept.md if a rule changed.

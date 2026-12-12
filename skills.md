@@ -29,8 +29,8 @@ this document is the plan for that file and for the task types still to be built
 
 | Place | In the repo | What it asks for |
 | --- | --- | --- |
-| **Gate (station)** | `station` | A ticket machine wants things: bring, give, fill or split, sets and numbers. A source (tree, bush) is beside it. |
-| **Bridge (obstacle)** | `bridge` | Put the missing pieces back: patterns, sequences, shapes, sizes. |
+| **Gate (station)** | `station` | Sets and numbers: bring, give, fill or split. Each kind of task needs its own situation that makes the purpose clear (concept.md, rule 28): bringing an amount has the ticket machine; sorting, one-to-one or ordinal need their own (a shape box, chicks that each want one corn, a row of doors). A source (tree, bush) is beside it. |
+| **Bridge (obstacle)** | `bridge` | Put the missing pieces back: patterns, sequences, shapes, sizes. The missing deck is the situation; the task's pieces are the deck. No machine, no ticket. |
 | **Signpost (crossing)** | `signpost` (new) | One short choice that repairs the sign: digits, comparing, positions. |
 | **Route choice (map)** | the graph itself | Choosing between short and long ways. Observed, never a task. |
 
