@@ -7,7 +7,7 @@ Every task needs a visible reason, and the place provides it (concept.md, rule 2
 obstacle is the task** (rule 29): every place has exactly one **obstacle** that blocks the way
 and shows what it needs; the child puts the pieces straight in, and solved, it becomes the way.
 A **node is a black box**, like a little village: things to play with or look at (a slide, an
-ice-cream van) and obstacles (the math tasks), with a barrier as its way out, which opens
+ice-cream van) and 0 to n obstacles (the math tasks), with a barrier as its way out, which opens
 once every obstacle inside is cleared; on the map it shows only the barrier. So far: the hungry
 bear sitting in front of the station's barrier (`animal`), the bridge's missing deck (`deck`). The task (src/tasks) is only the math and
 is played on that obstacle, so a scene shows one problem, and solving it is what opens the way. A

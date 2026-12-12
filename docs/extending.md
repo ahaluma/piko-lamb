@@ -24,8 +24,9 @@ At every node and every edge the child solves a task, and only then may they go 
 section 3 and rule 29).
 
 **A node is a black box, like a little village:** it can hold things to play with or look at
-(a slide, an ice-cream van) and **obstacles**, which are the math tasks, with a **barrier** as
-its way out. The
+(a slide, an ice-cream van) and **0 to n obstacles**, which are the math tasks, with a
+**barrier** as its way out. A node may be crossed once all its obstacles are cleared; a node
+with none can be crossed right away and needs no barrier. The
 barrier is no task; it opens once every obstacle inside is cleared, and the child and Piko walk
 through it, between its posts. On the map a node shows only its barrier, closed or open. An
 **edge** (a bridge) is one obstacle. So far a station holds one obstacle (the bear); several per

@@ -49,7 +49,7 @@ Piko is also the child's friend and helper, but only when help is needed (after 
 
 The core idea: at every node and every edge the child solves a task, and only then may they go on.
 
-**A node is a black box, like a little village.** How the child gets out of it can become as complex as needed. Inside a node there can be all kinds of things: a slide here, an ice-cream van there, and a gate with a bear in front of it. Some of them are just there to play with or look at; the **obstacles** among them are the math tasks. A node's way out is its **barrier** (closed or open). The barrier is not a task of its own; it is only the node's door, and it opens once every obstacle inside is cleared. Then the child and Piko visibly walk *through* it. On the map a node shows only its barrier, closed or open: what is inside appears in the scene view. So far a station holds one obstacle, the hungry bear on the path in front of the barrier; several obstacles per node (one after another, or side by side) are the next step. An **edge** (a bridge) is a single obstacle: the broken deck.
+**A node is a black box, like a little village.** How the child gets out of it can become as complex as needed. Inside a node there can be all kinds of things: a slide here, an ice-cream van there, and a gate with a bear in front of it. Some of them are just there to play with or look at; the **obstacles** among them are the math tasks. A node holds **0 to n obstacles**, and the child may cross it once all of them are cleared. Its way out is its **barrier** (closed or open). The barrier is not a task of its own; it is only the node's door, and it opens once every obstacle inside is cleared. A node with no obstacle (a plain place on the path) can be crossed right away and needs no barrier. Then the child and Piko visibly walk *through* it. On the map a node shows only its barrier, closed or open: what is inside appears in the scene view. So far a station holds one obstacle, the hungry bear on the path in front of the barrier; several obstacles per node (one after another, or side by side) are the next step. An **edge** (a bridge) is a single obstacle: the broken deck.
 
 **An obstacle is the task.** Before, the bear had a basket the child had to fill at a tree further away and carry back, which took walking back and forth and sentences. The bridge already worked better: the hole in the bridge is the task, and solving it mends the way. So every obstacle follows one pattern (rule 29):
 
@@ -417,8 +417,9 @@ names start with the rule number); the other rules are checked by playing.
 
 29. **A node is a black box; an obstacle is the task** (why and how: section 3, "A node is a
     black box; an obstacle is the task"). A node is like a little village: it can hold things to
-    play with or look at (a slide, an ice-cream van) and obstacles, which are the math tasks; its
-    way out is a barrier; the barrier is no task, it opens once every obstacle inside is cleared, and the
+    play with or look at (a slide, an ice-cream van) and 0 to n obstacles, which are the math
+    tasks; it may be crossed once all of them are cleared (with none, right away); its way out is
+    a barrier; the barrier is no task, it opens once every obstacle inside is cleared, and the
     child and Piko walk through it, between its posts. On the map a node shows only its barrier.
     An edge is one obstacle. Every obstacle visibly blocks the way and shows by itself what it
     needs; the material lies right beside it, and the child puts it straight in, with no carrier
