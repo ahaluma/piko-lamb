@@ -1,5 +1,6 @@
 /**
- * Gate, map marker: the ticket machine, then the closed gate (nobody stands there).
+ * Gate, map marker: only the gate, closed or open. The ticket machine is the scene's fixture
+ * and appears only in the scene view (a map marker shows the place, never its task).
  * at = { node, pos(id) }. Returns { open(animate) }: the bar swings up.
  */
 export function gateMarker(scene, { node, pos }) {
@@ -15,13 +16,6 @@ export function gateMarker(scene, { node, pos }) {
   bar.fillStyle(0xffffff, 1);
   for (let i = 0; i < 3; i++) bar.fillRect(12 + i * 24, -6, 9, 12);
   c.add([g, bar]);
-  const m = scene.add.graphics({ x: p.x - 70, y: p.y + 4 }).setDepth(p.y + 4);
-  m.fillStyle(0x1e88e5, 1);
-  m.fillRoundedRect(-17, -62, 34, 62, 6);
-  m.fillStyle(0xffffff, 1);
-  m.fillRoundedRect(-12, -55, 24, 18, 4);
-  m.fillStyle(0x66bb6a, 1);
-  m.fillCircle(0, -24, 6);
   return {
     open: (animate = true) => {
       if (animate) scene.tweens.add({ targets: bar, angle: -80, duration: 600, ease: 'Back.easeOut' });

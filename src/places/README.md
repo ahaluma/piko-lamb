@@ -17,8 +17,9 @@ A place template is
   (`machine` or `deck`) and `river`
   (see `src/core/places.js`), and
 - a map marker in `src/places/<id>/marker.js`: `(scene, { node | edge, pos(id), onTap }) =>
-  { open(animate) }`. It draws the place on the map, whatever the task, and opens it once the
-  task is solved, and
+  { open(animate) }`. It draws only the place's structure on the map, closed or open (a gate, a
+  bridge), whatever the task, and opens it once the task is solved. The fixture (the ticket
+  machine, the missing deck) is not drawn on the map: it appears only in the scene view, and
 - a scene view in `src/places/<id>/view.js`, a subclass of `PlaceView` (see `PlaceView.js`). It
   draws the structure and implements `area`, `fixture`, `panel` (its machine, or `null`), `deck`
   (`{ x0, x1, y }` of the missing deck, or `null`), `pikoSpot`, `intro` (the place draws attention to
