@@ -328,17 +328,35 @@ names start with the rule number); the other rules are checked by playing.
 
 **Reason for the action** (an abstract rule for every node and edge, now and later)
 
-28. **Every task has a visible reason, and the place provides it.** A child does an action only
-    because the situation shows that it is needed. So every place template brings one picture
-    of a need (its fixture), and the task is the action that meets exactly that need; solving it
-    is what opens the way. The reason is part of the place, not of the task, and it differs
-    from place to place: at the gate the ticket machine wants something before the gate opens,
-    at a bridge the deck over the river is missing, a later place might be a locked door, a
-    hungry animal or an empty garden bed. The gate's machine and ticket are only one example of
-    this rule, not a pattern to copy: a bridge has no machine and no ticket, and a new place
-    invents its own reason. A scene never shows a need that the task does not meet, and never
-    two needs. *(Test: every place names one fixture, every task is only put where its fixture
-    is, and the scene builds exactly one place and one task; see rule 1.)*
+28. **Math is solved for a purpose: every task has a situation that needs it.** The child never
+    solves math because a game asks for math. The scene creates a situation that can only be
+    resolved with the math, and that situation is at the same time the explanation: a visual
+    hint that says *what* to do and *why*, with as few words as possible. Piko's one short line
+    only names it ("The ticket costs five apples."). The place provides the situation (its
+    fixture), and the task is the action that meets exactly that need; solving it is what opens
+    the way.
+    - **The situation must fit the kind of math.** The gate's ticket machine is the situation
+      for *bringing an amount*: it shows the price as dots or a digit, takes the things one by
+      one and gives out the ticket. It is only one example of the rule, not a pattern to copy. A
+      different kind of task needs a different situation, also at the same kind of node: sorting
+      might need a box with shape holes, one-to-one a row of chicks that each want one corn,
+      ordinal a row of doors. A bridge has no machine and no ticket: there the missing deck is
+      the situation, and the pattern planks or the seesaw are the deck.
+    - **Check for every new task and every new place**, with the sound off: (1) Is it clear what
+      blocks the way? (2) Does a picture show what is wanted (dots, a digit, a shape, a gap)?
+      (3) Does solving it visibly lift the block, by itself (the machine gives the ticket, the
+      bridge holds)? (4) Is the situation one the child knows from life? If an answer is no,
+      the task needs its own situation before it is built.
+    - A scene never shows a need that the task does not meet, and never two needs.
+    *(Test: every place names one fixture, every task is only put where its fixture is, the
+    bridge has no machine or ticket, and the scene builds exactly one place and one task; see
+    rule 1. The four questions are checked by playing.)*
+
+    | Task | Place | Situation (what blocks, what is wanted, what lifts it) |
+    | --- | --- | --- |
+    | count, complete, digit and amount | gate | the gate is closed; the ticket machine shows the price as dots or a digit; it gives out the ticket at the last item |
+    | pattern row, number row | bridge | the deck over the river is missing; the planks lie with gaps; the last right plank makes the bridge whole |
+    | seesaw | bridge | the seesaw is the bridge and hangs crooked; the basket over there shows what is wanted; level, it can be walked over |
 
 ## 11. Extensibility (required by design)
 
