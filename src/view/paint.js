@@ -52,8 +52,10 @@ function triangleRoof(g, x, y, half, height, color) {
   g.fillRoundedRect(x - half - 4, y - 6, half * 2 + 8, 10, 5);
 }
 
-/** Points along a cubic curve. */
-export function curve(p0, p1, p2, p3, n = 28) {
+/** Points along a cubic curve. The four points may be [x, y] or { x, y }. */
+export function curve(...four) {
+  const n = typeof four[4] === 'number' ? four[4] : 28;
+  const [p0, p1, p2, p3] = four.slice(0, 4).map((p) => (Array.isArray(p) ? p : [p.x, p.y]));
   return Array.from({ length: n + 1 }, (_, i) => {
     const t = i / n;
     const u = 1 - t;
