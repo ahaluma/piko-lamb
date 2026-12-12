@@ -328,6 +328,16 @@ names start with the rule number); the other rules are checked by playing.
 - **Multiple languages:** German, English and Nepali so far. All texts and voice recordings live in language files.
 - **Data, not code:** missions, tasks and skills are described as data, not hard-coded.
 
+### Planned: split a complex task into a sub-network (not built yet)
+
+Later, a complex task on the short route can be broken into smaller sub-tasks, and the detour around it becomes an equal **sub-network** made of those sub-tasks instead of unrelated easy tasks.
+
+- **Example:** the short route asks for "make 7 from 4 and 3" in one step at a bridge. The sub-network around it asks for the parts one after another: count 4, count 3, then put them together. Solved together, the sub-tasks train the same skill as the complex task.
+- **Equal, not easier in content:** the sub-network leads to the same goal and covers the same skill. It costs more tasks (rule 15 still holds: more places, more tasks), but each one is a smaller step the child can manage.
+- **Data:** a task type can declare how it splits (`split(params)` returning a list of sub-tasks with their own task types and params). The generator then builds a sub-network from that list in place of the plain detour of a choice, so places, tasks and the graph stay swappable parts.
+- **Learning:** solving the sub-network counts for the sub-skills and, at a lower weight, for the complex skill, so the child can try the complex task next time.
+- **Help:** the same rule applies. While the other route is open, Piko does not give the answer away on either route.
+
 ## 12. Plan
 
 1. Learner model, skills, catalog of task patterns, and generator rules.
