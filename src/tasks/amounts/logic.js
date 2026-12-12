@@ -7,22 +7,22 @@ import { arrange } from '../../core/amounts.js';
  * The amount tasks of the automatic door. The door is the obstacle (src/obstacles/door); a task
  * only says what the display shows and how the machine starts:
  *
- * - match-amount:    the display shows balls; throw in as many.
- * - match-numeral:   the display shows a digit; on the lowest level the amount is under it,
- *                    later the amount only appears when the answer is compared.
- * - complete-amount: like match-amount, but some balls are already in the machine.
+ * - match-amount:    throw in as many balls as the display shows.
+ * - match-numeral:   the same with bigger numbers sooner: the digit leads, the amount confirms.
+ * - complete-amount: some balls are already in the machine; throw in the rest.
  *
- * params: { target, already, basket, tube, display: { numeral, amount, layout, spots } }
+ * The display always shows the digit together with its amount as balls.
+ *
+ * params: { target, already, basket, tube, display: { layout, spots } }
  *   target:  how many balls the machine must hold
  *   already: how many it holds at the start (and again after a wrong answer)
  *   basket:  how many lie in the basket; always more than needed, so too many is possible
- *   tube:    'glass' (the balls inside are seen) or 'covered' (the child keeps count)
- *   display: numeral - a digit is shown; amount - 'shown' or 'after' (only when compared);
- *            spots - where the balls of the amount sit (see core/amounts.js)
+ *   tube:    'glass' (the balls inside are seen) or 'covered' (only the counter's lamps show them)
+ *   display: spots - where the balls of the amount sit (see core/amounts.js)
  *
  * `eased` (the child struggled, see core/learner.js) takes the lower half of the level's numbers.
  */
-function amountTask({ id, skill, levels, numeral = false }) {
+function amountTask({ id, skill, levels }) {
   return {
     id,
     skills: [skill],
@@ -37,12 +37,12 @@ function amountTask({ id, skill, levels, numeral = false }) {
         already,
         basket: target - already + lvl.spare,
         tube: lvl.tube,
-        display: { numeral, amount: lvl.amount ?? 'shown', layout: lvl.layout, spots: arrange(target, lvl.layout, rng) },
+        display: { layout: lvl.layout, spots: arrange(target, lvl.layout, rng) },
       };
     },
   };
 }
 
 export const matchAmount = amountTask({ id: 'match-amount', skill: 'count', levels: matchAmountLevels.levels });
-export const matchNumeral = amountTask({ id: 'match-numeral', skill: 'numeral-set', levels: matchNumeralLevels.levels, numeral: true });
+export const matchNumeral = amountTask({ id: 'match-numeral', skill: 'numeral-set', levels: matchNumeralLevels.levels });
 export const completeAmount = amountTask({ id: 'complete-amount', skill: 'complete', levels: completeAmountLevels.levels });

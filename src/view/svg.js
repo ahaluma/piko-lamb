@@ -6,11 +6,12 @@
 /** Colour runs that several pictures share. Put `${DEFS}` inside the <svg>. */
 export const DEFS = `<defs>
 <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d99a5b"/><stop offset="1" stop-color="#b9783f"/></linearGradient>
-<radialGradient id="ball" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffd76a"/><stop offset=".55" stop-color="#ffab1f"/><stop offset="1" stop-color="#e8830a"/></radialGradient>
-<linearGradient id="mach" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fd0c0"/><stop offset="1" stop-color="#1f9c94"/></linearGradient>
+<radialGradient id="ball" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#9fd2ff"/><stop offset=".55" stop-color="#2f8fe6"/><stop offset="1" stop-color="#1c5fb0"/></radialGradient>
+<linearGradient id="mach" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a98bf0"/><stop offset="1" stop-color="#6f4fc9"/></linearGradient>
 <linearGradient id="doorfill" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff8f5e"/><stop offset="1" stop-color="#ef5a3a"/></linearGradient>
 <radialGradient id="btn" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#ff7a70"/><stop offset="1" stop-color="#d92d2d"/></radialGradient>
 <linearGradient id="glass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#9adfee" stop-opacity=".25"/></linearGradient>
+<radialGradient id="lamp" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fffbd0"/><stop offset="1" stop-color="#ffc21a"/></radialGradient>
 </defs>`;
 
 export function svg(width, height, body, viewBox = `0 0 ${width} ${height}`) {

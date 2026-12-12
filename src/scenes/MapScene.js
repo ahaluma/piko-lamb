@@ -11,6 +11,7 @@ import * as paint from '../view/paint.js';
 import { shirtColor } from '../view/face.js';
 import { makeTextures, FINE } from '../view/svg.js';
 import { planksTextures } from '../view/planksart.js';
+import { seesawTextures } from '../view/seesawart.js';
 import { doorTextures } from '../view/doorart.js';
 import { slideTextures } from '../view/slideart.js';
 
@@ -27,6 +28,7 @@ const TAP = 96; // tap radius of a place, in world pixels
 const CLOSE_UPS = {
   door: { scene: 'Door', pictures: () => ({}) },
   planks: { scene: 'Planks', pictures: (task) => planksTextures(task.params) },
+  seesaw: { scene: 'Seesaw', pictures: (task) => seesawTextures(task.params) },
 };
 
 /**
@@ -53,7 +55,6 @@ export class MapScene extends Phaser.Scene {
     this.byId = Object.fromEntries(this.mission.nodes.map((n) => [n.id, n]));
     this.markers = {}; // task id -> the thing on the map that shows open or closed
     this.signs = []; // glow and hand of the greeting
-    this.standIns = new Set(); // results of obstacles that opened by themselves: not for the learner model
     this.drawWorld();
     this.placeFigures();
     this.fitCamera();
@@ -274,29 +275,10 @@ export class MapScene extends Phaser.Scene {
     else this.goHomeIfFree();
   }
 
-  /**
-   * The child stands in front of a closed obstacle: its close-up opens. A village has the
-   * automatic door, a bridge its planks. The seesaw gets its close-up next; until then it
-   * levels itself after a moment, and nothing about it is recorded for the child.
-   */
+  /** The child stands in front of a closed obstacle: its close-up opens. */
   atObstacle() {
-    const { obstacle, task, to } = this.round.active;
-    const closeUp = CLOSE_UPS[obstacle.kind];
-    if (closeUp) return this.openCloseUp(closeUp, obstacle, task);
-    director.play([
-      this.wait(700),
-      () => {
-        this.standIns.add(this.round.solve());
-        this.markers[task.id].open(true);
-        sfx.chime();
-      },
-      this.wait(500),
-      this.walk(routePoints(this.mission, [this.round.at, to]), WALK),
-      () => {
-        this.round.rewarded();
-        this.goHomeIfFree();
-      },
-    ]);
+    const { obstacle, task } = this.round.active;
+    this.openCloseUp(CLOSE_UPS[obstacle.kind], obstacle, task);
   }
 
   /** The map sleeps while the close-up of the obstacle plays, and wakes with the way open. */
@@ -346,7 +328,7 @@ export class MapScene extends Phaser.Scene {
 
   atHome() {
     this.round.arriveHome();
-    app.finishRound(this.round.results.filter((r) => !this.standIns.has(r)));
+    app.finishRound(this.round.results);
     sfx.fanfare();
     for (const [i, who] of [this.piko, this.mum, this.dad, this.child].entries()) this.time.delayedCall(i * 120, () => this.hop(who, 3)());
     director.play([this.wait(900), ...END_LINES.map((key) => this.say(key)), () => this.afterRound()]);

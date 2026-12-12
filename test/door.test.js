@@ -124,19 +124,17 @@ describe('the amount tasks', () => {
     everyTask((p) => expect(p.display.spots).toHaveLength(p.target));
   });
 
-  it('counting: no digit, the amount is always shown', () => {
-    for (let level = 1; level <= 5; level++) {
-      const p = matchAmount.generate({ difficulty: level, rng: createRng(level) });
-      expect(p.display).toMatchObject({ numeral: false, amount: 'shown' });
-      expect(p.already).toBe(0);
-    }
+  it('counting: the machine starts empty', () => {
+    for (let level = 1; level <= 5; level++) expect(matchAmount.generate({ difficulty: level, rng: createRng(level) }).already).toBe(0);
   });
 
-  it('digit and amount: the lowest level shows the amount under the digit, later it comes with the comparison', () => {
-    const at = (level) => matchNumeral.generate({ difficulty: level, rng: createRng(3) }).display;
-    expect(at(1)).toMatchObject({ numeral: true, amount: 'shown' });
-    expect(at(2)).toMatchObject({ numeral: true, amount: 'after' });
-    expect(at(3)).toMatchObject({ numeral: true, amount: 'after' });
+  it('digit and amount always come together: no task hides the amount or the digit', () => {
+    everyTask((p) => {
+      expect(p.display).not.toHaveProperty('amount');
+      expect(p.display).not.toHaveProperty('numeral');
+      expect(p.display.spots).toHaveLength(p.target);
+    });
+    expect(matchNumeral.generate({ difficulty: 3, rng: createRng(3) }).display.layout).toBe('fives');
   });
 
   it('completing: some balls are inside, at least one is missing, and the tube is glass so they are seen', () => {

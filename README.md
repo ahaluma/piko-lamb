@@ -14,19 +14,19 @@ in a pull request.
 | 2 | Map and round: draw the network, walk, start, way home, end | done |
 | 3 | Village with the automatic door and the slide | done |
 | 4 | Help and Piko: hand, Piko's try, emergency solution, detour | done |
-| 5 | Bridges: planks (pattern, number row) and seesaw | planks done, seesaw next |
+| 5 | Bridges: planks (pattern, number row) and seesaw | done |
 | 6 | Landing page and parent area in the new look | |
 | 7 | Ice-cream truck and backpack | |
 | 8 | More bridges: shapes, stairs, building plan, balls | |
 | 9 | Concept, skill map and guide rewritten | |
 
 A round can be played: the child walks on the map, solves the automatic door of every village
-(match an amount, match a digit, complete an amount) and mends the plank bridges (continue a
-pattern, find the missing number), slides down and comes home. What it did there goes into the
-learner model. A seesaw bridge still levels itself when the child stands in front of it, and
-nothing is recorded about it. After a pause or a mistake Piko helps, one level at a time: his
-hand shows the steps, he has a try himself, and at the end the right answer comes by itself, or
-he offers another way where there is one.
+(throw in as many balls as the display shows, or complete an amount; a counter of lamps shows
+what is in the machine), mends the plank bridges (continue a
+pattern, find the missing number) and levels the seesaw bridges (as many on both sides), slides
+down and comes home. What it did there goes into the learner model. After a pause or a mistake
+Piko helps, one level at a time: his hand shows the steps, he has a try himself, and at the end
+the right answer comes by itself, or he offers another way where there is one.
 [concept.md](concept.md), [skills.md](skills.md) and [docs/extending.md](docs/extending.md) still
 describe the first version; they are rewritten in step 9.
 

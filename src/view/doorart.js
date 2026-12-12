@@ -7,20 +7,24 @@ import { svg } from './svg.js';
  */
 const ball = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#ball)"/><circle cx="${cx - r * 0.3}" cy="${cy - r * 0.35}" r="${r * 0.26}" fill="#fff" opacity=".8"/>`;
 
-/** The machine: body, display, tube, the seat of the button and the flap. 270 x 410; the body starts at 10, 60. */
+/**
+ * The machine: body, display, the dark panel of the counter, tube, the seat of the button and the
+ * flap. 270 x 410; the body starts at 10, 60. Violet, so it stands out from the green meadow.
+ */
 function machine() {
   return svg(
     270,
     410,
     '<rect x="10" y="60" width="250" height="342" rx="36" fill="url(#mach)"/>' +
-      '<rect x="10" y="60" width="250" height="342" rx="36" fill="none" stroke="#17857d" stroke-width="6"/>' +
+      '<rect x="10" y="60" width="250" height="342" rx="36" fill="none" stroke="#54379f" stroke-width="6"/>' +
       '<rect x="24" y="74" width="26" height="314" rx="13" fill="#fff" opacity=".16"/>' +
-      '<rect x="36" y="392" width="50" height="18" rx="8" fill="#17857d"/><rect x="184" y="392" width="50" height="18" rx="8" fill="#17857d"/>' +
-      '<rect x="128" y="34" width="14" height="30" rx="6" fill="#17857d"/><circle cx="135" cy="28" r="15" fill="#ffd84d"/><circle cx="130" cy="23" r="4" fill="#fff" opacity=".8"/>' +
-      '<rect x="30" y="78" width="210" height="130" rx="22" fill="#12343b"/><rect x="38" y="86" width="194" height="114" rx="16" fill="#fffbe8"/>' +
-      '<rect x="33" y="233" width="68" height="162" rx="28" fill="#0f2c33"/><rect x="38" y="238" width="58" height="152" rx="24" fill="#e9fbff"/>' +
-      '<circle cx="180" cy="286" r="46" fill="#12343b"/><circle cx="180" cy="280" r="46" fill="#e9eef0"/>' +
-      '<rect x="140" y="343" width="72" height="44" rx="12" fill="#12343b"/><rect x="146" y="349" width="60" height="32" rx="8" fill="#17857d"/><path d="M154 365 h44" stroke="#12343b" stroke-width="5" stroke-linecap="round"/>',
+      '<rect x="36" y="392" width="50" height="18" rx="8" fill="#54379f"/><rect x="184" y="392" width="50" height="18" rx="8" fill="#54379f"/>' +
+      '<rect x="128" y="34" width="14" height="30" rx="6" fill="#54379f"/><circle cx="135" cy="28" r="15" fill="#ffd84d"/><circle cx="130" cy="23" r="4" fill="#fff" opacity=".8"/>' +
+      '<rect x="46" y="76" width="178" height="96" rx="20" fill="#12343b"/><rect x="53" y="83" width="164" height="82" rx="14" fill="#fffbe8"/>' +
+      '<rect x="33" y="238" width="68" height="158" rx="28" fill="#0f2c33"/><rect x="38" y="243" width="58" height="148" rx="24" fill="#e9fbff"/>' +
+      '<rect x="128" y="188" width="112" height="72" rx="14" fill="#12343b"/>' +
+      '<circle cx="184" cy="318" r="42" fill="#12343b"/><circle cx="184" cy="312" r="42" fill="#e9eef0"/>' +
+      '<rect x="150" y="364" width="68" height="28" rx="10" fill="#12343b"/><rect x="155" y="369" width="58" height="18" rx="6" fill="#54379f"/><path d="M163 378 h42" stroke="#12343b" stroke-width="4" stroke-linecap="round"/>',
   );
 }
 
@@ -28,14 +32,17 @@ const pictures = {
   'door-ball': () => svg(48, 48, ball(24, 24, 22)),
   'door-machine': machine,
   // Lies over the balls in the tube: the shine of the glass.
-  'door-tube-glass': () => svg(58, 152, '<rect width="58" height="152" rx="24" fill="url(#glass)"/>'),
+  'door-tube-glass': () => svg(58, 148, '<rect width="58" height="148" rx="24" fill="url(#glass)"/>'),
+  // A lamp of the counter: one goes on for every ball in the machine.
+  'door-count-off': () => svg(28, 28, '<circle cx="14" cy="14" r="7.5" fill="#3d5a63"/>'),
+  'door-count-on': () => svg(28, 28, '<circle cx="14" cy="14" r="12" fill="#ffe476" opacity=".35"/><circle cx="14" cy="14" r="7.5" fill="url(#lamp)"/>'),
   // Closes the tube on the higher levels: nothing inside can be seen.
   'door-tube-cover': () =>
     svg(
       68,
-      162,
-      '<rect width="68" height="162" rx="28" fill="#0f2c33"/><rect x="5" y="5" width="58" height="152" rx="24" fill="#17857d"/><rect x="12" y="14" width="10" height="134" rx="5" fill="#fff" opacity=".14"/>' +
-        [28, 81, 134].map((y) => `<circle cx="34" cy="${y}" r="5" fill="#0f2c33" opacity=".45"/>`).join(''),
+      158,
+      '<rect width="68" height="158" rx="28" fill="#0f2c33"/><rect x="5" y="5" width="58" height="148" rx="24" fill="#54379f"/><rect x="12" y="14" width="10" height="130" rx="5" fill="#fff" opacity=".14"/>' +
+        [28, 79, 130].map((y) => `<circle cx="34" cy="${y}" r="5" fill="#0f2c33" opacity=".45"/>`).join(''),
     ),
   // The slot: a yellow funnel; its mouth is at 60, 16.
   'door-funnel': () =>

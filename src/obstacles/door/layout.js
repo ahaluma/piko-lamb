@@ -3,7 +3,7 @@ import { extent } from '../../core/amounts.js';
 /**
  * Where everything of the automatic door is in the close-up, without pictures. The stage is
  * 1280 x 720 with the ground at y = 645; from left to right: Piko and the child, the basket,
- * the machine (display, slot with the tube under it, button), the door, and the slide behind it.
+ * the machine (display, counter, slot with the tube under it, button), the door, and the slide behind it.
  */
 export { STAGE } from '../stage.js';
 import { STAGE } from '../stage.js';
@@ -13,11 +13,12 @@ export const AT = {
   child: { x: 222, y: 648 },
   basket: { x: 400, rim: 539 },
   machine: { x: 520, y: 300, width: 250, height: 342 },
-  display: { x: 548, y: 326, width: 194, height: 114 },
-  tube: { x: 548, y: 478, width: 58, height: 152 },
-  slot: { x: 577, y: 462, reach: 92 }, // `reach`: how near a ball must be let go
-  button: { x: 690, y: 520, r: 44 },
-  flap: { x: 686, y: 605 },
+  display: { x: 563, y: 323, width: 164, height: 82 },
+  tube: { x: 548, y: 483, width: 58, height: 148 },
+  counter: { x: 656, y: 448, step: { x: 19, y: 21 }, perRow: 5 }, // the first lamp, and how far the lamps are apart
+  slot: { x: 577, y: 462, reach: 125 }, // `reach`: how near a ball must be let go
+  button: { x: 694, y: 552, r: 44 },
+  flap: { x: 694, y: 618 },
   door: { x: 860, top: 436, width: 120 },
   lamp: { x: 860, y: 408 },
   sign: { x: 860, y: 352 },
@@ -44,35 +45,41 @@ export function basketSpots() {
 export function tubeSpots(room) {
   const t = AT.tube;
   const cx = t.x + t.width / 2;
-  const floor = t.y + t.height - 5;
+  const floor = t.y + t.height - 4;
   if (room <= 4) return { r: 17, spots: Array.from({ length: 4 }, (_, i) => ({ x: cx, y: floor - 17 - i * 35 })) };
-  if (room <= 8) return { r: 13, spots: Array.from({ length: 8 }, (_, i) => ({ x: cx + (i % 2 ? 9 : -9), y: floor - 13 - i * 17 })) };
-  return { r: 10.5, spots: Array.from({ length: 14 }, (_, i) => ({ x: cx + (i % 2 ? 11.5 : -11.5), y: floor - 10.5 - Math.floor(i / 2) * 21 })) };
+  if (room <= 8) return { r: 13, spots: Array.from({ length: 8 }, (_, i) => ({ x: cx + (i % 2 ? 9 : -9), y: floor - 13 - i * 16.5 })) };
+  return { r: 10.5, spots: Array.from({ length: 14 }, (_, i) => ({ x: cx + (i % 2 ? 11.5 : -11.5), y: floor - 10.5 - Math.floor(i / 2) * 20.5 })) };
 }
 export const TUBE_ROOM = 14;
 
 /**
- * What the display shows for a task: { digit, balls, hidden }.
- *   digit:  null, or { x, y, size, text } - the numeral, on the left
+ * The lamps of the counter: one goes on for every ball in the machine. They stand in rows of
+ * five, ten of them; a machine that can hold more (`room`) has a third row. Returns [{ x, y }].
+ */
+export function counterSpots(room = 10) {
+  const c = AT.counter;
+  const n = Math.max(10, Math.ceil(room / c.perRow) * c.perRow);
+  return Array.from({ length: n }, (_, i) => ({ x: c.x + (i % c.perRow) * c.step.x, y: c.y + Math.floor(i / c.perRow) * c.step.y }));
+}
+
+/**
+ * What the display shows for a task: { digit, balls }. The digit and its amount always stand
+ * together: a digit never stands alone.
+ *   digit:  { x, y, size, text } - the numeral, on the left
  *   balls:  the amount as [{ x, y, r }], in the order of the task's spots
- *   hidden: the amount is not shown until the answer is compared (display.amount === 'after');
- *           then the digit stands alone in the middle and moves aside for the comparison
  */
 export function displayLayout(params) {
   const d = AT.display;
-  const pad = 8;
-  const { numeral, amount, spots } = params.display;
-  const digitWidth = numeral ? (params.target >= 10 ? 74 : 54) : 0;
+  const pad = 5;
+  const digitWidth = params.target >= 10 ? 56 : 42;
   const box = { x: d.x + pad + digitWidth, y: d.y + pad, width: d.width - 2 * pad - digitWidth, height: d.height - 2 * pad };
-  const ext = extent(spots);
-  const size = Math.min(40, box.width / (2 * ext.x + 1), box.height / (2 * ext.y + 1));
+  const ext = extent(params.display.spots);
+  const size = Math.min(26, box.width / (2 * ext.x + 1), box.height / (2 * ext.y + 1));
   const cx = box.x + box.width / 2;
   const cy = box.y + box.height / 2;
-  const hidden = numeral && amount === 'after';
   return {
-    digit: numeral ? { text: String(params.target), size: 84, x: d.x + pad + digitWidth / 2, y: d.y + d.height / 2, alone: { x: d.x + d.width / 2, y: d.y + d.height / 2 } } : null,
-    balls: spots.map((s) => ({ x: cx + s.x * size, y: cy + s.y * size, r: (size / 2) * 0.92 })),
-    hidden,
+    digit: { text: String(params.target), size: 60, x: d.x + pad + digitWidth / 2, y: d.y + d.height / 2 },
+    balls: params.display.spots.map((s) => ({ x: cx + s.x * size, y: cy + s.y * size, r: size * 0.48 })),
   };
 }
 
