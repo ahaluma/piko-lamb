@@ -20,7 +20,7 @@ export const AT = {
   door: { x: 860, top: 436, width: 120 },
   lamp: { x: 860, y: 408 },
   sign: { x: 860, y: 352 },
-  slide: { x: 900, y: 273 }, // where the slide's cell starts (its ground line meets the stage's)
+  slide: { x: 884, y: 273 }, // where the slide's cell starts (its ground line meets the stage's)
 };
 
 /** The basket holds its balls in rows of 5, 4, 3 and 2: 14 at most. */

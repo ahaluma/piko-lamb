@@ -150,5 +150,10 @@
     "Let me try!",
     "My turn to try!",
     "I'll have a go!"
+  ],
+  "piko.otherWay": [
+    "Let's go another way!",
+    "Come on, we'll go around!",
+    "There is another way!"
   ]
 }

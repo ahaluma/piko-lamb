@@ -168,3 +168,23 @@ describe('the amount tasks', () => {
     everyTask((p) => expect(p.target).toBeLessThanOrEqual(10));
   });
 });
+
+describe('before Piko helps, the machine is emptied', () => {
+  it('gives back what the child threw in, without counting a mistake', async () => {
+    const { emptyOut } = await import('../src/obstacles/door/logic.js');
+    const door = createDoor({ target: 5, already: 2, basket: 6 });
+    throwMany(door, 4);
+    expect(emptyOut(door)).toBe(4);
+    expect(door).toMatchObject({ inside: 2, basket: 6, mistakes: 0, open: false });
+    expect(emptyOut(door)).toBe(0);
+  });
+
+  it('leaves an open door alone', async () => {
+    const { emptyOut } = await import('../src/obstacles/door/logic.js');
+    const door = createDoor({ target: 2, already: 0, basket: 4 });
+    throwMany(door, 2);
+    press(door);
+    expect(emptyOut(door)).toBe(0);
+    expect(door.inside).toBe(2);
+  });
+});

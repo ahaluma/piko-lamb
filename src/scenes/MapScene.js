@@ -46,7 +46,9 @@ export class MapScene extends Phaser.Scene {
     this.placeFigures();
     this.fitCamera();
     this.scale.on('resize', this.fitCamera, this);
+    this.closing = false;
     this.events.once('shutdown', () => {
+      this.closing = true; // steps that are cut off now must not touch the scene any more
       this.scale.off('resize', this.fitCamera, this);
       director.clear();
     });
@@ -188,6 +190,16 @@ export class MapScene extends Phaser.Scene {
     this.signs.push(h);
   }
 
+  /** The hand shows the next place on a way that does not need the task the child left. */
+  pointAround(taskId) {
+    const path = this.round.graph.findPath(this.round.at, this.mission.goal, { solved: this.round.solved, avoidTask: taskId });
+    if (!path?.[1]) return;
+    const p = placeOf(this.byId[path[1]]);
+    const h = paint.hand(this, p.x, p.y - 70).setDepth(9000);
+    h.isHand = true;
+    this.signs.push(h);
+  }
+
   clearSigns() {
     for (const s of this.signs.splice(0)) {
       this.tweens.killTweensOf(s);
@@ -209,7 +221,7 @@ export class MapScene extends Phaser.Scene {
           const goal = placeOf(this.byId[this.mission.goal]);
           // Whatever happens on the way, the camera ends with the child.
           const follow = () => {
-            if (this.follows) cam.startFollow(this.child, false, 0.08, 0.08);
+            if (this.follows && !this.closing) cam.startFollow(this.child, false, 0.08, 0.08);
             resolve();
           };
           signal.addEventListener('abort', follow);
@@ -291,6 +303,11 @@ export class MapScene extends Phaser.Scene {
             this.markers[task.id].open(true);
             this.round.rewarded();
             this.goHomeIfFree();
+          },
+          // The child left the door closed to take another way: Piko's hand shows where it starts.
+          onLeave: () => {
+            this.scene.wake();
+            this.pointAround(task.id);
           },
         });
         this.scene.bringToTop('Hud');
