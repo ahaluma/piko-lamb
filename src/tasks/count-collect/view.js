@@ -1,6 +1,6 @@
 import { TaskView } from '../TaskView.js';
 import { countCollect } from './logic.js';
-import { drawItem, drawSource, wiggle, pulse, ring, dotRows } from '../../view/draw.js';
+import { drawItem, drawSource, wiggle, pulse, ring, dotRows, tapHand, dragHand } from '../../view/draw.js';
 import { draggable, target } from '../../view/drag.js';
 import { speakNumber, digits } from '../../core/i18n.js';
 import { sfx } from '../../core/sfx.js';
@@ -18,6 +18,7 @@ const DOT_POS = {
 };
 
 const FONT = 'Arial Rounded MT Bold, Arial, sans-serif';
+const PALE = 0.35; // the things on the screen the machine still wants
 
 /**
  * Count and collect, scene view, in two steps like with a real ticket machine:
@@ -40,10 +41,13 @@ export class CountCollectView extends TaskView {
     super(scene, ctx);
     const { W, H, area } = this;
     this.slots = this.params.slots;
-    // The tree stands up on the meadow, the backpack lies on the ground below it, so the child,
-    // Piko and the machine stay free on the right.
-    this.treePos = { x: area.x0 + W * 0.13, y: H * 0.66 };
-    this.bagPos = { x: this.treePos.x, y: H * 0.86 };
+    // The tree stands a little away from the machine, so picking and paying are two places: the
+    // child walks to the tree, picks into the backpack, and walks back to the machine. The
+    // backpack goes along with the child.
+    this.treePos = { x: area.x0 + W * 0.1, y: H * 0.66 };
+    this.spots = { machine: ctx.standSpot ?? { x: W * 0.48, y: H * 0.8 }, tree: { x: this.treePos.x + W * 0.15, y: H * 0.8 } };
+    this.at = 'machine'; // where the child stands: 'machine', 'tree', or 'walking'
+    this.bagPos = { x: 0, y: H * 0.86 };
     // Counting is played on the place's ticket machine (fixture 'machine'); it brings none of its own.
     if (!ctx.panel) throw new Error('count tasks are played on a machine (a place whose fixture is "machine")');
     this.panel = ctx.panel;
@@ -59,28 +63,37 @@ export class CountCollectView extends TaskView {
 
   // ---------- building ----------
 
-  /** The machine's screen shows the wanted amount as dots, or the digit with its dots below. */
+  /**
+   * The machine's screen shows the wanted amount as the very things it wants (three apples, not
+   * three dots), or the digit with those things below it. They are pale until the machine has
+   * taken one, then they light up one by one.
+   */
   buildDisplay() {
     const { scene } = this;
     const screen = this.panel.screen;
+    const icon = (x, y, r) => {
+      const it = drawItem(scene, x, y, this.params.item, r).setAlpha(PALE);
+      screen.add(it);
+      return it;
+    };
     if (this.params.numeral) {
-      // The digit, big, with its dots below it (a number is always shown with its dots).
+      // The digit, big, with its things below it (a number is always shown with its amount).
       this.digit = scene.add
-        .text(0, -24, digits(this.params.count), { fontFamily: FONT, fontSize: '96px', fontStyle: 'bold', color: '#5d4037' })
+        .text(0, -30, digits(this.params.count), { fontFamily: FONT, fontSize: '84px', fontStyle: 'bold', color: '#5d4037' })
         .setOrigin(0.5);
       screen.add(this.digit);
-      this.dots = dotRows(this.params.count, { cy: 50, gap: 24 }).map((p) => {
-        const d = scene.add.circle(p.x, p.y, 9, 0x5d4037);
-        screen.add(d);
-        return d;
-      });
+      this.dots = dotRows(this.params.count, { cy: 48, gap: 34 }).map((p) => icon(p.x, p.y, 15));
     } else {
-      this.dots = (DOT_POS[this.params.count] ?? DOT_POS[6]).map(([dx, dy]) => {
-        const d = scene.add.circle(dx * 44, dy * 40, 19, 0x5d4037);
-        screen.add(d);
-        return d;
-      });
+      this.dots = (DOT_POS[this.params.count] ?? DOT_POS[6]).map(([dx, dy]) => icon(dx * 54, dy * 46, 27));
     }
+  }
+
+  /** One thing on the screen lights up: the machine has taken it. */
+  lightDot(i) {
+    const d = this.dots[i];
+    if (!d) return;
+    d.setAlpha(1);
+    pulse(this.scene, d, { scale: 1.3, repeat: 0 });
   }
 
   /** How many items fit in the backpack: all there are, so picking too many is possible. */
@@ -102,9 +115,9 @@ export class CountCollectView extends TaskView {
     const h = rows * ROW + 40;
     this.bagW = w;
     this.bagH = h;
-    // Under the tree, but never over the left edge.
-    this.bagPos.x = Math.max(this.treePos.x, w / 2 + 30);
-    this.bagPos.y = Math.min(this.H * 0.86, this.H - h / 2 - 12);
+    // On the ground in front of the child, to the child's left (clear of the machine).
+    this.bagPos.x = this.bagXAt(this.at === 'tree' ? 'tree' : 'machine');
+    this.bagPos.y = Math.min(this.H * 0.88, this.H - h / 2 - 10);
     const { x, y } = this.bagPos;
     this.bag = scene.add.container(x, y).setDepth(y - 40);
     const g = scene.add.graphics();
@@ -149,6 +162,82 @@ export class CountCollectView extends TaskView {
     this.reflowBag();
   }
 
+  /** Where the backpack lies when the child stands at `where` ('tree' or 'machine'). */
+  bagXAt(where) {
+    const spot = this.spots[where];
+    return Math.max(this.bagW / 2 + 20, spot.x + 40 - this.bagW / 2);
+  }
+
+  /** The backpack (with what is in it) moves to x. */
+  setBagX(x) {
+    const dx = x - this.bagPos.x;
+    if (!dx) return;
+    this.bagPos.x = x;
+    this.bag.x = x;
+    this.bagSpots.forEach((p) => (p.x += dx));
+    for (const it of this.inBag()) if (!it.dragging) it.obj.x += dx;
+  }
+
+  /**
+   * The child walks to the tree or back to the machine (a tap on it), Piko follows, and the
+   * backpack goes along.
+   */
+  async goTo(where) {
+    if (this.at === where || this.at === 'walking' || this.solved) return;
+    this.ctx.onActivity();
+    this.at = 'walking';
+    const from = this.bagPos.x;
+    const to = this.bagXAt(where);
+    const walk = this.ctx.walk ? this.ctx.walk(this.spots[where]) : Promise.resolve();
+    const proxy = { t: 0 };
+    const dist = Math.abs(this.spots[where].x - (this.ctx.hero?.x ?? this.spots[where].x));
+    this.scene.tweens.add({ targets: proxy, t: 1, duration: Math.max(300, dist / 0.35), onUpdate: () => this.setBagX(from + (to - from) * proxy.t) });
+    await walk;
+    this.setBagX(to);
+    this.at = where;
+    this.setInput(this.active);
+    this.showNextStep();
+  }
+
+  /**
+   * Piko shows the next step with his hand, when it becomes the next step: walk to the tree,
+   * pick into the backpack, put into the hole. It shows the action, never the answer: how many
+   * to pick is still the child's choice, and going back to the machine is the child's decision.
+   */
+  showNextStep() {
+    if (!this.active || this.solved || this.busy) return;
+    const { scene } = this;
+    const empty = !this.inBag().length;
+    const hint = () => this.ctx.piko?.hop?.();
+    if (this.at === 'machine' && empty) {
+      const t = this.treePoint();
+      tapHand(scene, t.x, t.y + 40, { taps: 2 });
+      hint();
+    } else if (this.at === 'tree' && empty) {
+      const it = this.items.find((i) => i.where === 'tree');
+      if (it) dragHand(scene, { x: it.obj.x, y: it.obj.y }, this.bagSpots[0]);
+      hint();
+    } else if (this.at === 'machine' && !empty) {
+      const it = this.inBag()[0];
+      dragHand(scene, { x: it.obj.x, y: it.obj.y }, this.panel.inputPoint());
+      hint();
+    }
+  }
+
+  /** Taps on the tree or on the machine walk the child there. */
+  buildWalkTargets() {
+    const { scene } = this;
+    const zone = (x, y, w, h, where) => {
+      const z = scene.add.zone(x, y, w, h).setDepth(-1);
+      z.setInteractive({ useHandCursor: true });
+      z.on('pointerdown', () => this.active && !this.busy && this.goTo(where));
+      return z;
+    };
+    this.treeZone = zone(this.treePos.x, this.treePos.y - 180, 300, 420, 'tree');
+    const m = this.panel;
+    this.machineZone = zone(m.x, m.y - 170 * (m.scale ?? 1), 260, 360, 'machine');
+  }
+
   /** Items that already lie in the backpack (complete). The child brings the rest. */
   buildPrefilled() {
     const k = this.params.prefilled ?? 0;
@@ -166,10 +255,14 @@ export class CountCollectView extends TaskView {
     const item = draggable(this, obj, { home, where }, {
       radius: 44,
       lift: 1.2,
-      canDrag: (it) => it.where !== 'gone',
+      // Picking only at the tree, paying only at the machine; a backpack item can go back onto
+      // the tree while the child stands there.
+      canDrag: (it) => it.where !== 'gone' && this.at !== 'walking' && (it.where === 'bag' || this.at === 'tree'),
       targets: () => this.dropTargets(),
       onDrop: (it, t) => this.onDrop(it, t),
     });
+    // A tap on a far apple walks the child to the tree.
+    obj.on('pointerdown', () => item.where === 'tree' && this.at === 'machine' && this.active && !this.busy && this.goTo('tree'));
     this.items.push(item);
     this.place(item);
     return item;
@@ -194,6 +287,7 @@ export class CountCollectView extends TaskView {
       item.obj.setScale(0);
       scene.tweens.add({ targets: item.obj, scale: 1, duration: 300, delay: 500 + i * 80, ease: 'Back.easeOut' });
     }
+    if (!this.treeZone) this.buildWalkTargets();
     this.setInput(this.active);
   }
 
@@ -201,7 +295,9 @@ export class CountCollectView extends TaskView {
 
   async intro() {
     pulse(this.scene, this.panel.screen, { scale: 1.08, repeat: 1 });
-    this.say(this.requestLine(), { point: () => [this.screenPoint(), this.bagPoint()] });
+    this.showTree();
+    // Piko says the price and shows where the tree stands.
+    this.say(this.requestLine(), { point: () => [this.screenPoint(), this.treePoint()] });
     await this.wait(2400);
     const fixed = this.items.filter((i) => i.fixed);
     if (fixed.length) {
@@ -216,7 +312,6 @@ export class CountCollectView extends TaskView {
       this.say('count.completeRest', { point: () => [this.bagPoint()] });
       await this.wait(600);
     }
-    this.showTree();
     await this.wait(1100);
   }
 
@@ -233,6 +328,8 @@ export class CountCollectView extends TaskView {
     super.activate();
     this.setInput(true);
     this.dots.forEach((d) => pulse(this.scene, d, { scale: 1.3, repeat: 0 }));
+    // Piko shows the first step: walk to the tree.
+    this.showNextStep();
   }
 
   /**
@@ -295,11 +392,9 @@ export class CountCollectView extends TaskView {
 
   /** Where an item can go: the backpack, the machine's slot, back onto the tree. */
   dropTargets() {
-    return [
-      target.box('bag', () => ({ x: this.bagPos.x, y: this.bagPos.y, w: this.bagW + 100, h: this.bagH + 120 })),
-      target.circle('slot', () => this.panel.inputPoint(), 110),
-      target.box('tree', () => ({ x: this.treePos.x, y: this.treePos.y - 200, w: 300, h: 440 })),
-    ];
+    const bag = target.box('bag', () => ({ x: this.bagPos.x, y: this.bagPos.y, w: this.bagW + 100, h: this.bagH + 120 }));
+    if (this.at === 'tree') return [bag, target.box('tree', () => ({ x: this.treePos.x, y: this.treePos.y - 200, w: 300, h: 440 }))];
+    return [bag, target.circle('slot', () => this.panel.inputPoint(), 110)];
   }
 
   // ---------- interaction ----------
@@ -314,11 +409,6 @@ export class CountCollectView extends TaskView {
         this.reflowBag();
         speakNumber(this.inBag().length);
         return;
-      }
-      // Straight from the tree into the machine does not work: first into the backpack.
-      if (at === 'slot') {
-        sfx.boing();
-        ring(this.scene, this.bagPos.x, this.bagPos.y, { repeat: 1 }).setScale(2.5);
       }
       this.place(item, 300);
       return;
@@ -356,7 +446,7 @@ export class CountCollectView extends TaskView {
     sfx.pop();
     this.panel.swallow();
     this.inserted += 1;
-    this.dots[this.inserted - 1]?.setFillStyle(0x66bb6a);
+    this.lightDot(this.inserted - 1);
     this.reflowBag();
     if (this.inserted >= this.params.count) {
       this.succeed();
@@ -368,6 +458,7 @@ export class CountCollectView extends TaskView {
       this.scene.time.delayedCall(500, () => {
         this.dots.slice(this.inserted).forEach((d) => pulse(this.scene, d, { scale: 1.5, repeat: 2 }));
         this.say(this.amountLine('count.more', 'count.want'), { point: () => [this.screenPoint(), this.treePoint()] });
+        this.scene.time.delayedCall(1500, () => this.showNextStep());
       });
     }
   }
@@ -377,7 +468,7 @@ export class CountCollectView extends TaskView {
     this.solved = true;
     this.busy = false;
     this.setInput(false);
-    this.dots.forEach((d) => d.setFillStyle(0x66bb6a));
+    this.dots.forEach((d, i) => d.alpha < 1 && this.lightDot(i));
     this.scene.time.delayedCall(500, () => this.ctx.onSolved({ mistakes: this.mistakes }));
   }
 
@@ -390,8 +481,13 @@ export class CountCollectView extends TaskView {
       this.dots.forEach((d) => pulse(this.scene, d, { scale: 1.4 }));
       this.say(this.amountLine('count.want', 'count.wantOne'), { point: () => [this.screenPoint(), this.bagPoint()] });
       // Something in the backpack: the machine's slot shows where it goes. Otherwise the tree.
-      if (this.inBag().length) this.panel.invite();
-      else onTree.forEach((it, i) => this.scene.time.delayedCall(i * 90, () => wiggle(this.scene, it.obj)));
+      if (this.inBag().length && this.at !== 'tree') this.panel.invite();
+      else if (this.inBag().length) {
+        // At the tree with something in the backpack: the way back to the machine.
+        pulse(this.scene, this.panel.screen, { scale: 1.1 });
+        tapHand(this.scene, this.panel.x, this.panel.y - 120, { taps: 2 });
+      } else onTree.forEach((it, i) => this.scene.time.delayedCall(i * 90, () => wiggle(this.scene, it.obj)));
+      this.scene.time.delayedCall(1200, () => this.showNextStep());
     } else if (level === 2) {
       if (!this.slots) {
         // Simplify: the backpack gets numbered places.
@@ -409,6 +505,7 @@ export class CountCollectView extends TaskView {
 
   /** Piko picks items from the tree into the backpack, counting, until it holds `target`. */
   async autoPick(target, gapMs = 700) {
+    await this.goTo('tree');
     this.busy = true;
     const steps = [];
     let n = this.inBag().length;

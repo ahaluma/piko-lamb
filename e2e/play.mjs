@@ -183,6 +183,12 @@ async function drag(page, from, to) {
   await page.waitForTimeout(500);
 }
 
+/** A real tap in the scene view (screen coordinates of the game). */
+async function tapScene(page, at) {
+  const k = await page.evaluate(() => globalThis.__piko.game.canvas.getBoundingClientRect().width / globalThis.__piko.game.scale.width);
+  await page.mouse.click(at.x * k, at.y * k);
+}
+
 function check(cond, msg) {
   if (!cond) throw new Error(msg);
 }
@@ -203,17 +209,33 @@ async function roundAndReplay(browser, url, gateMission) {
   await tapMap(page, { x: gate.x, y: gate.y - 20 });
   await waitFor(page, () => !!globalThis.__piko.game.scene.getScene('Encounter')?.ready, 'the gate opens its scene');
   const view = (fn) => page.evaluate(new Function(`const v = globalThis.__piko.game.scene.getScene('Encounter').view; return (${fn})(v);`));
-  const info = await view((v) => ({ n: v.params.count, bag: { ...v.bagPos }, slot: v.panel.inputPoint() }));
-  const pick = async () => drag(page, await view((v) => { const it = v.items.find((i) => i.where === 'tree'); return { x: it.obj.x, y: it.obj.y }; }), info.bag);
+  const info = await view((v) => ({ n: v.params.count, slot: v.panel.inputPoint(), tree: { x: v.treePos.x, y: v.treePos.y - 150 }, machine: { x: v.panel.x, y: v.panel.y - 120 } }));
+  // The tree stands apart: the child taps it to walk there, picks, and taps the machine to walk back.
+  const walkTo = async (where) => {
+    await tapScene(page, info[where]);
+    await waitFor(page, new Function(`return globalThis.__piko.game.scene.getScene('Encounter').view.at === '${where}'`), `the child walks to the ${where}`);
+  };
+  const pick = async () => {
+    const it = await view((v) => { const i = v.items.find((x) => x.where === 'tree'); return { x: i.obj.x, y: i.obj.y }; });
+    await drag(page, it, await view((v) => ({ ...v.bagPos })));
+  };
   const putIn = async () => drag(page, await view((v) => { const it = v.inBag()[0]; return { x: it.obj.x, y: it.obj.y }; }), info.slot);
-  // Step 1, one too few: pick n - 1 into the backpack. Step 2: put them into the machine.
+  check((await view((v) => v.at)) === 'machine', 'the child starts at the machine');
+  // Picking is not possible from the machine: the tree is too far.
+  await pick();
+  check((await view((v) => v.inBag().length)) === 0, 'no picking from afar');
+  // Step 1, one too few: walk to the tree, pick n - 1 into the backpack. Step 2: back to the machine, put them in.
+  await walkTo('tree');
   for (let i = 0; i < info.n - 1; i++) await pick();
+  await walkTo('machine');
   for (let i = 0; i < info.n - 1; i++) await putIn();
   check((await view((v) => v.mistakes)) === 1, 'picking one too few counts as a mistake');
   check(!(await view((v) => v.solved)), 'the machine still waits');
   // Back to the tree for the last one; with it the machine is done.
   await page.waitForTimeout(800);
+  await walkTo('tree');
   await pick();
+  await walkTo('machine');
   await putIn();
   await waitFor(page, () => globalThis.__piko.game.scene.getScene('Mission').finished, 'the round ends at the parents', 60000);
   // The map stays; a big "next" button starts a new round.

@@ -79,6 +79,8 @@ export class EncounterScene extends Phaser.Scene {
       progress: d.progress,
       piko: { say: (k, o) => this.pikoSay(k, o), hop: () => this.pikoHop() },
       hero: this.hero,
+      standSpot: this.place.pikoSpot(),
+      walk: (to) => this.walkPiko(to),
       onActivity: () => this.ladder.activity(),
       onMistake: () => this.ladder.mistake(),
       onProgress: (p) => {

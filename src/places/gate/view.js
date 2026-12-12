@@ -4,7 +4,8 @@ import { Panel } from '../../view/panel.js';
 import { sfx } from '../../core/sfx.js';
 
 /**
- * Gate, scene view: a closed gate with a ticket box on its post, and a ticket machine beside it.
+ * Gate, scene view: first the ticket machine, then the closed gate with a ticket box on its post
+ * (the child meets them in that order, left to right).
  * Nobody stands there: the machine shows on its screen what a ticket costs and takes what the
  * task asks for through its slot (the machine is the task's panel).
  * Reward: the machine prints a ticket; the child walks to the box, the ticket goes in, the lamp
@@ -14,10 +15,10 @@ export class GateView extends PlaceView {
   constructor(scene, ctx) {
     super(scene, ctx);
     const { W, H } = this;
-    this.gatePos = { x: W * 0.66, y: H * 0.8 };
+    this.machine = new Panel(scene, W * 0.62, H * 0.84);
+    this.gatePos = { x: W * 0.86, y: H * 0.8 };
     this.buildGate();
     this.buildTicketBox();
-    this.machine = new Panel(scene, W * 0.85, H * 0.86);
   }
 
   area() {

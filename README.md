@@ -64,9 +64,10 @@ browser cannot run the unbuilt source.
   - **Bridge:** the deck over the river is missing. The task is the deck (the planks of a
     pattern, or a seesaw over the river); solved, the bridge holds and you walk over it.
 - **Tasks** (the math):
-  - **Count:** the machine's screen shows the amount as dots, or as a digit. Pick apples or
-    berries from the tree into your backpack (Piko counts along), then put them into the
-    machine one by one. Too few: back to the tree. Too many: they are left over. Counting is
+  - **Count:** the machine's screen shows the amount as the apples themselves, or as a digit
+    with small apples. Tap the tree to walk there, pick apples or berries into your backpack
+    (Piko counts along), tap the machine to walk back, and put them into its hole one by one.
+    Piko's hand shows each next step. Too few: back to the tree. Too many: they are left over. Counting is
     played at gates. Some backpacks already hold a few.
   - **Pattern row / number row** (bridge): drag the plank that continues the pattern (colours or
     numbers) into each gap.

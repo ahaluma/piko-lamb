@@ -217,8 +217,34 @@ export function ring(scene, x, y, { color = 0xfff59d, repeat = 2 } = {}) {
 }
 
 /** A pointing hand that taps on (x, y), to show the child what to do. */
-export function tapHand(scene, x, y, { taps = 3 } = {}) {
-  const c = scene.add.container(x + 6, y + 6).setDepth(9000);
+/**
+ * Piko shows the next step: a hand that drags from `from` to `to` (what goes where), twice.
+ * It shows the action, never the answer (how many is still the child's choice).
+ */
+export function dragHand(scene, from, to, { times = 2 } = {}) {
+  const c = handShape(scene, from.x + 6, from.y + 6);
+  scene.tweens.add({ targets: c, alpha: 1, duration: 200 });
+  scene.tweens.add({
+    targets: c,
+    x: to.x + 6,
+    y: to.y + 6,
+    duration: 900,
+    delay: 300,
+    hold: 250,
+    repeat: times - 1,
+    repeatDelay: 250,
+    ease: 'Sine.easeInOut',
+    onRepeat: () => c.setPosition(from.x + 6, from.y + 6),
+    onComplete: () => {
+      ring(scene, to.x, to.y, { repeat: 0 });
+      scene.tweens.add({ targets: c, alpha: 0, duration: 300, onComplete: () => c.destroy() });
+    },
+  });
+  return c;
+}
+
+function handShape(scene, x, y) {
+  const c = scene.add.container(x, y).setDepth(9000);
   const g = scene.add.graphics();
   g.lineStyle(4, 0x5d4037, 1);
   g.fillStyle(0xffe0b2, 1);
@@ -230,6 +256,11 @@ export function tapHand(scene, x, y, { taps = 3 } = {}) {
   c.add(g);
   c.setAngle(-20);
   c.setAlpha(0);
+  return c;
+}
+
+export function tapHand(scene, x, y, { taps = 3 } = {}) {
+  const c = handShape(scene, x + 6, y + 6);
   scene.tweens.add({ targets: c, alpha: 1, duration: 250 });
   scene.tweens.add({
     targets: c,
