@@ -133,8 +133,8 @@ src/
   game.js       starts and stops the Phaser game for a profile
   scenes/       Mission (map view), Encounter (scene view), Hud (Phaser)
   view/         building blocks: 2.5D projection, drawings, hungry animal (animal.js), drag and
-                drop (drag.js), glow
-                (highlight.js), scene landscape, turn-the-phone picture
+                drop (drag.js), glow (highlight.js), the arrow that shows where things go
+                (pointer.js), scene landscape, turn-the-phone picture
 test/           vitest unit tests
 ```
 

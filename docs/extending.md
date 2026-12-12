@@ -65,7 +65,7 @@ child must find out by themselves whether the answer is right (concept section 3
 
 1. **Show everything the child needs visually, several times when there is room.** Use every
    means you have: the setup of the scene (gaps, a plate, two baskets), a speech or thought
-   bubble, a pointer at where something goes, a highlight (`src/view/highlight.js`), Piko acting
+   bubble, a pointer at where something goes (`src/view/pointer.js`), a highlight (`src/view/highlight.js`), Piko acting
    it out (he runs to a button, presses it, and the question appears). Showing the same thing
    twice (the wanted amount in the bubble *and* as empty places on the plate) is good.
 2. **Audio only when pictures are not enough.** Add a short spoken instruction only if the
@@ -187,9 +187,10 @@ picture can do it.
 | `PlaceView` | `src/places/PlaceView.js` | Base class of every place: `area()`, `obstacle()`, `animal()`, `deck()`, `sayLine()`, `pikoSpot()`, `exitSpot()`, `exitPath()`, `wait()`, `tween()` |
 | `TaskView` | `src/tasks/TaskView.js` | Base class of every task view: `say(key, { point })`, the help hooks, the report callbacks |
 | Hungry animal | `src/view/animal.js` | A creature that is the obstacle: thought bubble, its own voice (`say`), `refuse`, `bite`, `happy`, `plate()` (where its plate lies), `bodyPoint()` (a drop on it means its plate) |
-| Settle | `src/view/settle.js` | `settle(scene, fn)`: `arm()` after each change, `cancel()` on a grab; `fn` runs once the child stopped (`checks: 'settle'`) |
+| Settle | `src/view/settle.js` | `settle(scene, fn, { onArm, onCancel })`: `arm()` after each change, `cancel()` on a grab; `fn` runs once the child stopped (`checks: 'settle'`); `onArm(ms)` shows that the obstacle is about to look (the bear's thought dots), so the wait is never silent |
 | Drag block | `src/view/drag.js`, `src/view/drop.js` | `draggable(view, obj, entry, { radius, lift, canDrag, onStart, onMove, targets, onDrop })`, `target.circle`, `target.box`, `findTarget` |
 | Highlight | `src/view/highlight.js` | Glow on the things a line is about |
+| Pointer | `src/view/pointer.js` | `pointer(scene, at, { from })`: an arrow that stays at where things go (the next gap, the plate, the child's basket) until solved; `move()`, `stop()`. Shows *where*, never which piece (rule 30) |
 | Piko's hand | `src/view/draw.js` | `tapHand`, `dragHand`: show the next step, never the answer |
 | Amounts | `src/view/dots.js` (`dotRows`), `draw.js` | Lay out a number as rows of items |
 | Landscape, art | `src/view/landscape.js`, `art.js`, `iso.js` | Ground, river, trees, items |

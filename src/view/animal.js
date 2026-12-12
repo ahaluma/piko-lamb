@@ -116,6 +116,30 @@ export class HungryAnimal {
     this.scene.tweens.add({ targets: this.mouth, scaleY: 2.2, duration: 160, yoyo: true, repeat: 3 });
   }
 
+  /**
+   * The animal is about to look at its plate: little thought dots appear one after another next
+   * to its head, over `ms`. So the child sees that something is coming, and the wait is never
+   * silent (concept rule 30). stopPondering() takes them away.
+   */
+  ponder(ms) {
+    this.stopPondering();
+    const { scene } = this;
+    this.ponderDots = [0, 1, 2].map((i) => {
+      const d = scene.add.circle(84 + i * 24, -330 - i * 22, 8 + i * 2, 0x8d6e63).setScale(0);
+      this.c.add(d);
+      scene.tweens.add({ targets: d, scale: 1, duration: 220, delay: (ms / 3) * i, ease: 'Back.easeOut' });
+      return d;
+    });
+  }
+
+  stopPondering() {
+    for (const d of this.ponderDots ?? []) {
+      this.scene.tweens.killTweensOf(d);
+      d.destroy();
+    }
+    this.ponderDots = [];
+  }
+
   /** Not the right amount: it shakes its head. Visible, not punished. */
   refuse() {
     wiggle(this.scene, this.body, { angle: 6, repeat: 3 });

@@ -5,6 +5,7 @@ import { highlight } from '../../view/highlight.js';
 import { guessChoice } from '../../core/piko.js';
 import { draggable, target } from '../../view/drag.js';
 import { sfx } from '../../core/sfx.js';
+import { pointer } from '../../view/pointer.js';
 
 const PLANK = 62;
 const PILE = 88;
@@ -159,6 +160,7 @@ export class PatternRowView extends TaskView {
     this.gapMarks.get(gap)?.destroy();
     this.gapMarks.delete(gap);
     this.filled.add(gap);
+    this.arrow?.move(() => this.nextGapPoint());
     this.ctx.onProgress({ filled: [...this.filled] });
     if (!this.openGaps().length) this.succeed();
   }
@@ -167,6 +169,7 @@ export class PatternRowView extends TaskView {
   succeed() {
     this.solved = true;
     this.busy = true;
+    this.arrow?.stop();
     sfx.chime();
     this.pile.forEach((e) => this.scene.tweens.add({ targets: e.obj, scale: 0, duration: 250, onComplete: () => e.obj.destroy() }));
     this.pile = [];
@@ -182,10 +185,23 @@ export class PatternRowView extends TaskView {
 
   // ---------- flow ----------
 
-  /** The planks to choose from appear. Nothing is said, nothing is shown first. */
+  /**
+   * The planks to choose from appear, the open gaps and then the planks glow, and an arrow stays
+   * at the next open gap. That shows the question (where a plank is missing, what there is to
+   * choose from), never which plank fits (rule 30). Nothing is said.
+   */
   async intro() {
     this.buildPile();
-    await this.wait(500);
+    await this.wait(400);
+    highlight(this.scene, () => [...this.pointGaps(3), ...this.pointPile()]);
+    this.arrow = pointer(this.scene, () => this.nextGapPoint());
+    await this.wait(300);
+  }
+
+  /** The next open gap, for the arrow. */
+  nextGapPoint() {
+    const g = this.openGaps()[0];
+    return g === undefined ? null : { ...this.spots[g], r: PLANK / 2 };
   }
 
   /** Planks hop one after another, so the rhythm of the pattern becomes visible. */
