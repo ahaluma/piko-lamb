@@ -13,6 +13,8 @@
  *   deck                       the place's missing deck { x0, x1, y }, or null
  *   piko                       { say(key | {key, params}, { point }), hop() }
  *   hero                       the child's character
+ *   standSpot                  where the child stands at the start (the place's pikoSpot)
+ *   walk(to)                   the child walks to { x, y } and Piko follows; returns a Promise
  *   progress                   saved partial progress, or undefined
  *   onActivity()               the child did something (resets the pause timer)
  *   onMistake()                a visible "doesn't fit" happened

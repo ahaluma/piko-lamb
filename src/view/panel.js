@@ -30,17 +30,23 @@ export class Panel {
     // The screen.
     g.fillStyle(0xffffff, 1);
     g.fillRoundedRect(-106, SCREEN_Y - 80, 212, 160, 18);
-    // The slot things go into: a dark mouth with a light frame.
-    g.fillStyle(0xbbdefb, 1);
-    g.fillRoundedRect(-62, INPUT_Y - 26, 124, 52, 18);
-    g.fillStyle(0x0d47a1, 1);
-    g.fillRoundedRect(-48, INPUT_Y - 12, 96, 24, 12);
+    // The hole things go into: big, dark and deep, with a bright yellow frame and arrows that
+    // point into it, so it is plain where the apples go.
+    g.fillStyle(0xffd54f, 1);
+    g.fillRoundedRect(-80, INPUT_Y - 38, 160, 76, 26);
+    g.fillStyle(0x0a1f44, 1);
+    g.fillRoundedRect(-62, INPUT_Y - 22, 124, 44, 20);
+    g.fillStyle(0x000000, 1);
+    g.fillRoundedRect(-52, INPUT_Y - 12, 104, 28, 14);
+    g.fillStyle(0xffffff, 0.95);
+    g.fillTriangle(-116, INPUT_Y - 14, -116, INPUT_Y + 14, -90, INPUT_Y);
+    g.fillTriangle(116, INPUT_Y - 14, 116, INPUT_Y + 14, 90, INPUT_Y);
     // The slot the ticket comes out of.
     g.fillRoundedRect(-52, OUTPUT_Y - 8, 104, 16, 8);
     this.c.add(g);
     this.screen = scene.add.container(0, SCREEN_Y);
     this.c.add(this.screen);
-    this.mouth = scene.add.rectangle(0, INPUT_Y, 96, 24, 0xfff176, 0).setOrigin(0.5);
+    this.mouth = scene.add.rectangle(0, INPUT_Y, 124, 44, 0xfff176, 0).setOrigin(0.5);
     this.c.add(this.mouth);
   }
 
