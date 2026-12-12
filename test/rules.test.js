@@ -508,3 +508,16 @@ describe('pointing', () => {
   });
 
 });
+
+describe('child-friendly controls', () => {
+  it('30: every task reacts to a wrong try and reports it, and a solved task ends in the place opening the way', () => {
+    // number-row inherits its checks from pattern-row.
+    const own = { 'src/tasks/number-row/view.js': 'src/tasks/pattern-row/view.js' };
+    for (const path of VIEWS) {
+      const code = src(own[path] ?? path);
+      expect(code, path).toMatch(/this\.mistake\(\)/);
+      expect(code, path).toMatch(/this\.ctx\.onSolved\(/);
+    }
+    for (const id of Object.keys(PLACE_VIEWS)) expect(methodBody(src(PLACE_VIEWS[id]), 'reward'), id).not.toBeNull();
+  });
+});

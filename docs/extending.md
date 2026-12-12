@@ -58,6 +58,34 @@ busy is never interrupted; nothing stops them at the right number.
 **Several obstacles per node (next step):** each a task in the same pattern; the barrier opens
 when all are cleared.
 
+### 1.0a Show the question, allow the mistake, confirm the right answer (the core rule for controls)
+
+Every obstacle must be understood without reading and with as few words as possible, and the
+child must find out by themselves whether the answer is right (concept section 3 and rule 30).
+
+1. **Show everything the child needs visually, several times when there is room.** Use every
+   means you have: the setup of the scene (gaps, a plate, two baskets), a speech or thought
+   bubble, a pointer at where something goes, a highlight (`src/view/highlight.js`), Piko acting
+   it out (he runs to a button, presses it, and the question appears). Showing the same thing
+   twice (the wanted amount in the bubble *and* as empty places on the plate) is good.
+2. **Audio only when pictures are not enough.** Add a short spoken instruction only if the
+   question cannot be shown clearly, understandably and unambiguously without it.
+3. **Mistakes are allowed.** Never block a wrong answer before it is given; the child may try
+   again as often as they like.
+4. **The world confirms a right answer:** the bridge is finished and the walkers go on, the
+   obstacle opens. A short sound, no praise.
+5. **Direct feedback while it is not right yet:** every wrong try gets an immediate, visible
+   reaction (the piece falls back, the seesaw hangs crooked, what has no partner wiggles, the
+   bear shakes its head). Never "wrong", never silence.
+
+**Showing the question is not help.** *What* is asked may be shown from the start with every
+means above. *How* to solve it (a hand that drags, counting along) or the answer (the right
+piece glowing) stays help and comes only after a pause or mistakes (1.4).
+
+Before building, play it with the sound off and ask: can I tell what is asked? After each try,
+can I tell whether it is right yet? If not, add a picture first, and a spoken line only if no
+picture can do it.
+
 ### 1.1 The situation explains the task
 
 - **Math is solved for a purpose.** Every task needs a visible situation that makes the math
@@ -85,7 +113,8 @@ when all are cleared.
   (concept rules 1, 26)
 - **No help at the start.** At most one short line when the child arrives (the obstacle's wish,
   or the place's `line` such as "The bridge is broken."). No instructions, no hand, nobody
-  counts along. Help comes only after a pause or mistakes: first Piko's hand and a glow
+  counts along. Showing *what* is asked (bubble, pointer at the gap, highlight) is not help and
+  is wanted from the start (1.0a); showing *how* or the answer is. Help comes only after a pause or mistakes: first Piko's hand and a glow
   without words (`showNextStep()`), counting aloud only later. Piko's hand shows the next
   action, never the answer. (concept rules 13, 14, 19, 26)
 - **What the child needs lies right beside the obstacle,** in the same scene (the tree next to
@@ -299,6 +328,11 @@ A region gives the look and the source items (apples in the meadow, berries in t
       straight in (no carrier, no walking), reacts with its body, and clears the way. A node's
       barrier opens only when all its obstacles are cleared, and the walkers pass through it.
 - [ ] The task names `checks` (`piece`, `live` or `settle`).
+- [ ] With the sound off, the question is clear from pictures alone (setup, bubble, pointer,
+      highlight, Piko acting it out), shown more than once where there is room; audio is added
+      only where pictures cannot do it. (rule 30)
+- [ ] Every wrong try gets an immediate visible reaction; a right answer opens the obstacle or
+      finishes the bridge, and the walkers go on. (rule 30)
 - [ ] One problem per scene: the place shows one obstacle, the task is played on it.
 - [ ] No helper explains; a creature that is the need only says what it wants.
 - [ ] No help at the start: at most one short line, no hand, nobody counts along. Piko's hand
