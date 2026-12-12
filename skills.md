@@ -1,7 +1,7 @@
 # Piko the Lamb: Skill Map
 
 Status: in use, December 2026. Built so far: `count`, `complete`, `numeral-set`, `pattern`,
-`number-sequence`, `compare-sets`.
+`number-sequence`, `compare-sets`, `shapes`, `order-size`, `position`, `chance`.
 
 This map turns the long list of early math skills (about 150 items in 16 chapters, numbered
 1.1 to 16.8 below) into what the game needs: a small core for version 1, an age band for each
@@ -68,10 +68,11 @@ existing ones. "Source" names the items in the original list.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `pattern` (exists) | Continue and fill a repeating pattern | 4.1–4.3 | 3–4 | AB / AAB, ABB / ABC, AABB | none | bridge | The row of planks goes red, blue, red, _; drag the matching plank. (`pattern-row`) |
 | `pattern-error` | Find the wrong piece | 4.8 | 5–6 | AB / AAB / ABC | `pattern` | bridge | One plank doesn't fit the pattern; tap it and swap it. |
-| `shapes` | Basic shapes, any size or turn | 7.1, 7.3, 7.4 | 3–4 | circle, square, triangle / plus rectangle, sizes / turned | none | bridge | The hole in the bridge is a triangle; pick the stone that fits. |
+| `shapes` (exists) | Basic shapes, any size or turn | 7.1, 7.3, 7.4 | 3–4 | circle, square, triangle / plus rectangle, sizes, one stone too big or small / turned (from age 5) | none | bridge | The shape bridge: the plates over the river have holes shaped like forms; pick the stone that fits. (`shapes`) |
 | `sort` | Sort by one feature, then two | 5.1, 5.2, 5.10 | 3–4 | colour / shape or size / two features | `shapes` from level 2 | gate | The goat only eats red berries; put the red ones in her basket. |
-| `order-size` | Order by size, length, height | 5.5, 5.6, 10.1, 10.2 | 3–4 | 2–3 items / 4 items / 5 items, close in size | none | bridge | Stepping stones across the stream from smallest to biggest. |
-| `position` | On, under, next to, between, left, right | 6.1–6.3 | 3–4 | in, on, under / next to, in front, behind / between, left, right | none | gate, signpost | "My nest is between the two trees"; tap the right place. |
+| `order-size` (exists) | Order by size, length, height | 5.5, 5.6, 10.1, 10.2 | 3–4 | 3 blocks with dots / 4 with dots, one too many / 5 close in length, no dots, one too many | none | bridge | The stairs bridge: build the stair from the bottom up, each block one longer than the last. (`order-size`) Stepping stones (size, number line) come later. |
+| `position` (exists) | On, under, next to, between, left, right | 6.1–6.3 | 3–4 | 1 row of 3, 2 colours / 1 row of 4, 3 colours or forms / 2 rows of 3, colour and form, front and back | none | bridge (later also signpost) | The building-plan bridge: the crate's lid shows the plan; lay the tiles on the deck where the plan has them, never mirrored. (`position`) |
+| `chance` (new, exists) | Sure, possible, impossible; more and less likely | not in the list | 5–6 | sure and impossible / clearly more likely / close, three machines, share not number | `compare-sets` | bridge | The ball bridge: pick the ball machine with the better chance for the colour the gap needs. The choice is measured, not the luck. (`chance`) |
 
 ### Observed, not a task
 

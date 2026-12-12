@@ -94,9 +94,26 @@ The game switches between two views.
    - At a bridge, the river has posts and rails but no deck; the empty deck lights up and Piko says only "The bridge is broken. Fix it to cross!". No instructions, no counting. The task is the deck: the planks of a pattern or number row lie over the river with gaps in it, or a seesaw spans the river, the child's basket on the near bank and the other on the far bank. The planks or things to choose from wait right above the bridge, where they go. Once the task is solved, the bridge holds (a chime and a bounce), and the child and Piko walk over it. Bridges need no animal.
    - The tasks: put apples from the tree onto the bear's plate (count, complete, digit and amount; section 4b); drag the plank that continues a pattern of colours or numbers into each gap of the bridge's deck; put the same things, in the same number, into the child's basket of the seesaw bridge as lie in the basket over there, until it lies level (a higher level mixes two kinds in different numbers).
    - **Help only when needed:** if the child does nothing for a while, Piko shows the next step with his hand and the things that matter glow: the tree, the plate and the bear's bubble at a station; the gap and the planks, or the seesaw's baskets, at a bridge (section 8).
-3. **Back to the map:** once the task is solved, with or without help, Piko says nothing (only a fed animal says thank you): the place rewards with a sound and a small animation (the bear steps off the path and the barrier opens, the bridge bounces once), and Piko hops twice. The child and Piko walk through the barrier, between its posts, or over the bridge until both have left the picture, and the map comes back with the way open. There they walk through the barrier; after a bridge they already stand on the far bank, because they crossed it in the scene. Then they continue to where the child wanted to go (rule 24).
+3. **Back to the map:** once the task is solved, with or without help, Piko says nothing (only a fed animal says thank you): the place rewards with a sound and a small animation (the bear steps off the path and the barrier opens, the bridge bounces once), and Piko hops twice. The child and Piko walk through the barrier, between its posts, or over the bridge. Behind it stands a **slide** (see "Slides" below): the picture follows them to it, they climb its ladder, slide down together and leave the picture, and the map comes back with the way open. There they walk through the barrier; after a bridge they already stand on the far bank, because they crossed it in the scene. Then they continue to where the child wanted to go (rule 24).
 
 If the child needs help level 4 (avoid) and another way exists, a signpost in the scene points back to the map, where the start of the other way is highlighted.
+
+### Slides: the fun way out
+
+Behind the last obstacle of every node and on the far side of every bridge stands a slide, so that the child and Piko also have fun. A slide is no task and asks nothing: it is the reward of the open way. Once the way is open, the picture follows the child and Piko to it; they climb its ladder and slide down together, then leave. There are nine kinds with different forms (`src/view/slides.js`): straight, waves, spiral, tube, zigzag, elephant (the chute is its trunk), rainbow, snake and camel (two humps). Each place always has the same slide, and places differ, so the child meets new slides on the way.
+
+### The bridges
+
+| Bridge | Skill | What is missing, how it reacts |
+| --- | --- | --- |
+| Plank bridge | `pattern`, `number-sequence` | planks in a row; a wrong plank falls back |
+| Seesaw | `compare-sets` | hangs crooked until both baskets hold the same |
+| Shape bridge | `shapes` | plates with holes shaped like forms; only the stone of the same form and size clicks in; level 3 turns the stones (from age 5) |
+| Stairs bridge | `order-size` | a stair built from the bottom up, each block one longer; a wrong block tips over and rolls back; then a ramp down |
+| Building-plan bridge | `position` | a grid of fields; the crate's lid shows the plan (never mirrored); a tile that does not belong there slides back |
+| Ball bridge | `chance` (from age 5) | balls of a colour are missing; ball machines with visible balls; the choice of the machine with the better chance is measured, not the luck; after three wrong balls in a row the better machine surely gives the colour; wrong balls stay in the tray and roll back at the end |
+
+The bridges with gaps share one block (`src/tasks/GapDeckView.js`); each adds only its look and its rule for when a piece fits.
 
 ## 4a. Places and tasks are templates
 

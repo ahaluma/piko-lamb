@@ -1,0 +1,7 @@
+{
+  "levels": {
+    "1": { "steps": 3, "first": 1, "unit": 36, "extra": 0, "dots": true },
+    "2": { "steps": 4, "first": 1, "unit": 32, "extra": 1, "dots": true },
+    "3": { "steps": 5, "first": 2, "unit": 22, "extra": 1, "dots": false }
+  }
+}

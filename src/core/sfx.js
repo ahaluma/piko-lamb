@@ -33,6 +33,7 @@ export const sfx = {
   boing: () => tone(300, { dur: 0.25, type: 'triangle', slideTo: 150 }),
   step: () => tone(180, { dur: 0.04, vol: 0.05, type: 'triangle' }),
   chime: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, { at: i * 0.09, dur: 0.25 })),
+  whee: () => tone(900, { dur: 1.1, type: 'triangle', vol: 0.12, slideTo: 300 }),
   fanfare: () => [523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(f, { at: i * 0.12, dur: 0.3, type: 'triangle' })),
 };
 

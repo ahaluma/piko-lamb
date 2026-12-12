@@ -13,6 +13,7 @@ import { drawHero } from '../view/hero.js';
 import { Follower } from '../view/follow.js';
 import { ensureFullscreen } from '../view/screen.js';
 import { highlight } from '../view/highlight.js';
+import { buildSlide, rideDown, slideFor } from '../view/slides.js';
 
 const PIKO_SCALE = 1.8;
 const WALK_SPEED = 0.35; // px per ms
@@ -58,6 +59,7 @@ export class EncounterScene extends Phaser.Scene {
 
     const placeDef = PLACES[d.task.place ?? (d.edge ? 'bridge' : 'gate')];
     const land = drawLandscape(this, d.region, { river: placeDef.river ?? false });
+    this.land = land;
     // The child's character walks in first, Piko follows behind it.
     this.hero = drawHero(this, -100, H * 0.8, { scale: PIKO_SCALE, color: app.hero?.color }).setDepth(H * 0.8);
     this.piko = drawSheep(this, -100, H * 0.8, { scale: PIKO_SCALE * 0.9 });
@@ -199,14 +201,34 @@ export class EncounterScene extends Phaser.Scene {
     this.stage = 'reward';
     await this.place.reward(t); // the animal steps aside and the gate opens, or the bridge bounces
     // Both go through the opened gate (or over the bridge) and out of the picture, Piko too.
-    const path = this.place.exitPath();
+    // A task may shape the way over its deck (the stairs go up the steps); otherwise the place's way.
+    const path = this.view.walkPath?.(this.place.exitPath()) ?? this.place.exitPath();
     for (const [i, p] of path.entries()) {
       await this.walkPiko(p);
       await this.place.atExitPoint(i);
     }
-    const last = path[path.length - 1];
-    await this.walkPiko({ x: last.x + 140, y: last.y });
+    await this.slideOut(path[path.length - 1]);
     this.close({ solved: true });
+  }
+
+  /**
+   * The fun way out: behind the opened way stands a slide (view/slides.js). The camera follows
+   * the child and Piko to it; they climb the ladder and slide down together, then leave.
+   */
+  async slideOut(last) {
+    const kind = globalThis.__pikoSlide ?? slideFor(this.d.node?.id ?? this.d.edge?.id);
+    const W = this.scale.width;
+    const slide = buildSlide(this, kind, { ox: W, groundY: this.land.groundY, ground: this.d.region.ground });
+    this.slide = slide;
+    this.tweens.add({ targets: this.cameras.main, scrollX: W, duration: 1400, ease: 'Sine.easeInOut' });
+    await this.walkPiko({ x: last.x + 140, y: last.y });
+    await this.walkPiko(slide.foot);
+    await this.walkPiko(slide.top);
+    await this.walkPiko(slide.start);
+    sfx.whee();
+    await rideDown(this, this.hero, slide);
+    this.tweens.add({ targets: this.piko.body, y: -24, duration: 150, yoyo: true, repeat: 1 });
+    await this.walkPiko(slide.out);
   }
 
   close(result) {

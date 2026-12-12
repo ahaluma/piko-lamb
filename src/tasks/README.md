@@ -48,3 +48,13 @@ does not change.
 | pattern-row    | pattern          | drags the plank that continues the pattern into each gap    |
 | number-row     | number-sequence  | drags the missing number into each gap                      |
 | balance        | compare-sets     | puts as many items of each kind into its basket as over there, until the seesaw is level |
+| shapes         | shapes           | drags the stone of the same form and size into each hole of the bridge's plates |
+| order-size     | order-size       | builds the stair from the bottom up, each block one unit longer than the last |
+| position       | position         | lays the tiles on the deck where the crate's plan has them |
+| chance         | chance           | taps the ball machine with the better chance for the colour the next gap needs |
+
+**The shared gap block** (`GapDeckView.js`): every bridge whose deck has gaps (pattern and number
+rows, shapes, stairs, building plan) extends it and gives only its layout, its look and its rule
+for when a piece fits (`layout`, `pieces`, `drawGap`, `drawPiece`, `fits`, `rightPiece`; see the
+comment at the top). Glow, arrow, drag, falling back, help and the solved wave come from the
+block. The ball bridge has no pieces to drag (the child taps a machine) and is a `TaskView` of its own.

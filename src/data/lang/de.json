@@ -155,6 +155,10 @@
     "Vielen Dank!"
   ],
   "parent.skill.compare-sets": "Mengen vergleichen",
+  "parent.skill.shapes": "Formen",
+  "parent.skill.order-size": "Nach Länge ordnen",
+  "parent.skill.position": "Lage und Bauplan",
+  "parent.skill.chance": "Wahrscheinlichkeit",
   "count.request": [
     "Bring mir {n} {items}, dann lass ich dich durch.",
     "Ich möchte {n} {items}. Dann mache ich Platz.",
