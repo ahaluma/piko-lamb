@@ -3,19 +3,25 @@
 A place is the situation around a task: where it stands on the map, what structure the child
 meets, which building blocks it offers the task, what happens when the task is solved, and how
 the way opens. There are no characters: the place explains itself, and Piko says the question.
-The task (src/tasks) is only the math inside it and brings its own setup, so every task can be
-played at every place, and a seesaw bridge and a pattern bridge differ only in their task.
+Every task needs a visible reason, and the place provides it (concept.md, rule 28): every place
+has exactly one picture of a need, its **fixture**, in its own way. So far: the gate's ticket machine
+(`machine`), the bridge's missing deck (`deck`). The task (src/tasks) is only the math and is
+played on that fixture, so a scene shows one problem, and solving it is what opens the way. A
+seesaw bridge and a pattern bridge differ only in their task. A new place invents its own
+reason (a locked door, a hungry animal, ...); the gate's machine and ticket are not a pattern
+to copy.
 
 A place template is
 
-- data in `src/data/places/<id>.json`: `id`, `slot` (`station` node or `bridge` edge) and `river`
+- data in `src/data/places/<id>.json`: `id`, `slot` (`station` node or `bridge` edge), `fixture`
+  (`machine` or `deck`) and `river`
   (see `src/core/places.js`), and
 - a map marker in `src/places/<id>/marker.js`: `(scene, { node | edge, pos(id), onTap }) =>
   { open(animate) }`. It draws the place on the map, whatever the task, and opens it once the
   task is solved, and
 - a scene view in `src/places/<id>/view.js`, a subclass of `PlaceView` (see `PlaceView.js`). It
-  draws the structure and implements `area`, `panel` (its machine, or `null`), `panelSpot`
-  (where a task may put up its own machine), `pikoSpot`, `intro` (the place draws attention to
+  draws the structure and implements `area`, `fixture`, `panel` (its machine, or `null`), `deck`
+  (`{ x0, x1, y }` of the missing deck, or `null`), `pikoSpot`, `intro` (the place draws attention to
   itself without words), `reward(task)` (silent: a sound and an animation), `exitPath` and
   `atExitPoint(i)`.
 
@@ -29,7 +35,7 @@ A place can phrase any task line its own way: when the language files have `<pla
 said instead of `<key>`. The gate uses this for the ticket ("The ticket costs five apples."
 instead of "We need five apples.").
 
-| Place  | Slot    | Building blocks           | Reward (silent)                                                        |
+| Place  | Slot    | Fixture                   | Reward (silent)                                                        |
 |--------|---------|---------------------------|------------------------------------------------------------------------|
-| gate   | station | free area, ticket machine | the machine gives out a ticket; into the box at the gate, the lamp turns green, the gate opens |
-| bridge | bridge  | free area                 | the missing planks drop in, both walk over the bridge                  |
+| gate   | station | ticket machine (`machine`) | the machine gives out a ticket; into the box at the gate, the lamp turns green, the gate opens |
+| bridge | bridge  | the missing deck (`deck`) | the bridge holds (chime, one bounce), both walk over it                |

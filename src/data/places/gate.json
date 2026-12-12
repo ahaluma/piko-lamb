@@ -1,5 +1,6 @@
 {
   "id": "gate",
   "slot": "station",
-  "river": null
+  "river": null,
+  "fixture": "machine"
 }

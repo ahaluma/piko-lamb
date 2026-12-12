@@ -191,7 +191,7 @@ describe('task logic', () => {
     expect(countCollect.check({ count: 3 }, 4)).toBe('less');
   });
 
-  it('puts every task at the place of its slot, and any task type fits any place', () => {
+  it('puts every task at the place of its slot, and only on a fixture it is played on', () => {
     const kinds = { gate: new Set(), bridge: new Set() };
     many((seed) => {
       const m = gen(learnerAt(10, { count: 2, pattern: 2 }), seed);
@@ -201,8 +201,8 @@ describe('task logic', () => {
         kinds[t.place].add(t.type);
       }
     });
-    // Counting is asked at bridges too, and patterns at gates.
-    expect([...kinds.gate].sort()).toEqual(['count-collect', 'pattern-row']);
-    expect([...kinds.bridge].sort()).toEqual(['count-collect', 'pattern-row']);
+    // Counting goes into the gate's ticket machine, patterns lie on the bridge's deck.
+    expect([...kinds.gate].sort()).toEqual(['count-collect']);
+    expect([...kinds.bridge].sort()).toEqual(['pattern-row']);
   });
 });

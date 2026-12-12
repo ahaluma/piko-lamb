@@ -17,7 +17,8 @@ const ITEMS = [meadow.source.item, forest.source.item];
 export const balance = {
   id: 'balance',
   skills: ['compare-sets'],
-  attachTo: ['station', 'bridge'],
+  attachTo: ['bridge'],
+  fixtures: ['deck'], // played on the place's missing deck (see PlaceView.fixture)
   needsSource: false,
   lines: { ask: ['balance.ask', 'balance.askMixed'], other: ['balance.hint', 'balance.wrongKind', 'balance.notSame'] },
   generate({ difficulty, rng, region }) {

@@ -14,7 +14,7 @@ Piko the Lamb is a browser game that helps children aged 3 to 6 build a deeper u
 
 Piko the lamb cheerfully wanders off, and the child brings him back to his parents. Every round is short, with a new path network and a new region.
 
-**Places that explain themselves:** there are no characters in the scenes. A place shows by itself what it needs: a gate has a ticket machine whose screen shows the price as dots (or a digit), at a broken bridge the gaps in the planks are plainly visible. Piko says the question in a few words, while the things he talks about glow ("The ticket costs five apples."). The child does the task alone, so wrong answers are possible and are counted; Piko only helps when the child gets stuck (section 3). Every task can be asked at every place. All spoken lines have several equivalent variants, one is picked at random, so a round sounds a little different every day.
+**Places that explain themselves:** there are no characters in the scenes. Every task needs a visible reason, and the place provides it (rule 28). A place shows by itself what it needs, each in its own way: a gate has a ticket machine whose screen shows the price as dots (or a digit), at a broken bridge the deck over the river is missing. Piko says the question in a few words, while the things he talks about glow ("The ticket costs five apples."). The child does the task alone, so wrong answers are possible and are counted; Piko only helps when the child gets stuck (section 3). **One problem per scene:** every place has exactly one broken part, and the task is played on it: the price goes into the gate's ticket machine, the planks of a pattern are the bridge's deck, a seesaw is the bridge itself. Solving the task is what opens the way. All spoken lines have several equivalent variants, one is picked at random, so a round sounds a little different every day.
 
 **The child's own character:** the child plays a small character that wears their profile picture (the chosen animal or the photo) as its head. The child taps a place, the character walks there, and Piko follows behind it, on the map and in the scenes. A guest plays the fox.
 
@@ -46,22 +46,22 @@ The game switches between two views.
 
 1. **Map view:** the whole map of the mission is visible, with Piko, the paths, the places and the goal (his parents). The child always sees where Piko has to go. On the map the child only taps the next place, and Piko walks there. Gates and bridges show whether they are still closed or broken. The child and Piko stop in front of a closed gate. A broken bridge opens its scene from either bank, and a tap on the bridge itself works too (rule 25).
 2. **Scene view:** when Piko reaches a place with a task (a gate with a ticket machine, a broken bridge), a separate, detailed scene opens. It shows a beautiful landscape with sky, hills, flowers, butterflies and birds, and the task is played there with large, simple elements:
-   - A scene is put together from two templates: the **place** (section 4a) and the **task**. The place draws the structure and offers building blocks (a free area, a machine with a screen), the task takes what it needs and is played in front of it.
+   - A scene is put together from two templates: the **place** (section 4a) and the **task**. The place draws the structure and its one broken part (the **fixture**: the gate's ticket machine, the bridge's missing deck); the task is played on that fixture, with its other props (the tree, the pile of planks) in a free area. So a scene always shows exactly one problem.
    - At a gate, the child and Piko walk in, the screen of the ticket machine lights up, and Piko says the price, for example "The ticket costs three apples.", with the amount shown as dots on the screen. When the machine has what it wants, it gives out the ticket by itself, like a real machine. The child walks to the box on the gate post, the ticket goes into its slot, the lamp turns green, and only then does the gate open.
-   - At a bridge, the gaps between the planks light up and Piko says what is missing. Every bridge looks the same: its middle planks are missing. Once the task is solved, the missing planks drop in, and the child and Piko walk over the bridge.
-   - The tasks: pick apples from the tree into the backpack, then put them into the machine one by one (count, complete, digit and amount; section 4b); drag the plank that continues a pattern of colours or numbers into each gap of a row; put the same things, in the same number, into the child's basket of a seesaw as lie in the basket over there, until it lies level (a higher level mixes two kinds in different numbers).
-3. **Back to the map:** once the task is solved, with or without help, nobody speaks: the place rewards with a sound and a small animation (the ticket comes out, the planks drop in), and Piko hops twice. The child and Piko walk through the open gate or over the bridge until both have left the picture, and the map comes back with the way open. There they go through the gate; after a bridge they already stand on the far bank, because they crossed it in the scene. Then they continue to where the child wanted to go (rule 24).
+   - At a bridge, the river has posts and rails but no deck; the empty deck lights up and Piko says what is missing. The task is the deck: the planks of a pattern or number row lie over the river with gaps in it, or a seesaw spans the river, the child's basket on the near bank and the other on the far bank. Once the task is solved, the bridge holds (a chime and a bounce), and the child and Piko walk over it. Bridges need no machine.
+   - The tasks: pick apples from the tree into the backpack, then put them into the machine one by one (count, complete, digit and amount; section 4b); drag the plank that continues a pattern of colours or numbers into each gap of the bridge's deck; put the same things, in the same number, into the child's basket of the seesaw bridge as lie in the basket over there, until it lies level (a higher level mixes two kinds in different numbers).
+3. **Back to the map:** once the task is solved, with or without help, nobody speaks: the place rewards with a sound and a small animation (the ticket comes out, the bridge bounces once), and Piko hops twice. The child and Piko walk through the open gate or over the bridge until both have left the picture, and the map comes back with the way open. There they go through the gate; after a bridge they already stand on the far bank, because they crossed it in the scene. Then they continue to where the child wanted to go (rule 24).
 
 If the child needs help level 4 (avoid) and another way exists, a signpost in the scene points back to the map, where the start of the other way is highlighted.
 
 ## 4a. Places and tasks are templates
 
-A scene is a **place** plus a **task**, and they are independent: a seesaw bridge and a pattern bridge differ only in their task, and the same pattern can be asked at a gate.
+A scene is a **place** plus a **task**: a seesaw bridge and a pattern bridge differ only in their task. Every place has exactly one **fixture**, its broken part, and a task is played on it, so a scene never shows two problems. A task type names the fixtures it can be played on (`fixtures`): counting goes into a `machine` (gate), patterns, number rows and the seesaw make a `deck` (bridge). A new task can learn a new fixture later (for example counting planks onto a deck).
 
-- **Place template** (`src/data/places/<id>.json` and `src/places/<id>/`): where it stands in the graph (a station node or a bridge edge), the structure in the scene and its marker on the map (`src/places/<id>/marker.js`), the building blocks it offers the task (the free area, and a machine if it has one), the silent reward and the way out. So far: `gate` (ticket machine, ticket, box, gate opens) and `bridge` (the planks drop in, walk over it).
-- **Task** (`src/tasks/<id>/`): only the math. Each task brings its own setup: it draws its props in the free area, uses the place's machine or puts up its own, and has Piko say the question, always pointing at the things it is about. Its lines are neutral ("We need five apples."); a place can phrase a line its own way ("The ticket costs five apples.").
+- **Place template** (`src/data/places/<id>.json` and `src/places/<id>/`): where it stands in the graph (a station node or a bridge edge), the structure in the scene and its marker on the map (`src/places/<id>/marker.js`), its fixture (`fixture` in the data; `panel()` for a machine, `deck()` for a deck) and a free area, the silent reward and the way out. So far: `gate` (fixture: ticket machine; ticket, box, gate opens) and `bridge` (fixture: the missing deck; the bridge bounces, walk over it).
+- **Task** (`src/tasks/<id>/`): only the math. It is played on the place's fixture and brings its own setup: it draws its other props in the free area, and has Piko say the question, always pointing at the things it is about. Its lines are neutral ("We need five apples."); a place can phrase a line its own way ("The ticket costs five apples.").
 - **Building blocks** (`src/view/`): the machine with a screen and a slot (`panel.js`), the glow that shows what a line is about (`highlight.js`), drag and drop with drop targets (`drag.js`), and the drawn things (`draw.js`). New places and tasks are put together from them.
-- The generator picks the place from the mission template (station or bridge) and the task from the skill the child should practise; any task fits any place.
+- The generator picks the place from the mission template (station or bridge) and the task from the skill the child should practise, among the task types that fit that place's fixture.
 
 ## 4b. Counting with the backpack
 
@@ -197,12 +197,15 @@ names start with the rule number); the other rules are checked by playing.
 
 1. **The place explains itself; there are no characters.** A node or edge shows by itself what
    it needs: a gate has a ticket machine whose screen shows the price, a bridge shows its gaps.
-   Piko says the question. The place is only the structure and its building blocks, the task is
-   only the math, each task brings its own setup, and every task can be played at every place.
+   Piko says the question. The place is only the structure and its one broken part (the
+   fixture), the task is only the math and is played on that fixture, so a scene shows exactly
+   one problem.
    The child does the task alone, so a wrong answer is possible (counting: picking and putting
    in are two steps, section 4b). *(Test: no guards, helpers or pointers in the scenes or the
-   regions, the gate has a ticket machine, the task views draw no structure, and a count task
-   measures the picking and can go wrong.)*
+   regions, the gate has a ticket machine, every place has one fixture and every task is only
+   put where its fixture is, the bridge draws no deck of its own, the scene builds one place
+   and one task, the task views draw no structure, and a count task measures the picking and
+   can go wrong.)*
 2. **Every task trains a skill from skills.md,** with levels, prerequisites and a minimum age.
    *(Test: every task type's skills exist in `skills.json` with `maxLevel`, `needs` and
    `fromAge`, and every level generates a task.)*
@@ -219,7 +222,7 @@ names start with the rule number); the other rules are checked by playing.
    but the child only sees the situation (the machine still waits, apples are left over). The
    situation itself is the reward.
 6. **After solving, nobody speaks and the way opens.** The place rewards with a sound and a
-   small animation: at a gate the machine gives out the ticket, at a bridge the planks drop in.
+   small animation: at a gate the machine gives out the ticket, at a bridge the bridge bounces once.
    Piko says nothing and hops twice. *(Test: the task and the place say nothing when it is
    solved, and no place has a thank-you line.)*
 
@@ -322,6 +325,20 @@ names start with the rule number); the other rules are checked by playing.
     numbered places in the backpack, the numbered planks), the matching dots are shown with it, in
     rows of up to five, so the child can count when the digit is not known yet. *(Test: every
     place that draws a digit also draws `dotRows` for the same number.)*
+
+**Reason for the action** (an abstract rule for every node and edge, now and later)
+
+28. **Every task has a visible reason, and the place provides it.** A child does an action only
+    because the situation shows that it is needed. So every place template brings one picture
+    of a need (its fixture), and the task is the action that meets exactly that need; solving it
+    is what opens the way. The reason is part of the place, not of the task, and it differs
+    from place to place: at the gate the ticket machine wants something before the gate opens,
+    at a bridge the deck over the river is missing, a later place might be a locked door, a
+    hungry animal or an empty garden bed. The gate's machine and ticket are only one example of
+    this rule, not a pattern to copy: a bridge has no machine and no ticket, and a new place
+    invents its own reason. A scene never shows a need that the task does not meet, and never
+    two needs. *(Test: every place names one fixture, every task is only put where its fixture
+    is, and the scene builds exactly one place and one task; see rule 1.)*
 
 ## 11. Extensibility (required by design)
 

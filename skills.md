@@ -51,13 +51,13 @@ existing ones. "Source" names the items in the original list.
 | `one-to-one` | Give each one exactly one | 2.4, 2.15 | 3–4 | 2–3 / 4–5 / up to 6, with leftovers | none | gate | Each of the hen's chicks gets one corn; is a chick left without one? |
 | `subitize` | See small sets at a glance | 2.1 | 3–4 | 1–3 / up to 4 / up to 5, dice and scattered | none | gate, signpost | The machine shows a basket of pears for a moment; the child picks the card with as many dots. |
 | `count` (exists) | Count out a set for a number | 2.3, 2.5, 2.10 | 3–4 | 1–3 / 2–5 / 3–6 without slots | `one-to-one` | gate | The machine wants 4 apples; pick them into the backpack, then put them in. (`count-collect`) |
-| `compare-sets` (exists) | More, fewer, the same | 2.8, 2.6 | 3–4 | very different / differ by 2 / differ by 1 or equal, spread out | `count` (until `subitize` exists) | any place | The seesaw: the basket over there holds 3 apples; put 3 in your basket until it is level. Level 3 mixes two kinds in different numbers. (`balance`) |
+| `compare-sets` (exists) | More, fewer, the same | 2.8, 2.6 | 3–4 | very different / differ by 2 / differ by 1 or equal, spread out | `count` (until `subitize` exists) | bridge | The seesaw: the basket over there holds 3 apples; put 3 in your basket until it is level. Level 3 mixes two kinds in different numbers. (`balance`) |
 | `ordinal` (new) | First, second, third | not in the list | 4–5 | 1st–3rd / up to 5th / up to 5th, from the other end | `count` | gate | "Bring me the apple from the third tree." |
 | `match-sets` | The same amount, shown differently | 2.7, 1.15 | 4–5 | dots to objects up to 4 / up to 6 / fingers and dice up to 8 | `count`, `subitize` | gate | The machine's screen shows 5 dots; the child picks the basket with 5 plums. |
 | `numerals` | Number word and digit | 1.1, 1.2, 1.4 | 4–5 | 1–3 / 1–5 / 1–10, with 6 and 9 | `count` | signpost | The owl says "four"; the child picks the board with 4 to put the sign back. |
 | `numeral-set` (exists) | Digit and amount | 1.14 | 4–5 | 1–3 / 1–5 / 1–10 | `numerals`, `count` | gate | Like `count`, but the screen shows the digit 6 instead of dots. (`count-numeral`) |
 | `complete` (exists) | Fill up to a given total | 2.13, 3.3 | 4–5 | tray of 4–5 / tray of 6 / ten-frame | `count` | gate | The tray has 6 places and 4 apples are on it; fill the rest. (`count-complete`) |
-| `number-sequence` (exists) | Number order, next and missing | 1.6–1.9 | 4–5 | dots 1–5 / digits 1–5 / digits 1–10, two gaps | `numerals` | any place | The planks are numbered 1, 2, _, 4, 5; put the missing plank in. (`number-row`) |
+| `number-sequence` (exists) | Number order, next and missing | 1.6–1.9 | 4–5 | dots 1–5 / digits 1–5 / digits 1–10, two gaps | `numerals` | bridge | The planks are numbered 1, 2, _, 4, 5; put the missing plank in. (`number-row`) |
 | `count-back` (new) | Counting backward | not in the list | 5–6 | from 5 / from 10 / from 10, two gaps | `number-sequence` | bridge | The planks go down the hill: 5, 4, _, 2, 1. |
 | `split` | Split a set in two, several ways | 2.11, 3.1, 3.2 | 5–6 | 4–5 / 6–7 / up to 10, find a second way | `count`, `complete` | gate | Two hungry squirrels share 6 nuts: one tray each, both trays full. |
 | `five-frame` | See 5 and 10 as structure | 3.7, 2.14 | 5–6 | 6–7 as 5 and more / up to 10 / ten-frame at a glance | `subitize`, `complete` | gate | The tray is a ten-frame; the screen shows 7 as a full row of 5 and 2. |
@@ -66,7 +66,7 @@ existing ones. "Source" names the items in the original list.
 
 | ID | Skill | Source | From age | Levels 1 / 2 / 3 | Needs | Place | In-world example |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `pattern` (exists) | Continue and fill a repeating pattern | 4.1–4.3 | 3–4 | AB / AAB, ABB / ABC, AABB | none | any place | The row of planks goes red, blue, red, _; drag the matching plank. (`pattern-row`) |
+| `pattern` (exists) | Continue and fill a repeating pattern | 4.1–4.3 | 3–4 | AB / AAB, ABB / ABC, AABB | none | bridge | The row of planks goes red, blue, red, _; drag the matching plank. (`pattern-row`) |
 | `pattern-error` | Find the wrong piece | 4.8 | 5–6 | AB / AAB / ABC | `pattern` | bridge | One plank doesn't fit the pattern; tap it and swap it. |
 | `shapes` | Basic shapes, any size or turn | 7.1, 7.3, 7.4 | 3–4 | circle, square, triangle / plus rectangle, sizes / turned | none | bridge | The hole in the bridge is a triangle; pick the stone that fits. |
 | `sort` | Sort by one feature, then two | 5.1, 5.2, 5.10 | 3–4 | colour / shape or size / two features | `shapes` from level 2 | gate | The goat only eats red berries; put the red ones in her basket. |

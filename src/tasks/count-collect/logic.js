@@ -16,7 +16,8 @@ function check(params, given) {
 export const countCollect = {
   id: 'count-collect',
   skills: ['count'],
-  attachTo: ['station', 'bridge'],
+  attachTo: ['station'],
+  fixtures: ['machine'], // played on the place's ticket machine (see PlaceView.fixture)
   needsSource: true,
   lines: { ask: ['count.request', 'count.requestOne'], other: ['count.want', 'count.wantOne', 'count.less', 'count.lessOne', 'count.more'] },
   generate({ difficulty, rng, region }) {
@@ -34,7 +35,8 @@ export const countCollect = {
 export const countComplete = {
   id: 'count-complete',
   skills: ['complete'],
-  attachTo: ['station', 'bridge'],
+  attachTo: ['station'],
+  fixtures: ['machine'], // played on the place's ticket machine (see PlaceView.fixture)
   needsSource: true,
   lines: { ask: ['count.requestComplete', 'count.requestOne'], other: ['count.want', 'count.wantOne', 'count.less', 'count.lessOne', 'count.more', 'count.completeRest'] },
   generate({ difficulty, rng, region }) {
@@ -53,7 +55,8 @@ export const countComplete = {
 export const countNumeral = {
   id: 'count-numeral',
   skills: ['numeral-set'],
-  attachTo: ['station', 'bridge'],
+  attachTo: ['station'],
+  fixtures: ['machine'], // played on the place's ticket machine (see PlaceView.fixture)
   needsSource: true,
   lines: { ask: ['count.requestNumeral', 'count.request', 'count.requestOne'], other: ['count.want', 'count.wantOne', 'count.less', 'count.lessOne', 'count.more'] },
   generate({ difficulty, rng, region }) {

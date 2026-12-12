@@ -1,5 +1,9 @@
 {
   "id": "bridge",
   "slot": "bridge",
-  "river": { "x1": 0.7, "x2": 0.86 }
+  "river": {
+    "x1": 0.6,
+    "x2": 0.86
+  },
+  "fixture": "deck"
 }
