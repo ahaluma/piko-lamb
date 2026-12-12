@@ -2,5 +2,5 @@
   "id": "gate",
   "slot": "station",
   "river": null,
-  "fixture": "animal"
+  "obstacle": "animal"
 }

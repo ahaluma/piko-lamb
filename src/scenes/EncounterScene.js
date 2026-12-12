@@ -73,7 +73,7 @@ export class EncounterScene extends Phaser.Scene {
       land,
       place: placeDef.id,
       area: this.place.area(),
-      fixture: this.place.fixture(),
+      obstacle: this.place.obstacle(),
       animal: this.place.animal(),
       deck: this.place.deck(),
       progress: d.progress,

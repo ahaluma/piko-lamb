@@ -7,14 +7,15 @@ const BELLY_Y = -120;
 const VOICE = { pitch: 0.75, rate: 0.85 }; // deeper and slower than Piko, so the child hears who speaks
 
 /**
- * A hungry animal (a bear) that wants something: the need of a place, the reason for the task
- * (concept rule 28). It is no helper and explains nothing: it says what it wants ("I'm hungry.
- * Bring me five apples, and I'll open the gate."), shows it in a thought bubble, takes a basket
- * only when the amount is exactly right, and says thank you. Otherwise it says what it wants and
- * whether that is too many or too few.
+ * A hungry animal (a bear) that sits in the way: an obstacle that is the task (concept rule 29).
+ * It is no helper and explains nothing: it says what it wants ("I'm hungry. Bring me five
+ * apples, and I'll let you through."), shows it in a thought bubble, and the child puts things
+ * straight onto the plate in front of it. Once the child stops, it matches what lies on the plate
+ * to its bubble, one by one: exactly right, it eats and says thank you; otherwise it shakes its
+ * head and says what it wants and whether that is too many or too few.
  *
- * A task draws the wanted things into `bubble` (local coordinates, about 212 x 160 around 0, 0).
- * The basket is handed over at takePoint().
+ * A task draws the wanted things into `bubble` (local coordinates, about 212 x 160 around 0, 0),
+ * and its plate around plate().
  */
 export class HungryAnimal {
   constructor(scene, x, y, { scale = 1 } = {}) {
@@ -150,7 +151,13 @@ export class HungryAnimal {
     return { x: this.c.x, y: this.c.y - 210 * this.scale, r: 40 * this.scale };
   }
 
-  takePoint() {
-    return { x: this.c.x, y: this.c.y + BELLY_Y * this.scale, r: 110 * this.scale };
+  /** Where its plate lies: in front of it, on the ground. The task draws the plate, centred on x, no lower than y. */
+  plate() {
+    return { x: this.c.x, y: this.c.y + 40 * this.scale };
+  }
+
+  /** The animal itself, as a drop target: what is dropped on it lands on its plate. */
+  bodyPoint() {
+    return { x: this.c.x, y: this.c.y + BELLY_Y * this.scale, r: 120 * this.scale };
   }
 }

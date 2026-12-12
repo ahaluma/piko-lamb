@@ -15,9 +15,9 @@ describe('German count sentences', () => {
   });
 
   it('use the right number word and plural', () => {
-    expect(line('count.request', 'count.requestOne', 'apple', 1)).toBe('Bring mir einen Apfel, dann öffne ich.');
-    expect(line('count.request', 'count.requestOne', 'apple', 5)).toBe('Bring mir fünf Äpfel, dann öffne ich.');
-    expect(line('count.request', 'count.requestOne', 'berry', 1)).toBe('Bring mir eine Beere, dann öffne ich.');
+    expect(line('count.request', 'count.requestOne', 'apple', 1)).toBe('Bring mir einen Apfel, dann lass ich dich durch.');
+    expect(line('count.request', 'count.requestOne', 'apple', 5)).toBe('Bring mir fünf Äpfel, dann lass ich dich durch.');
+    expect(line('count.request', 'count.requestOne', 'berry', 1)).toBe('Bring mir eine Beere, dann lass ich dich durch.');
     expect(line('count.tooMany', 'count.tooManyOne', 'berry', 3)).toBe('Ich möchte drei Beeren. Das sind zu viele.');
     expect(line('count.tooMany', 'count.tooManyOne', 'apple', 1)).toBe('Ich möchte einen Apfel. Das sind zu viele.');
     expect(line('count.tooFew', 'count.tooFewOne', 'apple', 4)).toBe('Ich möchte vier Äpfel. Das sind zu wenig.');

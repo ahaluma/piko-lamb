@@ -191,7 +191,7 @@ describe('task logic', () => {
     expect(countCollect.check({ count: 3 }, 4)).toBe('less');
   });
 
-  it('puts every task at the place of its slot, and only on a fixture it is played on', () => {
+  it('puts every task at the place of its slot, and only on an obstacle it is played on', () => {
     const kinds = { gate: new Set(), bridge: new Set() };
     many((seed) => {
       const m = gen(learnerAt(10, { count: 2, pattern: 2 }), seed);

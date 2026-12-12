@@ -57,12 +57,12 @@ describe('language details', () => {
   it('English and Nepali say amounts naturally', () => {
     setVariantPicker(() => 0);
     setLanguage(languages.en);
-    expect(t('count.request', { n: { key: 'number.5' }, items: { key: 'item.apple.many' } })).toBe("Bring me five apples, and I'll open the gate.");
-    expect(t('count.requestOne', { item: { key: 'item.berry.one' } })).toBe("Bring me one berry, and I'll open the gate.");
+    expect(t('count.request', { n: { key: 'number.5' }, items: { key: 'item.apple.many' } })).toBe("Bring me five apples, and I'll let you through.");
+    expect(t('count.requestOne', { item: { key: 'item.berry.one' } })).toBe("Bring me one berry, and I'll let you through.");
     setVariantPicker(() => 0);
     setLanguage(languages.ne);
-    expect(t('count.request', { n: { key: 'number.5' }, items: { key: 'item.apple.many' } })).toBe('मलाई पाँचवटा स्याउ ल्याइदेऊ, अनि ढोका खोलिदिन्छु।');
-    expect(t('count.requestOne', { item: { key: 'item.apple.one' } })).toBe('मलाई एउटा स्याउ ल्याइदेऊ, अनि ढोका खोलिदिन्छु।');
+    expect(t('count.request', { n: { key: 'number.5' }, items: { key: 'item.apple.many' } })).toBe('मलाई पाँचवटा स्याउ ल्याइदेऊ, अनि बाटो छोडिदिन्छु।');
+    expect(t('count.requestOne', { item: { key: 'item.apple.one' } })).toBe('मलाई एउटा स्याउ ल्याइदेऊ, अनि बाटो छोडिदिन्छु।');
   });
 
   it('writes Nepali digits in Devanagari, the others in Latin digits', () => {

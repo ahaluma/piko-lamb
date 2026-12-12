@@ -5,10 +5,11 @@ import { hasKey } from './i18n.js';
 /**
  * Place templates: the kinds of places on the map where a task is played. A place is the
  * situation around the task, a task (src/tasks) is the math inside it, and any task can be
- * played where its fixture is. No helper stands at a place to explain: it explains itself (rule 1).
+ * played where its obstacle is. No helper stands at a place to explain: it explains itself (rule 1).
  *
- *   gate    on a station node: a closed gate with a hungry animal in front of it, which
- *           wants an exact amount of fruit. Reward: the fed animal steps aside, the gate opens.
+ *   gate    the station, on a node: a hungry bear sits in a narrow pass and wants an exact
+ *           amount of fruit (the obstacle is the task, rule 29; there is no gate, the id stays
+ *           so saved rounds still load). Reward: the fed bear trots off, the pass is free.
  *   bridge  on a bridge edge: a river, a bridge with missing planks. Reward: the planks drop
  *           in, the bridge is whole, both walk over it.
  *
@@ -17,7 +18,7 @@ import { hasKey } from './i18n.js';
  *   id: string,
  *   slot: 'station'|'bridge',      where in the graph it stands (a node or an edge)
  *   river: { x1, x2 }|null         a river in the scene, as parts of the screen width
- *   fixture: 'animal'|'deck',      its one need, the task is played on it
+ *   obstacle: 'animal'|'deck',      its one need, the task is played on it
  *   line?: string                  the one short line Piko says on arrival ("The bridge is broken.")
  * }
  * Piko says the task's question. A place can phrase a task line its own way: a key

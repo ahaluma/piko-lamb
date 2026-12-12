@@ -18,7 +18,8 @@ export const balance = {
   id: 'balance',
   skills: ['compare-sets'],
   attachTo: ['bridge'],
-  fixtures: ['deck'], // played on the place's missing deck (see PlaceView.fixture)
+  obstacles: ['deck'], // played on the place's missing deck (see PlaceView.obstacle)
+  checks: 'live', // the seesaw tilts with every thing (concept rule 29)
   needsSource: false,
   lines: { ask: [], other: [] }, // wordless: the bridge's own line says it is broken (rule 28)
   generate({ difficulty, rng, region }) {

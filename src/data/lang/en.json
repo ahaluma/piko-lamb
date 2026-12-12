@@ -156,14 +156,14 @@
   ],
   "parent.skill.compare-sets": "Comparing amounts",
   "count.request": [
-    "Bring me {n} {items}, and I'll open the gate.",
-    "I'd like {n} {items}. Then the gate opens.",
-    "Just {n} {items}, and I'll open up."
+    "Bring me {n} {items}, and I'll let you through.",
+    "I'd like {n} {items}. Then I'll move.",
+    "Just {n} {items}, and I'll make way."
   ],
   "count.requestOne": [
-    "Bring me {item}, and I'll open the gate.",
-    "I'd like {item}. Then the gate opens.",
-    "Just {item}, and I'll open up."
+    "Bring me {item}, and I'll let you through.",
+    "I'd like {item}. Then I'll move.",
+    "Just {item}, and I'll make way."
   ],
   "count.requestNumeral": [
     "Bring me as many {items} as the number shows.",
