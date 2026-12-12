@@ -24,7 +24,10 @@ A task type is a folder with two files:
   fixture's one wish (the animal's "Bring me five apples"); nobody counts along. Any line goes
   with `point` (`this.say(key, { point })`, or `ctx.animal.say(...)`), so the things it is about
   glow. `help(level)` for levels 1 to 3: level 1 is `showNextStep()`, Piko's hand and a glow
-  without words; counting aloud is level 2 or 3 at the earliest. It reports through
+  without words (Piko knows where: always right); level 2 is `pikoTry()`, Piko's own go at the
+  math with a guess from `src/core/piko.js` (right only about half the time; a wrong try is not
+  the child's mistake); level 3 is `solve()`, the emergency solution, always right and not
+  Piko's, only where no other way is left. Counting aloud belongs to Piko's try. It reports through
   `ctx.onActivity`, `ctx.onMistake`, `ctx.onProgress` and `ctx.onSolved`. The child does the task
   alone, so it must be possible to get it wrong, and a mistake goes to `ctx.onMistake`. On success
   Piko says nothing; only a creature whose need was met may say thank you.

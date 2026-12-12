@@ -23,11 +23,6 @@
     "Over here?",
     "Shall we go this way?"
   ],
-  "piko.together": [
-    "Together!",
-    "Let's do it together!",
-    "Come on, we can do it together!"
-  ],
   "item.apple.one": "one apple",
   "item.apple.many": "apples",
   "item.berry.one": "one berry",
@@ -209,5 +204,10 @@
     "The bridge is broken. Fix it to cross!",
     "Oh no, the bridge is broken! Let's fix it.",
     "The bridge is broken. We need to mend it."
+  ],
+  "piko.myTry": [
+    "Let me try!",
+    "My turn to try!",
+    "I'll have a go!"
   ]
 }

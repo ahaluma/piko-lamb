@@ -2,6 +2,7 @@ import { TaskView } from '../TaskView.js';
 import { balance } from './logic.js';
 import { drawItem, wiggle, pulse, dragHand } from '../../view/draw.js';
 import { highlight } from '../../view/highlight.js';
+import { guessAmount } from '../../core/piko.js';
 import { draggable, target } from '../../view/drag.js';
 import { speakNumber } from '../../core/i18n.js';
 import { sfx } from '../../core/sfx.js';
@@ -251,26 +252,21 @@ export class BalanceView extends TaskView {
 
   // ---------- help ----------
 
+  /**
+   * Help comes only after a pause or mistakes.
+   * 1: Piko shows *where*: both baskets glow, his hand drags from the pile into the near basket.
+   * 2: Piko's try: he counts the far side aloud and fills the near basket to his own guess. He is
+   *    right only about half the time (core/piko.js); the child sees whether the seesaw is level.
+   * 3: the emergency solution (only where no other way is left): the near basket gets exactly
+   *    what lies over there, so the game goes on. Always right; not Piko's skill.
+   */
   help(level) {
     if (this.solved || this.busy) return;
     if (level === 1) {
       this.showNextStep();
       pulse(this.scene, this.beam, { scale: 1.03 });
-    } else if (level === 2) {
-      // Simplify: the other kind goes away, and too many come back out.
-      this.pile.filter((e) => !e.inBasket && !balance.fits(this.params, e.id)).forEach((e) => {
-        e.obj.disableInteractive();
-        this.scene.tweens.add({ targets: e.obj, scale: 0, alpha: 0, duration: 300 });
-      });
-      this.pile = this.pile.filter((e) => e.inBasket || balance.fits(this.params, e.id));
-      this.extras().forEach((e) => {
-        this.takeOut(e);
-        this.goHome(e, true);
-      });
-      this.countFar();
-    } else if (level === 3) {
-      this.demonstrate();
-    }
+    } else if (level === 2) this.pikoTry();
+    else if (level === 3) this.solve();
   }
 
   /** Items in the near basket beyond what the far side has of their kind. */
@@ -282,29 +278,48 @@ export class BalanceView extends TaskView {
     });
   }
 
-  /** Piko helps: items go in one by one, counted, and the last one is left for the child. */
-  async demonstrate() {
+  /** Piko has a go: "Let me try!", he counts over there, then fills the near basket to his guess. */
+  async pikoTry() {
     this.busy = true;
-    this.ctx.piko.say('piko.together');
-    this.extras().forEach((e) => {
-      this.takeOut(e);
-      this.goHome(e, true);
-    });
-    // Per kind, as many as are still missing; the very last one is left for the child.
-    const todo = [];
-    for (const [id, n] of Object.entries(this.params.far)) {
-      const missing = n - this.near.filter((e) => e.id === id).length;
-      todo.push(...this.pile.filter((e) => !e.inBasket && e.id === id).slice(0, missing));
+    this.ctx.piko.say('piko.myTry');
+    await this.wait(this.countFar() + 300);
+    const target = { ...this.params.far };
+    const kinds = Object.keys(target);
+    const k = kinds[Math.floor(Math.random() * kinds.length)];
+    const available = this.pile.filter((e) => e.id === k).length;
+    target[k] = guessAmount(target[k], { max: available });
+    await this.fillTo(target, 500);
+    this.busy = false;
+  }
+
+  /** The emergency solution: the near basket gets exactly what lies over there. */
+  async solve() {
+    this.busy = true;
+    await this.fillTo(this.params.far, 300);
+    this.busy = false;
+    this.check();
+  }
+
+  /** The near basket gets `target` ({ kind: number }): what is too much or of another kind goes back, what is missing goes in. */
+  async fillTo(target, gapMs) {
+    const seen = {};
+    for (const e of [...this.near]) {
+      seen[e.id] = (seen[e.id] ?? 0) + 1;
+      if (seen[e.id] > (target[e.id] ?? 0)) {
+        this.takeOut(e);
+        this.goHome(e, true);
+      }
     }
-    todo.pop();
+    const todo = [];
+    for (const [id, n] of Object.entries(target)) {
+      const missing = n - this.near.filter((e) => e.id === id).length;
+      todo.push(...this.pile.filter((e) => !e.inBasket && e.id === id).slice(0, Math.max(0, missing)));
+    }
     for (const e of todo) {
       const b = this.nearBasketWorld();
-      await new Promise((resolve) => this.scene.tweens.add({ targets: e.obj, x: b.x, y: b.y, duration: 500, onComplete: resolve }));
+      await new Promise((resolve) => this.scene.tweens.add({ targets: e.obj, x: b.x, y: b.y, duration: gapMs, onComplete: resolve }));
       this.putIn(e);
-      await this.wait(400);
+      await this.wait(gapMs * 0.6);
     }
-    const last = this.pile.find((e) => !e.inBasket && this.near.filter((n) => n.id === e.id).length < (this.params.far[e.id] ?? 0));
-    if (last) wiggle(this.scene, last.obj, { repeat: 4 });
-    this.busy = false;
   }
 }

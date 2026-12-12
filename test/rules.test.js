@@ -219,10 +219,11 @@ describe('rules for nodes and edges', () => {
     }
   });
 
-  it('14: nobody counts along: the child counts; only Piko\'s demonstration (help) counts aloud, each item once', () => {
+  it('14: nobody counts along: the child counts; only Piko\'s try (help) counts aloud, each item once', () => {
     const view = src('src/tasks/count-collect/view.js');
     for (const name of ['onDrop', 'handOver', 'feed', 'intro', 'activate', 'showNextStep']) expect(methodBody(view, name), name).not.toMatch(/speakNumber/);
-    expect(methodBody(view, 'autoPick')).toMatch(/speakNumber\(count\)/);
+    expect(methodBody(view, 'fillTo')).toMatch(/if \(count\) speakNumber\(said\)/);
+    expect(methodBody(view, 'pikoTry')).toMatch(/count: true/);
     for (const name of ['putIn', 'onDrop', 'intro', 'check']) expect(methodBody(src('src/tasks/balance/view.js'), name), `balance ${name}`).not.toMatch(/speakNumber|countFar/);
   });
 
@@ -437,8 +438,32 @@ describe('pointing', () => {
     for (const type of [patternRow, numberRow, balance]) expect(linesOf(type), type.id).toEqual([]);
     expect(PLACES.bridge.line).toBe('bridge.broken');
     for (const path of ['src/tasks/count-collect/view.js', 'src/tasks/pattern-row/view.js', 'src/tasks/balance/view.js']) {
-      expect(methodBody(src(path), 'help'), path).toMatch(/level === 1\) \{\n\s+this\.showNextStep\(\)/);
+      expect(methodBody(src(path), 'help'), path).toMatch(/level === 1\)( \{\n\s+| )this\.showNextStep\(\)/);
     }
+  });
+
+  it('13: Piko knows where, but his try at the math is only a guess; the emergency solution is separate and always right', () => {
+    for (const [path, guess, right] of [
+      ['src/tasks/count-collect/view.js', /guessAmount\(this\.params\.count/, /fillTo\(this\.params\.count/],
+      ['src/tasks/pattern-row/view.js', /guessChoice\(right/, /this\.params\.sequence\[gap\]/],
+      ['src/tasks/balance/view.js', /guessAmount\(target\[k\]/, /fillTo\(this\.params\.far/],
+    ]) {
+      const code = src(path);
+      const help = methodBody(code, 'help');
+      expect(help, path).toMatch(/level === 2\) this\.pikoTry\(\)/);
+      expect(help, path).toMatch(/level === 3\) this\.solve\(\)/);
+      // Piko's try (help level 2) is his own guess, right only about half the time (core/piko.js) ...
+      expect(methodBody(code, 'pikoTry'), path).toMatch(guess);
+      expect(methodBody(code, 'pikoTry'), path).toMatch(/piko\.myTry/);
+      // ... the emergency solution never guesses: it uses the right answer and is not said to be Piko's.
+      const solve = methodBody(code, 'solve');
+      expect(solve, path).toMatch(right);
+      expect(solve, path).not.toMatch(/guess|piko\.say|myTry/);
+    }
+    // A wrong plank of Piko's falls back without counting as the child's mistake.
+    expect(methodBody(src('src/tasks/pattern-row/view.js'), 'pikoTry')).not.toMatch(/this\.mistake\(\)/);
+    // The emergency solution comes only where no other way is left.
+    expect(src('src/core/help.js')).toMatch(/if \(this\.canFail && this\.level === HELP\.SOLVE\) this\.level = HELP\.AVOID;/);
   });
 
   it('26: Piko\'s hand shows the next step, one item at a time, never the answer', () => {

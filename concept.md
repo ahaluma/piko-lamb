@@ -22,14 +22,13 @@ Piko the lamb cheerfully wanders off, and the child brings him back to his paren
 
 **End of a round:** once nothing stands between the child and the parents, the last stretch is walked by itself and Piko runs ahead to his parents, hopping. The family hops for joy and hearts fly; only a thank-you is said. The map stays, and a big round "next" button (an arrow) starts a new round on a new map. Only if the daily play time is used up does Piko get sleepy and the game returns to the start page (rules 22 and 23).
 
-Piko is also the child's friend and helper, but only when help is needed (after a pause or mistakes, section 8). He:
+Piko is also the child's friend and helper, but only when help is needed (after a pause or mistakes, section 8). **Piko knows what to do, not the math.** He knows where the tree is, where the basket is, where the hole in the bridge is and where the pieces lie, and his hand always shows that right. But at the math itself he is a child too and often wrong: when he has a go ("Let me try!"), he is right only about half the time. So his try is a proposal the child checks, never the answer. He:
 
-- shows the next step with his hand (where the gap is, which things to use),
-- counts along and demonstrates a solution (only where no other way is left),
-- breaks tasks into smaller steps,
-- does the part the child can't do yet,
-- points to easier detours,
-- and sometimes makes a mistake on purpose, so the child can correct him.
+- shows the next step with his hand (where the tree, the gap, the pieces are); always right,
+- has a go at the math himself, counting aloud, and is right about half the time,
+- points to easier detours.
+
+**The emergency solution is not Piko's.** Only when the child fails too often and no other way is left does the right solution come, so the game can go on. It is always right, it is something else than Piko's try, and it does not count in his roughly 50 % (section 8).
 
 ## 3. Design principles
 
@@ -82,7 +81,7 @@ The count tasks (count, complete, digit and amount) are played at the gate's hun
 
 **The animal checks the amount**, like a real one would: exactly right, it eats the apples, says thank you ("Thank you! Yummy!"), steps aside, and the gate opens. Not right, it shakes its head, gives the basket back and says what it wants: "I want five apples. That's too many." or "That's too few." Too few means another trip to the tree; too many means putting some back on the tree. Each refused basket is a mistake for the learner model. This is where the skill is measured.
 
-**No help at the start.** Only after a pause or a mistake does Piko show the next step: his hand taps the tree, drags an apple into the basket, taps the animal, or drags the basket to it, and the bubble glows. After a refusal the hand points back to the tree. He shows the action, never the answer: how many to pick is the child's to find. Counting aloud is help level 3, only where no other way is left. This setup belongs to the count tasks only; other tasks bring their own.
+**No help at the start.** Only after a pause or a mistake does Piko show the next step: his hand taps the tree, drags an apple into the basket, taps the animal, or drags the basket to it, and the bubble glows. After a refusal the hand points back to the tree. He shows the action, never the answer: how many to pick is the child's to find. Next, Piko has a go himself ("Let me try!"): he fills the basket to his own count, aloud, and is right only about half the time, so the child has to check before handing it over. Only where no other way is left does the emergency solution fill the basket right and hand it over by itself. This setup belongs to the count tasks only; other tasks bring their own.
 
 ## 5. Graphics and offline use
 
@@ -115,12 +114,12 @@ Help is given in stages and works without text:
 
 Nothing is shown at the start of a task. Help comes only when the child is inactive for a while or makes mistakes.
 
-1. **Gentle hint, without words:** Piko shows the next step with his hand, and what matters glows: the tree, the basket and the animal at a gate; the gap and the planks, or the two baskets of the seesaw, at a bridge.
-2. **Simplify:** the same task becomes easier, with fewer objects, fewer choices, or a solution that is already half done.
-3. **Demonstrate:** Piko shows the solution step by step and the child copies it, for example counting while pointing.
+1. **Hint, without words (Piko knows where):** Piko shows the next step with his hand, and what matters glows: the tree, the basket and the animal at a gate; the gap and the planks, or the two baskets of the seesaw, at a bridge. This is always right: Piko knows where things are.
+2. **Piko's try (Piko guesses the math):** Piko says "Let me try!" and has a go himself, counting aloud: he fills the basket, puts a plank into the gap, or fills the seesaw's basket. He is right only about half the time (`src/core/piko.js`): a wrong amount is one too many or too few, a wrong plank falls back (that is not the child's mistake). The child sees whether it fits, and checks or corrects it.
+3. **Emergency solution (not Piko's):** only where no other way is left and the child failed too often, the task is solved right, so the game goes on: the basket gets exactly the right amount and goes to the animal by itself, every gap gets its plank, the seesaw gets what lies over there. It is always right, it is not presented as Piko's, and it is not part of his roughly 50 %. The learner model counts it as help level 3.
 4. **Avoid:** because there are several paths, the child can take another one. The hard task comes back later in an easier form.
 
-**Failing is allowed where there is another way.** As long as a place has a way around it, Piko helps (levels 1 and 2) but never gives away the answer: after simplify comes avoid, and the child tries the other way. Only where no other way is left does Piko show the solution (level 3), so the child always gets home.
+**Failing is allowed where there is another way.** As long as a place has a way around it, there is help (levels 1 and 2) but never the answer: after Piko's try comes avoid, and the child tries the other way. Only where no other way is left does the emergency solution come (level 3), so the child always gets home.
 
 A mistake is never punished; its outcome is simply visible (for example, the train doesn't fit). In the background the game records where the child needed help and adapts the next tasks.
 
@@ -265,15 +264,17 @@ names start with the rule number); the other rules are checked by playing.
 **Help**
 
 13. **Help levels:** no help at the start. After a pause or mistakes, first a hint without
-    words (Piko's hand shows the next step, the things that matter glow), then simplify, then Piko
-    counts along, takes over a part or shows it, and finally he shows the detour. Where another way exists,
-    Piko never gives away the answer: after simplify he shows the detour, and failing is allowed.
-    Only where no other way is left does he show the solution. A failed stretch task costs no
-    level. *(Tests: `help.test.js`, `learner.test.js`; here: the tasks say and show nothing at
-    the start, and the hand comes only as help.)*
+    words (Piko's hand shows where, always right), then Piko's own try at the math (right only
+    about half the time; the child checks it), and finally the detour. Where another way exists,
+    there is never the answer: after Piko's try comes the detour, and failing is allowed. Only
+    where no other way is left comes the emergency solution: always right, not Piko's, not part
+    of his rate, only so the game goes on. A failed stretch task costs no level. *(Tests:
+    `help.test.js`, `piko.test.js` (Piko is right about half the time), `learner.test.js`; here:
+    the tasks say and show nothing at the start, the hand comes only as help, Piko's try uses
+    his guess, and the emergency solution never guesses.)*
 14. **Nobody counts along; the child counts.** Picking, handing over and filling a basket say no
-    number. Only Piko's demonstration (help level 3) counts aloud, each item once. *(Test: no
-    number is spoken while picking, handing over or filling; only the demonstration counts.)*
+    number. Only Piko's try (help level 2) counts aloud, each item once. *(Test: no number is
+    spoken while picking, handing over or filling; only Piko's try counts.)*
 
 **Route and generator**
 

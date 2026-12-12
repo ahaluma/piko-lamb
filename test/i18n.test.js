@@ -70,10 +70,10 @@ describe('place wording', () => {
   it('a place says a task line in its own words when it has them, else the plain line', async () => {
     const { placeLine } = await import('../src/core/places.js');
     const { setLanguage } = await import('../src/core/i18n.js');
-    setLanguage({ ...de, 'gate.piko.together': ['Am Tor zusammen!'] });
-    expect(placeLine('gate', 'piko.together')).toBe('gate.piko.together');
-    expect(placeLine('bridge', 'piko.together')).toBe('piko.together');
-    expect(placeLine('gate', { key: 'piko.together', params: { n: 1 } })).toEqual({ key: 'gate.piko.together', params: { n: 1 } });
+    setLanguage({ ...de, 'gate.piko.myTry': ['Am Tor probier ich!'] });
+    expect(placeLine('gate', 'piko.myTry')).toBe('gate.piko.myTry');
+    expect(placeLine('bridge', 'piko.myTry')).toBe('piko.myTry');
+    expect(placeLine('gate', { key: 'piko.myTry', params: { n: 1 } })).toEqual({ key: 'gate.piko.myTry', params: { n: 1 } });
     setLanguage(de);
   });
 });

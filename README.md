@@ -107,7 +107,8 @@ src/
     learner.js    learner model: skill levels, history
     profiles.js   child profiles: fields, validation, starting level
     playtime.js   play seconds per day, daily limit
-    help.js       help ladder: hint, simplify, demonstrate, avoid
+    help.js       help ladder: hint (where), Piko's try (a guess), emergency solution, avoid
+    piko.js       Piko's guess at the math: right about half the time
     tasks.js      task type registry (the math part of a scene)
     places.js     place templates (gate, bridge): slot in the graph, place-phrased lines
     i18n.js       language files and speech (the child never sees text)

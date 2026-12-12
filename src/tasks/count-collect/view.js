@@ -2,6 +2,7 @@ import { TaskView } from '../TaskView.js';
 import { countCollect } from './logic.js';
 import { drawItem, drawSource, wiggle, pulse, ring, dotRows, tapHand, dragHand } from '../../view/draw.js';
 import { draggable, target } from '../../view/drag.js';
+import { guessAmount } from '../../core/piko.js';
 import { speakNumber, digits } from '../../core/i18n.js';
 import { highlight } from '../../view/highlight.js';
 import { sfx } from '../../core/sfx.js';
@@ -473,68 +474,66 @@ export class CountCollectView extends TaskView {
 
   /**
    * Help comes only after a pause or mistakes, never at the start.
-   * 1: Piko shows the next step with his hand, and the bubble glows. No words.
-   * 2: simplify: the basket gets numbered places (or the hand again, if it has them).
-   * 3: Piko picks with counting aloud, the last one is left for the child (only where no other way is left).
+   * 1: Piko shows *where* with his hand (tree, basket, animal), and the bubble glows. No words.
+   * 2: Piko's try: he fills the basket to his own guess, counting aloud. He is right only about
+   *    half the time (core/piko.js); the child has to check it before handing it over.
+   * 3: the emergency solution (only where no other way is left): the basket gets exactly the
+   *    right amount and goes to the animal by itself. Always right; not Piko's skill.
    */
   help(level) {
     if (this.solved || this.busy) return;
-    if (level === 1) {
-      this.showNextStep();
-    } else if (level === 2) {
-      if (!this.slots) {
-        this.slots = true;
-        this.buildBag();
-        this.setInput(this.active);
-        pulse(this.scene, this.bag, { scale: 1.06 });
-      }
-      this.showNextStep();
-    } else if (level === 3) {
-      this.demonstrate();
-    }
+    if (level === 1) this.showNextStep();
+    else if (level === 2) this.pikoTry();
+    else if (level === 3) this.solve();
   }
 
-  /** Piko picks fruit from the tree into the basket, counting aloud, until it holds `target`. */
-  async autoPick(target, gapMs = 850) {
+  /** Piko has a go: "Let me try!", then he fills the basket to his guess, counting aloud. */
+  async pikoTry() {
+    const guess = guessAmount(this.params.count, { max: this.capacity() });
+    this.ctx.piko.say('piko.myTry');
+    await this.fillTo(guess, { count: true });
+  }
+
+  /**
+   * The emergency solution: exactly the right amount goes into the basket, and the basket goes
+   * to the animal by itself, so the game goes on. Nobody says it is Piko's.
+   */
+  async solve() {
+    await this.fillTo(this.params.count, { gapMs: 350 });
+    await this.goTo('animal');
+    await this.handOver();
+  }
+
+  /**
+   * The basket gets `target` fruit: extras go back to the tree, missing ones are picked. With
+   * `count`, each picked one is counted aloud (from what is in the basket).
+   */
+  async fillTo(target, { count = false, gapMs = 850 } = {}) {
     await this.goTo('tree');
     this.busy = true;
+    this.setInput(false);
+    const extra = this.inBag().filter((it) => !it.fixed).slice(Math.max(0, target - this.inBag().filter((it) => it.fixed).length));
+    for (const it of extra) {
+      it.where = 'tree';
+      sfx.boing();
+      this.place(it, 450);
+    }
+    this.reflowBag();
     const steps = [];
     let n = this.inBag().length;
-    for (const it of this.items.filter((i) => i.where === 'tree')) {
+    for (const it of this.items.filter((i) => i.where === 'tree' && !extra.includes(i))) {
       if (n >= target) break;
       n += 1;
-      const count = n;
+      const said = n;
       steps.push(() => {
         it.where = 'bag';
         sfx.pop();
         this.reflowBag(300);
-        speakNumber(count);
+        if (count) speakNumber(said);
       });
     }
     await this.sequence(steps, gapMs);
     this.busy = false;
     this.setInput(this.active);
-  }
-
-  /** Piko shows it: too many go back to the tree, then he picks with counting; the last one is left for the child. */
-  async demonstrate() {
-    this.ctx.piko.say('piko.together');
-    await this.goTo('tree');
-    const want = this.params.count;
-    this.inBag()
-      .filter((it) => !it.fixed)
-      .slice(Math.max(0, want - this.inBag().filter((it) => it.fixed).length))
-      .forEach((it) => {
-        it.where = 'tree';
-        sfx.boing();
-        this.place(it, 550);
-      });
-    this.reflowBag();
-    await this.autoPick(want - 1);
-    const last = this.items.find((i) => i.where === 'tree');
-    if (last) {
-      wiggle(this.scene, last.obj, { repeat: 4 });
-      ring(this.scene, this.bagPos.x, this.bagPos.y).setScale(2.5);
-    }
   }
 }

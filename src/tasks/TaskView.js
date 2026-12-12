@@ -58,7 +58,12 @@ export class TaskView {
     this.active = true;
   }
 
-  /** Help levels 1 (hint), 2 (simplify), 3 (demonstrate). Level 4 is handled by the scene. */
+  /**
+   * Help levels (core/help.js): 1 hint (Piko's hand shows where, always right), 2 try (Piko has a
+   * go at the math, right only about half the time, core/piko.js), 3 solve (the emergency
+   * solution: always right, not Piko's skill, only where no other way is left; the task is then
+   * solved so the game goes on). Level 4 is handled by the scene.
+   */
   help(_level) {}
 
   mistake() {
