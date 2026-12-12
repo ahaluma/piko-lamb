@@ -33,7 +33,16 @@ Piko is also the child's friend and helper. He:
 
 ## 3. Design principles
 
-- **Tasks come from the situation.** A task is never an abstract quiz; it is part of the world (for example, the ticket machine at a gate takes three apples).
+- **Tasks come from the situation.** A task is never an abstract quiz; it is part of the world (for example, the ticket machine at a gate takes three apples). See rule 28 and the reasons below.
+
+### Why math is always solved for a purpose
+
+1. **Young children cannot read the task, so the situation must explain it.** A child of 3 to 6 cannot read instructions and understands only a few spoken words. A situation they know from life (a closed gate, a machine that shows a price, a bridge with a hole) says *what* to do without words. Piko's one short line only names it.
+2. **A purpose makes the math meaningful.** Children learn numbers by using them for something: sharing, paying, building. Counting five apples *to get a ticket* is the same skill as counting five dots, but the child knows why the number matters and when it is right. This is how numbers are used in everyday life, and how early-math teaching works with young children.
+3. **The situation is the feedback.** Because the need is visible, the child sees by themselves whether it is met: the machine still waits, the plank does not fit, the seesaw hangs crooked. No one has to say "right" or "wrong" (rules 4 and 5), and a mistake is just part of the situation, not a judgement.
+4. **Motivation comes from the story, not from points.** The child wants to bring Piko home, so opening the gate matters. There are no stars or scores to collect (rule 5); the open way is the reward.
+5. **A real choice of route needs real obstacles.** The child can only weigh a short, harder way against a longer, easier one (section 9) if each task is an obstacle on the way, not a quiz beside it.
+6. **One clear need per scene keeps it understandable.** Two needs at once (a machine and a broken bridge) leave the child guessing which one counts, and solving one would "repair" the other for no visible reason. So every scene shows exactly one need, and the task meets exactly that one (rules 1 and 28).
 - **Visible feedback.** The result is shown, not judged. For example, the backpack has exactly as many places as requested, and the machine lights a dot for each apple it takes, so the child sees whether it fits.
 - **No punishment, no points, no stars.** The situation itself is the reward: the gate opens, the bridge holds, Piko gets home.
 - **As little language as possible.** See section 5.
@@ -328,8 +337,9 @@ names start with the rule number); the other rules are checked by playing.
 
 **Reason for the action** (an abstract rule for every node and edge, now and later)
 
-28. **Math is solved for a purpose: every task has a situation that needs it.** The child never
-    solves math because a game asks for math. The scene creates a situation that can only be
+28. **Math is solved for a purpose: every task has a situation that needs it** (why: section 3,
+    "Why math is always solved for a purpose"). The child never solves math because a game asks
+    for math. The scene creates a situation that can only be
     resolved with the math, and that situation is at the same time the explanation: a visual
     hint that says *what* to do and *why*, with as few words as possible. Piko's one short line
     only names it ("The ticket costs five apples."). The place provides the situation (its
