@@ -91,6 +91,14 @@ const pictures = {
   },
   // Points to the right; its tip is at 84, 30.
   'door-arrow': () => svg(90, 60, '<path d="M84 30 L48 4 L48 20 L6 20 L6 40 L48 40 L48 56Z" fill="#ffc21a" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>'),
+  // The way back to the map, for taking another way: a signpost arrow that turns round.
+  'door-back': () =>
+    svg(
+      120,
+      120,
+      '<circle cx="60" cy="64" r="54" fill="#12343b" opacity=".25"/><circle cx="60" cy="58" r="54" fill="#fff" stroke="#2d5b6b" stroke-width="6"/>' +
+        '<path d="M84 84 V60 A20 20 0 0 0 64 40 H44" fill="none" stroke="#3f8fe6" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 22 L26 40 L50 58Z" fill="#3f8fe6" stroke="#3f8fe6" stroke-width="6" stroke-linejoin="round"/>',
+    ),
   'door-cloud': () => svg(160, 90, '<g transform="translate(80,62)" fill="#fff"><ellipse cx="0" cy="0" rx="70" ry="26"/><circle cx="-30" cy="-14" r="28"/><circle cx="8" cy="-26" r="36"/><circle cx="44" cy="-8" r="24"/></g>'),
 };
 

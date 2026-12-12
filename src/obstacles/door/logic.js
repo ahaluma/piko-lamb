@@ -52,6 +52,18 @@ export function press(door) {
 }
 
 /**
+ * Before Piko helps, the machine gives back what the child threw in, so he starts where the
+ * child started. This is not an answer and not a mistake. Returns how many balls come back.
+ */
+export function emptyOut(door) {
+  if (door.open) return 0;
+  const returned = door.inside - door.start;
+  door.basket += returned;
+  door.inside = door.start;
+  return returned;
+}
+
+/**
  * Help level 2: Piko throws balls in himself and counts aloud. He is right about every second
  * time, otherwise one too many or one too few. Returns how many he throws in; the child still
  * presses the button.

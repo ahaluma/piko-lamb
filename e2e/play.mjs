@@ -4,6 +4,8 @@
  * goes on behind the turn picture).
  *
  *   npm run build && npm run test:e2e
+ *   node e2e/play.mjs anotherWay            only the scenarios named
+ *   SHOTS=/tmp/shots npm run test:e2e       also saves pictures of the scenes
  *
  * Each scenario has its own browser tab. Speech is replaced by a fast
  * fake that also notices lines spoken over each other. Chrome is taken from CHROME_PATH or the
@@ -28,7 +30,7 @@ const PROFILE = { id: 'x', name: 'Mia', age: 4, gender: 'girl', avatar: { type: 
 async function openPage(browser, url, { viewport = { width: 1280, height: 720 }, phone = false, rounds = 0 } = {}) {
   const page = await browser.newPage({ viewport, ...(phone ? { hasTouch: true, isMobile: true } : {}) });
   const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('pageerror', (e) => errors.push(e.message + (process.env.STACK ? ' @ ' + e.stack.split('\n').slice(1, 4).join(' | ') : '')));
   // The game reports what it caught itself (a step that hung, a broken step) as a warning.
   page.on('console', (m) => m.text().includes('[piko]') && errors.push(m.text().split('\n')[0]));
   await page.addInitScript(() => {
@@ -80,6 +82,11 @@ async function waitFor(page, fn, what, timeout = 20000) {
     })
     .catch((err) => `no state: ${err.message}`);
   throw new Error(`timed out: ${what} | ${state}`);
+}
+
+/** With SHOTS=<folder> every scenario leaves pictures of its scenes there. */
+async function shot(page, name) {
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${name}.png` });
 }
 
 function check(cond, msg) {
@@ -185,7 +192,7 @@ const doorReady = () => {
 const doorState = (page) =>
   page.evaluate(() => {
     const d = globalThis.__piko.game.scene.getScene('Door');
-    return { ...d.door, free: d.free.length, shown: d.shown.filter((b) => b.alpha === 1).length, digit: d.digit?.text ?? null, hidden: d.show.hidden, tube: d.task.params.tube, type: d.task.type };
+    return { ...d.door, start: d.door.start, free: d.free.length, shown: d.shown.filter((b) => b.alpha === 1).length, digit: d.digit?.text ?? null, hidden: d.show.hidden, tube: d.task.params.tube, type: d.task.type };
   });
 
 /** Drags one ball from the basket into the slot, the way a finger does. */
@@ -292,6 +299,7 @@ async function firstRoundOnTheMap(browser, url) {
   check((await page.evaluate(() => window.__said)).length === saidBefore, 'nobody speaks at the door');
   check(door.digit ? door.digit === String(door.target) : door.shown === door.target, `the display shows the question without sound (${door.type})`);
   check(await page.evaluate(() => !!globalThis.__piko.game.scene.getScene('Door').arrow), 'an arrow points at the slot');
+  await shot(page, 'door-1-question');
   // A ball let go beside the slot rolls back: nothing is thrown in by accident.
   const miss = await page.evaluate(() => globalThis.__piko.game.scene.getScene('Door').screenOf('ball'));
   await page.mouse.move(miss.x, miss.y);
@@ -343,6 +351,168 @@ async function bigRoundOnTheMap(browser, url) {
   await finish(page, errors);
 }
 
+const helpLevel = (page) => page.evaluate(() => globalThis.__piko.game.scene.getScene('Door').help.level);
+
+/** One wrong answer: one ball too many, the button, and wait until the child may go on (after Piko's help). */
+async function answerWrong(page, what) {
+  const d = await doorState(page);
+  const need = d.target - d.inside;
+  // After Piko's try or with balls inside already: add until it is one too many (or empty-handed when it is right now).
+  for (let i = 0; i < Math.max(1, need + 1); i++) await throwBall(page);
+  await pressButton(page);
+  await page.waitForTimeout(150);
+  await waitFor(page, doorReady, `${what}: the child may go on`, 60000);
+}
+
+/**
+ * Piko's help in a round with no other way: after the first mistake his hand shows the steps,
+ * after the second he tries himself and counts aloud (and is wrong here), after the third the
+ * right amount rolls in and the child only presses the button.
+ */
+async function pikoHelpsAtTheDoor(browser, url) {
+  const { page, errors, tap } = await openPage(browser, url);
+  await tap('.player');
+  await waitFor(page, gameShows, 'the game shows');
+  await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map').round.phase === 'map', 'the greeting ends', 30000);
+  await tapPlace(page, await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').mission.goal));
+  await waitFor(page, doorReady, 'the door is ready for the child', 40000);
+  check((await helpLevel(page)) === 0, 'no help at the start');
+  check(!(await page.evaluate(() => globalThis.__piko.game.scene.getScene('Door').help.canFail)), 'a first round has no other way');
+  const start = await doorState(page);
+
+  await answerWrong(page, 'first mistake');
+  check((await helpLevel(page)) === 1, 'after the first mistake the hand shows the steps');
+  check((await doorState(page)).inside === start.inside, 'the hand throws nothing in');
+
+  // Piko's try: here he is one off (he is right only about every second time).
+  await page.evaluate(() => {
+    window.__random = Math.random;
+    Math.random = () => 0.9;
+  });
+  const saidBefore = (await page.evaluate(() => window.__said)).length;
+  await answerWrong(page, 'second mistake');
+  await page.evaluate(() => (Math.random = window.__random));
+  check((await helpLevel(page)) === 2, 'after the second mistake Piko tries himself');
+  const tried = await doorState(page);
+  const thrown = tried.inside - start.inside;
+  const need = start.target - start.inside;
+  check(thrown >= 1 && Math.abs(thrown - need) === 1, `Piko threw ${thrown} for ${need}: one off`);
+  const words = (await page.evaluate(() => window.__said)).slice(saidBefore);
+  check(words.length === thrown + 1, `Piko says that he tries and counts every ball aloud (${words.join(' / ')})`);
+  check(!tried.open, 'Piko does not press the button');
+  check(await page.evaluate(() => !!globalThis.__piko.game.scene.getScene('Door').pointer), 'a hand points at the button');
+  await shot(page, 'help-2-piko-tried');
+
+  // The child trusts Piko and presses: not right. Now the right amount rolls in by itself.
+  await pressButton(page);
+  await page.waitForTimeout(150);
+  await waitFor(page, doorReady, 'third mistake: the child may go on', 60000);
+  check((await helpLevel(page)) === 3, 'after the third mistake comes the rescue');
+  const rescued = await doorState(page);
+  check(rescued.inside === rescued.target && !rescued.open, 'the right amount is in the machine, the door still closed');
+  check(await page.evaluate(() => !!globalThis.__piko.game.scene.getScene('Door').blink), 'the button blinks');
+  await shot(page, 'help-3-rescue');
+  await pressButton(page);
+  await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map').round.phase === 'end', 'through the door and home', 90000);
+  const history = await page.evaluate(() => JSON.parse(localStorage.getItem('piko.learner.x')).history);
+  check(history.length === 1 && history[0].solved && history[0].mistakes === 3 && history[0].maxHelp === 3, `the learner model knows it was the rescue (${JSON.stringify(history)})`);
+  await finish(page, errors);
+}
+
+/** After a pause without a move, Piko's hand shows the steps by itself. */
+async function pikoHelpsAfterAPause(browser, url) {
+  const { page, errors, tap } = await openPage(browser, url);
+  await tap('.player');
+  await waitFor(page, gameShows, 'the game shows');
+  await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map').round.phase === 'map', 'the greeting ends', 30000);
+  await tapPlace(page, await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').mission.goal));
+  await waitFor(page, doorReady, 'the door is ready for the child', 40000);
+  await page.waitForTimeout(3000);
+  check((await helpLevel(page)) === 0, 'no help in the first seconds');
+  await waitFor(page, () => globalThis.__piko.game.scene.getScene('Door').help.level === 1, 'the hand comes after a pause', 30000);
+  await page.waitForTimeout(1100);
+  await shot(page, 'help-1-hand');
+  await waitFor(page, doorReady, 'the child may go on after the hand', 30000);
+  const d = await doorState(page);
+  check(d.inside === d.start && d.mistakes === 0, 'a pause is not a mistake and throws nothing in');
+  await tapHome(page, false);
+  await waitFor(page, pagesShow, 'back on the landing page');
+  check(!(await page.evaluate(() => localStorage.getItem('piko.learner.x'))), 'a round that was left is not recorded');
+  await finish(page, errors);
+}
+
+/**
+ * A door that has a way around it: Piko never solves it. After his try he offers the other way;
+ * the child goes back to the map, where the hand shows that way, and comes home on it.
+ */
+async function anotherWay(browser, url) {
+  const { page, errors, tap } = await openPage(browser, url, { rounds: 12 });
+  await tap('.player');
+  await waitFor(page, gameShows, 'the game shows');
+  // A round whose first choice has a village with a door on its short way.
+  const found = await page.evaluate(() => {
+    const { app, game } = globalThis.__piko;
+    const make = app.newMission.bind(app);
+    for (let seed = 1; seed < 400; seed++) {
+      const m = make(seed);
+      const first = m.choices[0];
+      if (!first || m.tasks[first.short.taskId]?.obstacle !== 'door') continue;
+      app.newMission = () => make(seed);
+      game.scene.getScene('Map').scene.restart();
+      return { seed, task: first.short.taskId };
+    }
+    return null;
+  });
+  check(found, 'a round with a door at a choice exists');
+  await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map').mission.seed !== undefined && globalThis.__piko.game.scene.getScene('Map').round.phase === 'map', 'the chosen round starts', 40000);
+  await page.evaluate(() => delete globalThis.__piko.app.newMission);
+  // Walk towards the door of the short way, solving what lies before it.
+  let atDoor = false;
+  for (let taps = 0; taps < 12 && !atDoor; taps++) {
+    await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map').round.phase === 'map' || globalThis.__piko.game.scene.isActive('Door'), 'on the way to the choice', 40000);
+    if (await page.evaluate(() => globalThis.__piko.game.scene.isActive('Door'))) {
+      await waitFor(page, doorReady, 'the door is ready', 40000);
+      atDoor = await page.evaluate((id) => globalThis.__piko.game.scene.getScene('Door').task.id === id, found.task);
+      if (!atDoor) await playDoor(page);
+      continue;
+    }
+    const target = await page.evaluate((id) => {
+      const m = globalThis.__piko.game.scene.getScene('Map');
+      return m.mission.nodes.find((n) => n.obstacles?.some((o) => o.taskId === id)).id;
+    }, found.task);
+    await tapPlace(page, target);
+    await page.waitForTimeout(300);
+  }
+  check(atDoor, 'the child stands at the door of the short way');
+  check(await page.evaluate(() => globalThis.__piko.game.scene.getScene('Door').help.canFail), 'this door has a way around it');
+  await answerWrong(page, 'first mistake');
+  await answerWrong(page, 'second mistake');
+  check((await helpLevel(page)) === 2, 'Piko tried');
+  // Whatever Piko threw, the child makes it wrong and presses.
+  const d = await doorState(page);
+  if (d.inside === d.target) await throwBall(page);
+  await pressButton(page);
+  await page.waitForTimeout(150);
+  await waitFor(page, doorReady, 'third mistake: the child may go on', 60000);
+  check((await helpLevel(page)) === 4, 'Piko does not solve it: he offers the other way');
+  const after = await doorState(page);
+  check(!after.open && after.inside !== after.target, 'nothing was solved for the child');
+  const back = await page.evaluate(() => globalThis.__piko.game.scene.getScene('Door').screenOf('back'));
+  await page.waitForTimeout(500);
+  await shot(page, 'help-4-other-way');
+  await page.mouse.click(back.x, back.y);
+  await waitFor(page, () => !globalThis.__piko.game.scene.isActive('Door') && globalThis.__piko.game.scene.getScene('Map').round.phase === 'map', 'back on the map', 30000);
+  const map = await page.evaluate((id) => {
+    const m = globalThis.__piko.game.scene.getScene('Map');
+    return { closed: !m.round.solved.has(id), hand: m.signs.some((s) => s.isHand), result: m.round.results.at(-1) };
+  }, found.task);
+  check(map.closed, 'the door stays closed');
+  check(map.hand, 'the hand shows the other way');
+  await shot(page, 'help-4-map');
+  check(map.result.solved === false && map.result.maxHelp === 4, `the try is kept as not solved (${JSON.stringify(map.result)})`);
+  await finish(page, errors);
+}
+
 // ---------- run ----------
 
 const server = await preview({ preview: { port: 4179, strictPort: false }, logLevel: 'error' });
@@ -350,10 +520,13 @@ const url = server.resolvedUrls.local[0];
 const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
 // The scenarios on the pages run side by side. The ones that play a round draw a lot, so they
 // run one after another: side by side they slow each other down on a small test machine.
-const groups = [{ startAndComeBack, turnThePhone, parentsTryTheGame }, { firstRoundOnTheMap }, { bigRoundOnTheMap }];
+const groups = [{ startAndComeBack, turnThePhone, parentsTryTheGame }, { firstRoundOnTheMap }, { bigRoundOnTheMap }, { pikoHelpsAtTheDoor }, { pikoHelpsAfterAPause }, { anotherWay }];
+// `node e2e/play.mjs <name> ...` plays only the scenarios named.
+const only = process.argv.slice(2);
 let failed = 0;
 let count = 0;
-for (const scenarios of groups) {
+for (const group of groups) {
+  const scenarios = Object.fromEntries(Object.entries(group).filter(([name]) => !only.length || only.includes(name)));
   await Promise.all(
     Object.entries(scenarios).map(async ([name, run]) => {
       const t0 = Date.now();

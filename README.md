@@ -13,8 +13,8 @@ in a pull request.
 | 1 | Frame and core: model, learner rules, the math of the automatic door, the services | done |
 | 2 | Map and round: draw the network, walk, start, way home, end | done |
 | 3 | Village with the automatic door and the slide | done |
-| 4 | Help and Piko: hand, Piko's try, emergency solution, detour | next |
-| 5 | Bridges: planks (pattern, number row) and seesaw | |
+| 4 | Help and Piko: hand, Piko's try, emergency solution, detour | done |
+| 5 | Bridges: planks (pattern, number row) and seesaw | next |
 | 6 | Landing page and parent area in the new look | |
 | 7 | Ice-cream truck and backpack | |
 | 8 | More bridges: shapes, stairs, building plan, balls | |
@@ -23,7 +23,9 @@ in a pull request.
 A round can be played: the child walks on the map, solves the automatic door of every village
 (match an amount, match a digit, complete an amount), slides down and comes home. What it did at
 the doors goes into the learner model. Until step 5 a bridge still mends itself when the child
-stands in front of it, and nothing is recorded about it. Help from Piko comes in step 4.
+stands in front of it, and nothing is recorded about it. After a pause or a mistake Piko helps,
+one level at a time: his hand shows the steps, he has a try himself, and at the end the right
+amount rolls in, or he offers another way where there is one.
 [concept.md](concept.md), [skills.md](skills.md) and [docs/extending.md](docs/extending.md) still
 describe the first version; they are rewritten in step 9.
 

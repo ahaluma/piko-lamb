@@ -277,3 +277,35 @@ describe('what the learner model gets', () => {
     expect(round.results.map((r) => r.solved)).toEqual([false, true]);
   });
 });
+
+describe('another way', () => {
+  it('a round with one village has no way around it', () => {
+    const round = new Round(small());
+    round.begin();
+    expect(round.canAvoid()).toBe(false); // not at an obstacle
+    go(round, round.mission.goal);
+    expect(round.phase).toBe('obstacle');
+    expect(round.canAvoid()).toBe(false);
+  });
+
+  it('at a choice, each of the two ways can be left for the other', () => {
+    const m = withBridge();
+    const round = new Round(m);
+    round.begin();
+    let seen = 0;
+    for (let i = 0; i < 20 && round.phase !== 'end'; i++) {
+      if (round.phase === 'map') {
+        if (round.runHome()) break;
+        const next = round.graph.findPath(round.at, m.goal, { solved: round.solved })[1];
+        go(round, next);
+      }
+      if (round.phase === 'obstacle') {
+        const choice = m.choices.find((c) => c.short.taskId === round.active.task.id || c.detour.taskIds.includes(round.active.task.id));
+        expect(round.canAvoid()).toBe(Boolean(choice));
+        if (choice) seen += 1;
+        solveHere(round);
+      }
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
+});

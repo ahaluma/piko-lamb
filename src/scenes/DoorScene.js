@@ -2,7 +2,9 @@ import Phaser from 'phaser';
 import { app } from '../app.js';
 import { director } from '../game.js';
 import { sfx } from '../core/sfx.js';
-import { createDoor, throwIn, press } from '../obstacles/door/logic.js';
+import { speak, speakNumber } from '../core/i18n.js';
+import { HelpLadder, HELP } from '../core/help.js';
+import { createDoor, throwIn, press, emptyOut, pikoThrows, rescueThrows } from '../obstacles/door/logic.js';
 import { AT, STAGE, basketSpots, tubeSpots, displayLayout, compareSpots, BASKET_BALL } from '../obstacles/door/layout.js';
 import { slideUse } from '../playthings/slide/shapes.js';
 import { slideKeys } from '../view/slideart.js';
@@ -14,6 +16,7 @@ import { lengthOf, pointAt } from '../core/maplayout.js';
 const Z = { sky: 0, slide: 10, rider: 12, slideFront: 14, inside: 20, leaf: 21, frame: 22, machine: 30, tube: 31, glass: 32, slot: 33, shown: 34, ball: 40, basket: 41, figure: 45, compare: 55, sign: 58, drag: 60 };
 const CHILD = 0.7; // size of the child's figure in front of the door
 const PIKO = 0.56;
+const IDLE = 9000; // so long without a move, and Piko helps one level more
 const SMALL = 0.42; // how much smaller both are on the slide, which stands further back
 
 /**
@@ -25,7 +28,12 @@ const SMALL = 0.42; // how much smaller both are on the slide, which stands furt
  * Nobody speaks and nothing counts along. The scene only shows and moves things; what is right
  * is decided by obstacles/door/logic.js, where things stand by obstacles/door/layout.js.
  *
- * Started by the map with { task, obstacle, round, onDone }; `onDone` runs after the slide.
+ * Help comes only after a pause or a mistake, one level at a time (core/help.js): Piko's hand
+ * shows the steps, then Piko has a try and counts aloud, and at the end either the right amount
+ * rolls in by itself or, where there is another way, Piko offers to take it.
+ *
+ * Started by the map with { task, obstacle, round, onDone, onLeave }: `onDone` runs after the
+ * slide, `onLeave` when the child goes back to the map to take another way.
  */
 export class DoorScene extends Phaser.Scene {
   constructor() {
@@ -33,7 +41,7 @@ export class DoorScene extends Phaser.Scene {
   }
 
   init(data) {
-    Object.assign(this, { task: data.task, obstacle: data.obstacle, round: data.round, onDone: data.onDone });
+    Object.assign(this, { task: data.task, obstacle: data.obstacle, round: data.round, onDone: data.onDone, onLeave: data.onLeave });
   }
 
   create() {
@@ -47,6 +55,7 @@ export class DoorScene extends Phaser.Scene {
     this.use = slideUse(this.kind);
     this.inside = []; // the balls in the machine, in the order they came
     this.free = []; // the balls in the basket
+    this.help = new HelpLadder({ idleMs: IDLE, canFail: this.round.canAvoid(), onLevel: (level) => this.giveHelp(level) });
     this.drawBackdrop();
     this.drawSlide();
     this.drawDoor();
@@ -62,6 +71,10 @@ export class DoorScene extends Phaser.Scene {
     this.input.on('dragend', (pointer, ball) => this.letGo(ball));
     this.cameras.main.fadeIn(250, 143, 211, 244);
     this.intro();
+  }
+
+  update(time, delta) {
+    if (!this.busy && !this.free.some((b) => b.held)) this.help.tick(delta);
   }
 
   /** The stage is always whole on the screen, in the middle; the backdrop fills the rest. */
@@ -232,6 +245,7 @@ export class DoorScene extends Phaser.Scene {
   pickUp(ball) {
     if (this.busy || !this.free.includes(ball)) return;
     ball.held = true;
+    this.help.activity();
     ball.setDepth(Z.drag);
     this.tweens.killTweensOf(ball);
     ball.setDisplaySize(BASKET_BALL * 2.4, BASKET_BALL * 2.4);
@@ -243,6 +257,7 @@ export class DoorScene extends Phaser.Scene {
     if (!ball.held) return;
     ball.held = false;
     const near = Math.hypot(ball.x - AT.slot.x, ball.y - AT.slot.y) < AT.slot.reach;
+    this.help.activity();
     if (!this.busy && near && throwIn(this.door)) this.intoSlot(ball);
     else this.backToBasket(ball);
   }
@@ -272,8 +287,7 @@ export class DoorScene extends Phaser.Scene {
     ball.disableInteractive();
     const place = this.tube.spots[this.inside.length];
     this.inside.push(ball);
-    this.arrow?.destroy();
-    this.arrow = null;
+    this.clearSigns();
     const size = this.tube.r * 2;
     ball.setDepth(Z.tube);
     this.settle();
@@ -297,6 +311,7 @@ export class DoorScene extends Phaser.Scene {
   pressButton() {
     if (this.busy) return;
     this.busy = true;
+    this.clearSigns();
     for (const ball of this.free) {
       if (!ball.held) continue;
       ball.held = false;
@@ -318,7 +333,15 @@ export class DoorScene extends Phaser.Scene {
       director.play([down, this.wait(250), ...this.openAndSlide()]);
     } else {
       this.round.mistake();
-      director.play([down, this.wait(250), ...this.compare(answer, thrown), () => (this.busy = false)]);
+      director.play([
+        down,
+        this.wait(250),
+        ...this.compare(answer, thrown),
+        () => {
+          this.busy = false;
+          this.help.mistake();
+        },
+      ]);
     }
   }
 
@@ -388,43 +411,209 @@ export class DoorScene extends Phaser.Scene {
 
   /** Everything the child threw in falls out and rolls back into the basket; the machine is as at the start. */
   fallBack(answer, balls) {
-    return {
-      name: 'fall back',
-      limit: 6000 + balls.length * 300,
-      run: () =>
-        new Promise((resolve) => {
-          const stay = balls.slice(0, this.door.start);
-          const back = balls.slice(this.door.start);
-          this.inside = stay;
-          stay.forEach((ball, i) => {
-            const s = this.tube.spots[i];
-            ball.setDepth(Z.tube);
-            this.tweens.add({ targets: ball, x: s.x, y: s.y, displayWidth: this.tube.r * 2, displayHeight: this.tube.r * 2, duration: 300, onComplete: () => ball.setVisible(this.glass) });
-          });
-          if (!back.length) return this.time.delayedCall(stay.length ? 350 : 0, resolve);
-          const taken = new Set(this.free.map((b) => b.spot));
-          back.forEach((ball, i) => {
-            ball.spot = this.spots.findIndex((s, k) => !taken.has(k));
-            taken.add(ball.spot);
-            const s = this.spots[ball.spot];
-            const floor = STAGE.ground - BASKET_BALL;
+    return { name: 'fall back', limit: 6000 + balls.length * 300, run: () => new Promise((resolve) => this.rollBack(balls, resolve)) };
+  }
+
+  /** `balls` are all balls of the machine: the first ones belong to it and go back into the tube, the others roll into the basket. */
+  rollBack(balls, resolve) {
+    const stay = balls.slice(0, this.door.start);
+    const back = balls.slice(this.door.start);
+    this.inside = stay;
+    stay.forEach((ball, i) => {
+      const s = this.tube.spots[i];
+      ball.setDepth(Z.tube);
+      this.tweens.add({ targets: ball, x: s.x, y: s.y, displayWidth: this.tube.r * 2, displayHeight: this.tube.r * 2, duration: 300, onComplete: () => ball.setVisible(this.glass) });
+    });
+    if (!back.length) return this.time.delayedCall(stay.length ? 350 : 0, resolve);
+    const taken = new Set(this.free.map((b) => b.spot));
+    back.forEach((ball, i) => {
+      ball.spot = this.spots.findIndex((s, k) => !taken.has(k));
+      taken.add(ball.spot);
+      const s = this.spots[ball.spot];
+      const floor = STAGE.ground - BASKET_BALL;
+      this.tweens.chain({
+        targets: ball,
+        delay: i * 110,
+        tweens: [
+          { y: floor, x: ball.x - 20, displayWidth: BASKET_BALL * 2, displayHeight: BASKET_BALL * 2, duration: 420, ease: 'Bounce.easeOut', onStart: () => ball.setDepth(Z.compare) },
+          { x: AT.basket.x + 120, angle: -360, duration: 260, ease: 'Sine.easeIn' },
+          { x: s.x, y: s.y, angle: -540, duration: 300, ease: 'Back.easeOut', onStart: () => sfx.pop() },
+        ],
+        onComplete: () => {
+          ball.setAngle(0).setDepth(Z.ball);
+          this.makeFree(ball);
+          if (i === back.length - 1) resolve();
+        },
+      });
+    });
+  }
+
+  // ---------- help, one level at a time ----------
+
+  clearSigns() {
+    this.arrow?.destroy();
+    this.pointer?.destroy();
+    this.blink?.stop();
+    this.arrow = this.pointer = this.blink = null;
+    this.button.setScale(0.5);
+  }
+
+  giveHelp(level) {
+    this.round.helped(level);
+    this.busy = true;
+    this.clearSigns();
+    const steps = { [HELP.HINT]: () => this.showSteps(), [HELP.TRY]: () => this.pikoTries(), [HELP.SOLVE]: () => this.rescue(), [HELP.AVOID]: () => this.otherWay() }[level]();
+    director.play([...steps, () => (this.busy = false)]);
+  }
+
+  /** A hand without the bobbing of the map's hand: the scene moves it. */
+  hand(x, y) {
+    const h = paint.hand(this, x, y).setDepth(Z.drag + 1);
+    this.tweens.killTweensOf(h);
+    return h.setPosition(x, y);
+  }
+
+  /** Level 1: Piko's hand carries a ball from the basket to the slot and then taps the button. It shows the steps, never the amount. */
+  showSteps() {
+    return [
+      {
+        name: 'hand shows the steps',
+        limit: 12000,
+        run: () =>
+          new Promise((resolve) => {
+            const from = this.free.find((b) => !b.held) ?? { x: AT.basket.x, y: AT.basket.rim - 20 };
+            const hand = this.hand(from.x + 6, from.y - 4);
+            const ghost = this.ball(from.x, from.y, BASKET_BALL, Z.drag).setAlpha(0.6);
             this.tweens.chain({
-              targets: ball,
-              delay: i * 110,
+              targets: hand,
               tweens: [
-                { y: floor, x: ball.x - 20, displayWidth: BASKET_BALL * 2, displayHeight: BASKET_BALL * 2, duration: 420, ease: 'Bounce.easeOut', onStart: () => ball.setDepth(Z.compare) },
-                { x: AT.basket.x + 120, angle: -360, duration: 260, ease: 'Sine.easeIn' },
-                { x: s.x, y: s.y, angle: -540, duration: 300, ease: 'Back.easeOut', onStart: () => sfx.pop() },
+                { y: '-=14', duration: 220, yoyo: true, repeat: 1 },
+                { x: AT.slot.x + 6, y: AT.slot.y - 14, duration: 950, ease: 'Sine.easeInOut', onUpdate: () => ghost.setPosition(hand.x - 6, hand.y + 4) },
+                { y: '+=0', duration: 250, onStart: () => this.tweens.add({ targets: ghost, y: AT.slot.y + 10, scale: 0, alpha: 0, duration: 240 }) },
+                { x: AT.button.x + 6, y: AT.button.y - 6, duration: 650, ease: 'Sine.easeInOut' },
+                { y: '-=22', duration: 200, yoyo: true, repeat: 2 },
               ],
               onComplete: () => {
-                ball.setAngle(0).setDepth(Z.ball);
-                this.makeFree(ball);
-                if (i === back.length - 1) resolve();
+                hand.destroy();
+                ghost.destroy();
+                resolve();
               },
             });
-          });
+          }),
+      },
+    ];
+  }
+
+  /** The machine gives back what the child threw in, so the helper starts where the child started. */
+  giveBack() {
+    return {
+      name: 'give back',
+      limit: 12000,
+      run: () =>
+        new Promise((resolve) => {
+          if (!emptyOut(this.door)) return resolve();
+          const balls = this.inside.slice();
+          for (const ball of balls.slice(this.door.start)) ball.setPosition(AT.flap.x, AT.flap.y).setVisible(true);
+          this.rollBack(balls, resolve);
         }),
     };
+  }
+
+  /** One ball flies from the basket into the slot by itself. */
+  flyIn() {
+    return new Promise((resolve) => {
+      const ball = this.free.find((b) => !b.held);
+      if (!ball || !throwIn(this.door)) return resolve();
+      ball.setDepth(Z.drag);
+      this.tweens.add({
+        targets: ball,
+        x: AT.slot.x,
+        y: AT.slot.y - 70,
+        duration: 420,
+        ease: 'Sine.easeOut',
+        onComplete: () => {
+          this.intoSlot(ball);
+          this.time.delayedCall(420, resolve);
+        },
+      });
+    });
+  }
+
+  /**
+   * Level 2: Piko has a try. He throws balls in himself and counts aloud. He is right only about
+   * every second time, so the child has to check; the child presses the button.
+   */
+  pikoTries() {
+    return [
+      this.say('piko.myTry'),
+      this.giveBack(),
+      this.together({ targets: this.piko, x: AT.basket.x - 132, duration: 500, ease: 'Sine.easeInOut' }),
+      {
+        name: 'piko throws',
+        limit: 60000,
+        run: async (signal) => {
+          const n = pikoThrows(this.door);
+          for (let i = 1; i <= n && !signal.aborted; i++) {
+            this.tweens.add({ targets: this.piko.body, y: '-=34', duration: 160, yoyo: true, ease: 'Quad.easeOut' });
+            await Promise.all([this.flyIn(), new Promise((resolve) => speakNumber(i, { onEnd: resolve }))]);
+          }
+        },
+      },
+      () => this.pointAt(AT.button.x, AT.button.y - 44),
+    ];
+  }
+
+  /** Level 3, only where there is no other way: the right amount rolls in by itself and the button blinks. */
+  rescue() {
+    return [
+      this.giveBack(),
+      {
+        name: 'rescue',
+        limit: 30000,
+        run: async (signal) => {
+          const n = rescueThrows(this.door);
+          for (let i = 0; i < n && !signal.aborted; i++) await this.flyIn();
+        },
+      },
+      () => {
+        this.blink = this.tweens.add({ targets: this.button, scale: { from: 0.5, to: 0.6 }, duration: 360, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      },
+    ];
+  }
+
+  /** Level 4, where there is another way: Piko offers it. The child may go, or stay and try on. */
+  otherWay() {
+    // Offered once in words; after that only the hand reminds.
+    return [
+      ...(this.back ? [] : [this.say('piko.otherWay')]),
+      () => {
+        if (!this.back) {
+          this.back = this.add.image(96, 330, 'door-back').setScale(0).setDepth(Z.sign);
+          this.tweens.add({ targets: this.back, scale: 0.5, duration: 350, ease: 'Back.easeOut' });
+          this.back.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.goBack());
+        }
+        this.pointAt(96, 290);
+      },
+    ];
+  }
+
+  /** A bobbing hand that stays until the child does something. */
+  pointAt(x, y) {
+    this.pointer?.destroy();
+    this.pointer = paint.hand(this, x, y).setDepth(Z.drag + 1);
+  }
+
+  /** The child leaves the door closed and goes back to the map. */
+  goBack() {
+    if (this.busy) return;
+    this.busy = true;
+    sfx.tap();
+    this.round.leave();
+    this.close(this.onLeave);
+  }
+
+  say(key) {
+    return { name: `say ${key}`, run: () => new Promise((resolve) => speak(key, { onEnd: resolve })), limit: 15000 };
   }
 
   // ---------- right: the door opens, up the ladder and down the slide ----------
@@ -442,7 +631,7 @@ export class DoorScene extends Phaser.Scene {
         run: () =>
           new Promise((resolve) => {
             sfx.chime();
-            this.arrow?.destroy();
+            this.clearSigns();
             this.lamp.setTexture('door-lamp-green');
             this.tweens.add({ targets: this.leaves[0], scaleX: 0.06, duration: 620, ease: 'Sine.easeInOut' });
             this.tweens.add({ targets: this.leaves[1], scaleX: -0.06, duration: 620, ease: 'Sine.easeInOut', onComplete: resolve });
@@ -540,11 +729,14 @@ export class DoorScene extends Phaser.Scene {
 
   /** Back to the map: the way is open. */
   leave() {
+    this.close(this.onDone);
+  }
+
+  close(then) {
     this.cameras.main.fadeOut(220, 143, 211, 244);
     this.cameras.main.once('camerafadeoutcomplete', () => {
-      const done = this.onDone;
       this.scene.stop();
-      done?.(this.result);
+      then?.(this.result);
     });
   }
 
@@ -561,9 +753,9 @@ export class DoorScene extends Phaser.Scene {
 
   // ---------- for the browser tests ----------
 
-  /** Where something is on the screen, in page pixels: 'ball' (one in the basket), 'slot', 'button'. */
+  /** Where something is on the screen, in page pixels: 'ball' (one in the basket), 'slot', 'button', 'back'. */
   screenOf(what) {
-    const p = what === 'ball' ? this.free.find((b) => !b.held) : AT[what];
+    const p = what === 'ball' ? this.free.find((b) => !b.held) : what === 'back' ? this.back : AT[what];
     if (!p) return null;
     const cam = this.cameras.main;
     const box = this.game.canvas.getBoundingClientRect();

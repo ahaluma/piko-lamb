@@ -137,6 +137,15 @@ export class Round {
     return true;
   }
 
+  /**
+   * Is there a way home that does not need this obstacle? Then the child may leave it unsolved,
+   * and Piko never solves it for the child (see core/help.js, `canFail`).
+   */
+  canAvoid() {
+    if (this.phase !== 'obstacle') return false;
+    return this.graph.findPath(this.at, this.mission.goal, { avoidTask: this.active.task.id }) !== null;
+  }
+
   /** The obstacle is solved: its way stays open for the rest of the round. Returns the result. */
   solve() {
     if (this.phase !== 'obstacle') return null;
