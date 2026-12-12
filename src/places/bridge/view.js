@@ -1,5 +1,5 @@
 import { PlaceView } from '../PlaceView.js';
-import { pulse } from '../../view/draw.js';
+import { pulse, ring } from '../../view/draw.js';
 import { sfx } from '../../core/sfx.js';
 
 const PLANKS = 9;
@@ -7,9 +7,9 @@ const HOLES = [3, 4, 5];
 const PLANK_H = 46;
 
 /**
- * Bridge, scene view: a river with a wooden bridge whose middle planks are missing, and the
- * beaver on the child's bank. Every bridge looks the same; only the task differs.
- * Reward: the missing planks fly in one after another, then both walk over the bridge.
+ * Bridge, scene view: a river with a wooden bridge whose middle planks are missing. Nobody stands
+ * there: the holes show what is wrong. Every bridge looks the same; only the task differs.
+ * Reward: the missing planks drop in one after another, then both walk over the bridge.
  */
 export class BridgeView extends PlaceView {
   constructor(scene, ctx) {
@@ -22,8 +22,6 @@ export class BridgeView extends PlaceView {
     this.x1 = Math.min(W - 20, river.x2 + 70);
     this.step = (this.x1 - this.x0) / PLANKS;
     this.buildBridge();
-    // The beaver waits on the child's bank, at the head of the bridge.
-    this.placeHelper(ctx.region.bridgeKeeper, W * 0.6, H * 0.7, { scale: 1.6 });
   }
 
   area() {
@@ -68,14 +66,18 @@ export class BridgeView extends PlaceView {
     return p;
   }
 
-  /** Thank-you, then the missing planks fly in from the beaver, one after another. */
-  async reward(task) {
-    super.reward(task);
-    await this.wait(500);
-    const from = this.helperObj;
+  /** The holes glow once, so the child sees what is broken. */
+  async intro() {
+    for (const i of HOLES) ring(this.scene, this.plankX(i), this.deckY, { repeat: 1 });
+  }
+
+  /** The missing planks drop in, one after another, without words (rule 6). */
+  async reward(_task) {
+    sfx.chime();
+    await this.wait(300);
     for (const i of HOLES) {
-      const plank = this.drawPlank(i, this.deckY - 39).setPosition(from.x, from.y - 60).setScale(0.4);
-      await this.tween({ targets: plank, x: this.plankX(i), y: this.deckY, scale: 1, duration: 380, ease: 'Sine.easeInOut' });
+      const plank = this.drawPlank(i, this.deckY - 39).setPosition(this.plankX(i), this.deckY - 160).setAlpha(0);
+      await this.tween({ targets: plank, y: this.deckY, alpha: 1, duration: 380, ease: 'Bounce.easeOut' });
       sfx.pop();
       pulse(this.scene, plank, { scale: 1.2, repeat: 0 });
       this.planks.push(plank);

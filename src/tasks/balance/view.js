@@ -29,13 +29,6 @@ export class BalanceView extends TaskView {
     this.setTilt(false);
   }
 
-  /** Tapping the helper: the far side is counted aloud. */
-  onHelperTap() {
-    if (!this.active || this.busy || this.solved) return;
-    this.ctx.onActivity();
-    this.countFar();
-  }
-
   // ---------- building ----------
 
   buildBeam() {
@@ -128,18 +121,13 @@ export class BalanceView extends TaskView {
     return { x: this.pivot.x + lx * Math.cos(a) - ly * Math.sin(a), y: this.pivot.y + lx * Math.sin(a) + ly * Math.cos(a) };
   }
 
-  /** What the pointer shows: the near basket, the far basket, an item of the right kind. */
+  /** What lights up while a line is said: the near basket, the far basket. */
   nearBasketPoint() {
     return { ...this.nearBasketWorld(), r: 34 };
   }
 
   farBasketPoint() {
     return { ...this.toWorld(this.farBasket.x, -36), r: 34 };
-  }
-
-  pointRightKind() {
-    const e = this.pile.find((p) => !p.inBasket && balance.fits(this.params, p.id));
-    return e ? [{ x: e.obj.x, y: e.obj.y, r: ITEM_R }] : [this.farBasketPoint()];
   }
 
   nearBasketWorld() {
@@ -188,7 +176,7 @@ export class BalanceView extends TaskView {
     if (this.solved || this.near.length !== this.params.count) return;
     if (balance.solved(this.params, this.nearIds())) return this.succeed();
     this.mistake();
-    this.helperCall('balance.notSame', { point: () => [this.farBasketPoint()] });
+    this.say('balance.notSame', { point: () => [this.farBasketPoint()] });
     this.scene.tweens.add({ targets: this.beam, angle: { from: -4, to: 4 }, duration: 220, yoyo: true, repeat: 3, onComplete: () => this.setTilt() });
   }
 
@@ -218,9 +206,9 @@ export class BalanceView extends TaskView {
     if (!balance.fits(this.params, entry.id)) {
       // The other kind does not belong here: it rolls back. Visible, not punished.
       this.mistake();
-      this.helperCall(
+      this.say(
         { key: 'balance.wrongKind', params: { items: { key: `item.${Object.keys(this.params.far)[0]}.many` } } },
-        { point: () => this.pointRightKind() },
+        { point: () => [this.farBasketPoint()] },
       );
       wiggle(this.scene, entry.obj, { angle: 14, repeat: 1 });
       return this.goHome(entry, true);
@@ -232,7 +220,7 @@ export class BalanceView extends TaskView {
 
   async intro() {
     const kinds = Object.keys(this.params.far);
-    this.helperCall(kinds.length > 1 ? 'balance.askMixed' : { key: 'balance.ask', params: { items: { key: `item.${kinds[0]}.many` } } }, {
+    this.say(kinds.length > 1 ? 'balance.askMixed' : { key: 'balance.ask', params: { items: { key: `item.${kinds[0]}.many` } } }, {
       point: () => [this.nearBasketPoint(), this.farBasketPoint()],
     });
     this.scene.tweens.add({ targets: this.beam, angle: this.beam.angle + 3, duration: 300, yoyo: true, repeat: 2 });
@@ -273,7 +261,7 @@ export class BalanceView extends TaskView {
   help(level) {
     if (this.solved || this.busy) return;
     if (level === 1) {
-      this.helperCall('balance.hint', { point: () => [this.farBasketPoint(), this.nearBasketPoint()] });
+      this.say('balance.hint', { point: () => [this.farBasketPoint(), this.nearBasketPoint()] });
       this.countFar();
       pulse(this.scene, this.beam, { scale: 1.03 });
     } else if (level === 2) {

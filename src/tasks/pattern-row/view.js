@@ -43,14 +43,6 @@ export class PatternRowView extends TaskView {
     this.pile = [];
   }
 
-  /** Tapping the helper: the hint, and the rhythm once more. */
-  onHelperTap() {
-    if (!this.active || this.busy || this.solved) return;
-    this.ctx.onActivity();
-    this.helperCall(this.lines.hint, { point: () => this.pointGaps(1) });
-    this.rhythm(this.params.unit.length * 2);
-  }
-
   /** A wooden frame the planks lie in. */
   buildFrame(x0, x1) {
     const g = this.scene.add.graphics().setDepth(this.rowY - 10);
@@ -62,12 +54,12 @@ export class PatternRowView extends TaskView {
     g.fillRoundedRect(x0 - 50, y + PLANK / 2 + 6, x1 - x0 + 100, 12, 6);
   }
 
-  /** What the pointer shows: the open gaps. */
+  /** What lights up while a line is said: the open gaps. */
   pointGaps(max) {
     return this.openGaps().slice(0, max).map((g) => ({ ...this.spots[g], r: PLANK / 2 }));
   }
 
-  /** What the pointer shows: the planks to choose from. */
+  /** What lights up while a line is said: the planks to choose from. */
   pointPile() {
     return [{ ...this.pileCenter, r: PILE / 2 }];
   }
@@ -131,7 +123,7 @@ export class PatternRowView extends TaskView {
     } else {
       // Doesn't fit: it wobbles in the gap and falls back. Visible, not punished.
       this.mistake();
-      this.helperCall(this.lines.wrong, { point: () => this.pointPile() });
+      this.say(this.lines.wrong, { point: () => this.pointPile() });
       sfx.boing();
       const p = this.spots[gap];
       this.scene.tweens.add({
@@ -201,8 +193,8 @@ export class PatternRowView extends TaskView {
   // ---------- flow ----------
 
   async intro() {
-    this.helperCall(this.lines.ask, { point: () => this.pointGaps(2) });
-    await this.wait(3200);
+    this.say(this.lines.ask, { point: () => this.pointGaps(2) });
+    await this.wait(2400);
     this.buildPile();
     await this.wait(500);
   }
@@ -233,7 +225,7 @@ export class PatternRowView extends TaskView {
   help(level) {
     if (this.solved || this.busy) return;
     if (level === 1) {
-      this.helperCall(this.lines.hint, { point: () => this.pointGaps(1) });
+      this.say(this.lines.hint, { point: () => this.pointGaps(1) });
       this.rhythm(this.params.unit.length * 2);
     } else if (level === 2) {
       // Simplify: fewer choices (at most one plank that doesn't fit).

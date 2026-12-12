@@ -12,7 +12,7 @@ import { drawHero, HERO_FACE } from '../view/hero.js';
 import { Follower } from '../view/follow.js';
 import { preloadArt, keys } from '../view/art.js';
 import { toScreen, toGrid, TILE_W, TILE_H } from '../view/iso.js';
-import { drawSheep, drawSource, drawSignpost, drawGuard, heart, ring, wiggle, pulse, tapHand } from '../view/draw.js';
+import { drawSheep, drawSource, drawSignpost, heart, ring, wiggle, pulse, tapHand } from '../view/draw.js';
 
 const WALK_SPEED = 0.2; // px per ms
 const IDLE_HINT_MS = 9000;
@@ -341,7 +341,7 @@ export class MissionScene extends Phaser.Scene {
     }
   }
 
-  /** Map markers for the places: a closed gate with its guard, or a bridge with missing planks (whatever the task). */
+  /** Map markers for the places: a closed gate with its ticket machine, or a bridge with missing planks (whatever the task). */
   createMarkers() {
     this.markers = new Map();
     for (const task of Object.values(this.mission.tasks)) {
@@ -366,14 +366,18 @@ export class MissionScene extends Phaser.Scene {
     bar.fillStyle(0xffffff, 1);
     for (let i = 0; i < 3; i++) bar.fillRect(12 + i * 24, -6, 9, 12);
     c.add([g, bar]);
-    const def = this.region.guards.find((x) => x.id === node.guard) ?? this.region.guards[0];
-    const guard = drawGuard(this, p.x + 66, p.y + 4, def).setScale(0.8).setDepth(p.y + 4);
+    // The ticket machine beside the gate (nobody stands there).
+    const m = this.add.graphics({ x: p.x + 66, y: p.y + 4 }).setDepth(p.y + 4);
+    m.fillStyle(0x1e88e5, 1);
+    m.fillRoundedRect(-17, -62, 34, 62, 6);
+    m.fillStyle(0xffffff, 1);
+    m.fillRoundedRect(-12, -55, 24, 18, 4);
+    m.fillStyle(0x66bb6a, 1);
+    m.fillCircle(0, -24, 6);
     return {
       open: (animate = true) => {
-        if (animate) {
-          this.tweens.add({ targets: bar, angle: -80, duration: 600, ease: 'Back.easeOut' });
-          this.tweens.add({ targets: guard, y: guard.y - 16, duration: 160, yoyo: true, repeat: 2 });
-        } else bar.setAngle(-80);
+        if (animate) this.tweens.add({ targets: bar, angle: -80, duration: 600, ease: 'Back.easeOut' });
+        else bar.setAngle(-80);
       },
     };
   }
@@ -394,25 +398,12 @@ export class MissionScene extends Phaser.Scene {
       if (HOLES.includes(i)) holes.push({ x, y, mark: this.add.rectangle(x, y, 18, 26, 0x1a237e, 0.25).setStrokeStyle(2, 0xffffff, 0.8).setRotation(angle).setDepth(y) });
       else plank(x, y);
     }
-    // The bridge keeper sits next to the bridge on the map too.
-    let keeper = null;
-    if (this.region.bridgeKeeper) {
-      const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
-      const nx = -(b.y - a.y) / len;
-      const ny = (b.x - a.x) / len;
-      const side = ny >= 0 ? 1 : -1; // in front of the bridge, so it isn't hidden
-      // On the bank at the near end of the bridge (where the child arrives), beside the path.
-      const kx = a.x + (b.x - a.x) * 0.1 + nx * side * 60;
-      const ky = a.y + (b.y - a.y) * 0.1 + ny * side * 60;
-      keeper = drawGuard(this, kx, ky, this.region.bridgeKeeper).setScale(0.6).setDepth(ky);
-    }
     // The bridge itself can be tapped too.
     const zone = this.add.zone((a.x + b.x) / 2, (a.y + b.y) / 2, 110, 110).setDepth(Math.min(a.y, b.y) - 100);
     zone.setInteractive({ hitArea: new Phaser.Geom.Circle(55, 55, 55), hitAreaCallback: Phaser.Geom.Circle.Contains, useHandCursor: true });
     zone.on('pointerdown', () => this.onBridgeTap(edge));
     return {
       open: (animate = true) => {
-        if (animate && keeper) this.tweens.add({ targets: keeper, y: keeper.y - 14, duration: 160, yoyo: true, repeat: 2 });
         holes.forEach((h, i) => {
           h.mark.destroy();
           const p = plank(h.x, h.y);

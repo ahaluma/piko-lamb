@@ -5,7 +5,7 @@ import de from '../src/data/lang/de.json';
 const line = (manyKey, oneKey, id, n) =>
   n === 1 ? t(oneKey, { item: { key: `item.${id}.one` } }) : t(manyKey, { n: { key: `number.${n}` }, items: { key: `item.${id}.many` } });
 
-describe('German guard sentences', () => {
+describe('German count sentences', () => {
   beforeAll(() => {
     setLanguage(de);
     setVariantPicker(() => 0); // first variant
@@ -17,10 +17,10 @@ describe('German guard sentences', () => {
     expect(line('gate.count.request', 'gate.count.requestOne', 'berry', 1)).toBe('Das Ticket kostet eine Beere.');
     expect(line('count.less', 'count.lessOne', 'berry', 3)).toBe('Zu viele! Nur drei Beeren.');
     expect(line('count.less', 'count.lessOne', 'apple', 1)).toBe('Zu viele! Nur einen Apfel.');
-    expect(line('count.more', 'gate.count.want', 'apple', 4)).toBe('Noch mehr! Ich möchte vier Äpfel.');
+    expect(line('count.more', 'gate.count.want', 'apple', 4)).toBe('Noch mehr! Wir brauchen vier Äpfel.');
   });
 
-  it('never leaves a raw key or placeholder in a spoken guard line', () => {
+  it('never leaves a raw key or placeholder in a spoken count line', () => {
     for (const id of ['apple', 'berry'])
       for (let n = 1; n <= 10; n++)
         for (const [many, one] of [['gate.count.request', 'gate.count.requestOne'], ['count.less', 'count.lessOne'], ['count.more', 'gate.count.want'], ['gate.count.want', 'gate.count.wantOne']]) {
@@ -51,8 +51,8 @@ describe('spoken variants', () => {
     }
   });
 
-  it('varies the start, the end and the guard', () => {
-    for (const k of ['intro.lost', 'intro.parents', 'intro.tap', 'end.thanks', 'gate.count.request', 'count.less', 'count.more', 'gate.thanks', 'row.ask', 'row.wrong', 'bridge.thanks'])
+  it('varies the start, the end and the questions', () => {
+    for (const k of ['intro.lost', 'intro.parents', 'intro.tap', 'end.thanks', 'gate.count.request', 'count.request', 'count.less', 'count.more', 'row.ask', 'row.wrong', 'balance.ask'])
       expect(variants(de[k]).length, k).toBeGreaterThanOrEqual(3);
   });
 

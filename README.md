@@ -53,29 +53,32 @@ browser cannot run the unbuilt source.
 - Tap your picture on the landing page to start a round.
 - You play your own character, with your profile picture as its head. The map shows the
   whole way to Piko's parents. Tap a place and your character walks there; Piko follows.
-- At a place (a gate or a bridge), a scene opens and the helper (on your side) greets you and
-  asks. A bridge opens from either bank, or when you tap the bridge itself.
-- **Places** are templates: the place brings the structure, the helper, the reward and the way
-  out; the math task is a separate part, and every task can be played at every place.
-  - **Gate:** the guard hands you a ticket; you put it into the box on the gate post, the lamp
-    turns green and the gate opens.
-  - **Bridge:** the middle planks are missing; they fly in, and you walk over the bridge.
+- At a place (a gate or a bridge), a scene opens. There are no characters: the place shows
+  what it needs, and Piko says the question while the things it is about glow. A bridge opens
+  from either bank, or when you tap the bridge itself.
+- **Places** are templates: the place brings the structure, its building blocks (a free area,
+  a machine with a screen), a silent reward and the way out; the math task is a separate part,
+  brings its own setup, and every task can be played at every place.
+  - **Gate:** a ticket machine shows the price. When it has what it wants, it gives out the
+    ticket; you put it into the box on the gate post, the lamp turns green and the gate opens.
+  - **Bridge:** the middle planks are missing; they drop in, and you walk over the bridge.
 - **Tasks** (the math):
-  - **Count:** bring some apples or berries (the helper shows the amount as dots, or as a digit):
-    drag them from the tree onto the tray. Without slots on the tray, the helper takes it when
-    you pause, or when you tap the helper. Some trays already hold a few.
+  - **Count:** the machine's screen shows the amount as dots, or as a digit. Pick apples or
+    berries from the tree into your backpack (Piko counts along), then put them into the
+    machine one by one. Too few: back to the tree. Too many: they are left over. At a bridge the
+    task puts up its own machine. Some backpacks already hold a few.
   - **Pattern row / number row:** drag the plank that continues the pattern (colours or
     numbers) into each gap.
   - **Seesaw:** put as many things of the same kind into your basket as lie in the one over
     there, until the seesaw is level. Harder: two kinds in different numbers.
-- When the task is solved, only the helper says thank you. You and Piko walk through the gate
-  or over the bridge, and the map comes back.
+- When the task is solved, nobody speaks: the ticket comes out or the planks drop in. You and
+  Piko walk through the gate or over the bridge, and the map comes back.
 - When no task is left on the way, the last stretch walks by itself and Piko runs home to his
   parents.
 - The house button goes home. The round is kept and continues next time.
 
 The path network is generated for every round from the learner model (`src/core/generator.js`).
-It is built from segments: a *station* (a guard on the way) or a *choice* (a short route with a
+It is built from segments: a *station* (a gate on the way) or a *choice* (a short route with a
 task at the child's level, or a long detour with an easier task and at least two places more).
 The `growth` table in the mission template says which segments a round has: one station at the
 start, a choice after 2 rounds, then more segments after 4, 7 and 10 rounds. Older children start
@@ -95,12 +98,12 @@ src/
     playtime.js   play seconds per day, daily limit
     help.js       help ladder: hint, simplify, demonstrate, avoid
     tasks.js      task type registry (the math part of a scene)
-    places.js     place templates (gate, bridge): helper, thank-you, slot in the graph
+    places.js     place templates (gate, bridge): slot in the graph, place-phrased lines
     i18n.js       language files and speech (the child never sees text)
     random.js, storage.js, sfx.js
   data/         content as data
     missions/     mission templates (growth table: which segments a round has)
-    regions/      look, guards, sources, decoration
+    regions/      look, sources, decoration
     tasks/        difficulty tables per task type
     places/       place templates as data
     lang/         one JSON file per language: de, en, ne (each written natively)
@@ -108,11 +111,12 @@ src/
   tasks/        task types, one folder each (logic.js + view.js), see src/tasks/README.md:
                 count-collect (also count-complete, count-numeral), pattern-row,
                 number-row, balance (seesaw)
-  places/       place views (gate, bridge): structure, helper, reward, way out, see src/places/README.md
+  places/       place views (gate, bridge): structure, building blocks, reward, way out, see src/places/README.md
   ui/           landing page, parent page, install, avatars (plain DOM, no Phaser)
   game.js       starts and stops the Phaser game for a profile
   scenes/       Mission (map view), Encounter (scene view), Hud (Phaser)
-  view/         2.5D projection, procedural drawings, scene landscape, turn-the-phone picture
+  view/         building blocks: 2.5D projection, drawings, machine (panel.js), glow
+                (highlight.js), scene landscape, turn-the-phone picture
 test/           vitest unit tests
 ```
 
@@ -121,7 +125,8 @@ test/           vitest unit tests
 - **New task type:** add a folder under `src/tasks/`, register it in `src/tasks/index.js`,
   add its skill to `src/data/skills.json`, and list it in `test/rules.test.js`. It must keep the
   rules in `concept.md` section 10 (the tests check them). It draws only its own props in the
-  free area the place gives it and talks through the place's helper. The generator uses it at
+  free area the place gives it, uses the place's machine or brings its own, and has Piko say
+  the question (always with `point`). The generator uses it at
   every place in its `attachTo` (station, bridge).
 - **New place:** add `src/data/places/<id>.json`, list it in `src/core/places.js`, add a view
   under `src/places/<id>/` (a `PlaceView`) and register it in `src/places/index.js`, and list it

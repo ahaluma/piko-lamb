@@ -1,10 +1,13 @@
 import { PlaceView } from '../PlaceView.js';
 import { drawItem, drawToken, pulse } from '../../view/draw.js';
+import { Panel } from '../../view/panel.js';
 import { sfx } from '../../core/sfx.js';
 
 /**
- * Gate, scene view: a closed gate with a ticket box on its post, and the guard behind it.
- * Reward: the guard hands over a ticket; the child walks to the box, the ticket goes in, the lamp
+ * Gate, scene view: a closed gate with a ticket box on its post, and a ticket machine beside it.
+ * Nobody stands there: the machine shows on its screen what a ticket costs, and the child hands it
+ * over with the machine's button (the machine is the task's panel).
+ * Reward: the machine prints a ticket; the child walks to the box, the ticket goes in, the lamp
  * turns green, and only then the gate opens and both walk through.
  */
 export class GateView extends PlaceView {
@@ -12,16 +15,22 @@ export class GateView extends PlaceView {
     super(scene, ctx);
     const { W, H } = this;
     this.gatePos = { x: W * 0.66, y: H * 0.8 };
-    this.guardPos = { x: W * 0.84, y: H * 0.86 };
     this.buildGate();
     this.buildTicketBox();
-    const guards = ctx.region.guards;
-    const def = guards.find((g) => g.id === ctx.node?.guard) ?? guards[0];
-    this.placeHelper(def, this.guardPos.x, this.guardPos.y, { scale: 2.1, pointerY: -120 });
+    this.machine = new Panel(scene, W * 0.85, H * 0.86);
   }
 
   area() {
-    return { ...super.area(), floorX1: this.guardPos.x - 140 };
+    return { ...super.area(), floorX1: this.machine.x - 150 };
+  }
+
+  panel() {
+    return this.machine;
+  }
+
+  /** The machine's screen lights up once, so the child looks at it. */
+  async intro() {
+    pulse(this.scene, this.machine.screen, { scale: 1.08, repeat: 1 });
   }
 
   /** First to the ticket box in front of the closed gate, then through the gate and out. */
@@ -52,12 +61,12 @@ export class GateView extends PlaceView {
     await this.wait(150);
   }
 
-  /** The thank-you comes with the ticket ("Thank you! Here is your ticket."); the gate stays closed until it is in the box. */
+  /** The machine prints the ticket, without words; the gate stays closed until it is in the box. */
   async reward(task) {
-    super.reward(task);
-    await this.wait(700);
+    sfx.chime();
+    await this.wait(300);
     this.giveTicket(task);
-    await this.wait(1900);
+    await this.wait(2000);
   }
 
   // ---------- building ----------
@@ -127,19 +136,20 @@ export class GateView extends PlaceView {
     this.ticket.setPosition(hero.x + 44, hero.y - 56);
   }
 
+  /** The ticket slides out of the machine's slot and flies into the child's hand. */
   giveTicket(task) {
     const { scene } = this;
-    const guard = this.helperObj;
+    const slot = this.machine.slotPoint();
     const hero = this.ctx.hero;
     const to = hero ? { x: hero.x + 44, y: hero.y - 56 } : { x: this.boxPos.x, y: this.boxPos.y };
-    this.ticket = this.makeTicket(guard.x - 30, guard.y - 130, task).setScale(0);
-    scene.tweens.add({ targets: this.ticket, scale: 1.3, duration: 300, ease: 'Back.easeOut' });
-    scene.tweens.add({ targets: this.ticket, x: to.x, duration: 900, delay: 350, ease: 'Sine.easeInOut' });
+    this.ticket = this.makeTicket(slot.x, slot.y, task).setScale(1, 0);
+    scene.tweens.add({ targets: this.ticket, scaleY: 1, y: slot.y + 30, duration: 450, ease: 'Sine.easeOut' });
+    scene.tweens.add({ targets: this.ticket, x: to.x, duration: 900, delay: 650, ease: 'Sine.easeInOut' });
     scene.tweens.add({
       targets: this.ticket,
-      y: Math.min(to.y, guard.y - 130) - 90,
+      y: Math.min(to.y, slot.y) - 90,
       duration: 450,
-      delay: 350,
+      delay: 650,
       ease: 'Sine.easeOut',
       onComplete: () =>
         scene.tweens.add({

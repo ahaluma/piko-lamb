@@ -12,13 +12,13 @@ this document is the plan for that file and for the task types still to be built
 ## 1. Rules for the map
 
 - **Nothing to read, nothing to say.** The child answers by tapping and dragging. The game may
-  speak (number words, a guard's request), but a skill that needs the child to speak, read or
+  speak (number words, Piko's question), but a skill that needs the child to speak, read or
   explain is not a task.
 - **No sums.** Numbers and digits may appear. Composing, splitting and completing sets are
-  shown with objects on a tray, never as "5 + 3 = ?".
-- **Tasks come from the situation.** Every skill has a place in the world (section 3) and a
-  helper who asks for it.
-- **One skill, many situations.** A skill should appear with different objects, guards and
+  shown with objects in a backpack, a basket or a tray, never as "5 + 3 = ?".
+- **Tasks come from the situation.** Every skill has a place in the world (section 2)
+  that shows what it needs; there are no characters, Piko says the question.
+- **One skill, many situations.** A skill should appear with different objects, places and
   task types over time, so that the child learns the idea and not one screen.
 - **Knowing, not guessing.** The learner model already levels up only after two clean solves in
   a row. Tasks with few choices (2 or 3) need that streak most, because guessing is likely.
@@ -29,7 +29,7 @@ this document is the plan for that file and for the task types still to be built
 
 | Place | In the repo | What it asks for |
 | --- | --- | --- |
-| **Guard (gate, station)** | `station` | Bring, give, fill or split things: sets and numbers. A source (tree, bush) is beside it. |
+| **Gate (station)** | `station` | A ticket machine wants things: bring, give, fill or split, sets and numbers. A source (tree, bush) is beside it. |
 | **Bridge (obstacle)** | `bridge` | Put the missing pieces back: patterns, sequences, shapes, sizes. |
 | **Signpost (crossing)** | `signpost` (new) | One short choice that repairs the sign: digits, comparing, positions. |
 | **Route choice (map)** | the graph itself | Choosing between short and long ways. Observed, never a task. |
@@ -44,23 +44,23 @@ Twenty skills: nineteen task skills, including the two that already exist (`coun
 plus `route`, which is observed only. IDs are short, lower case and kebab-case, like the
 existing ones. "Source" names the items in the original list.
 
-### Numbers and sets (guard and signpost)
+### Numbers and sets (gate and signpost)
 
 | ID | Skill | Source | From age | Levels 1 / 2 / 3 | Needs | Place | In-world example |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `one-to-one` | Give each one exactly one | 2.4, 2.15 | 3–4 | 2–3 / 4–5 / up to 6, with leftovers | none | guard | Each of the hen's chicks gets one corn; is a chick left without one? |
-| `subitize` | See small sets at a glance | 2.1 | 3–4 | 1–3 / up to 4 / up to 5, dice and scattered | none | guard, signpost | The guard shows a basket of pears for a moment; the child picks the card with as many dots. |
-| `count` (exists) | Count out a set for a number | 2.3, 2.5, 2.10 | 3–4 | 1–3 / 2–5 / 3–6 without slots | `one-to-one` | guard | The monkey wants 4 apples; drag them from the tree onto the tray. (`count-collect`) |
+| `one-to-one` | Give each one exactly one | 2.4, 2.15 | 3–4 | 2–3 / 4–5 / up to 6, with leftovers | none | gate | Each of the hen's chicks gets one corn; is a chick left without one? |
+| `subitize` | See small sets at a glance | 2.1 | 3–4 | 1–3 / up to 4 / up to 5, dice and scattered | none | gate, signpost | The machine shows a basket of pears for a moment; the child picks the card with as many dots. |
+| `count` (exists) | Count out a set for a number | 2.3, 2.5, 2.10 | 3–4 | 1–3 / 2–5 / 3–6 without slots | `one-to-one` | gate | The machine wants 4 apples; pick them into the backpack, then put them in. (`count-collect`) |
 | `compare-sets` (exists) | More, fewer, the same | 2.8, 2.6 | 3–4 | very different / differ by 2 / differ by 1 or equal, spread out | `count` (until `subitize` exists) | any place | The seesaw: the basket over there holds 3 apples; put 3 in your basket until it is level. Level 3 mixes two kinds in different numbers. (`balance`) |
-| `ordinal` (new) | First, second, third | not in the list | 4–5 | 1st–3rd / up to 5th / up to 5th, from the other end | `count` | guard | "Bring me the apple from the third tree." |
-| `match-sets` | The same amount, shown differently | 2.7, 1.15 | 4–5 | dots to objects up to 4 / up to 6 / fingers and dice up to 8 | `count`, `subitize` | guard | The guard's flag shows 5 dots; the child picks the basket with 5 plums. |
+| `ordinal` (new) | First, second, third | not in the list | 4–5 | 1st–3rd / up to 5th / up to 5th, from the other end | `count` | gate | "Bring me the apple from the third tree." |
+| `match-sets` | The same amount, shown differently | 2.7, 1.15 | 4–5 | dots to objects up to 4 / up to 6 / fingers and dice up to 8 | `count`, `subitize` | gate | The machine's screen shows 5 dots; the child picks the basket with 5 plums. |
 | `numerals` | Number word and digit | 1.1, 1.2, 1.4 | 4–5 | 1–3 / 1–5 / 1–10, with 6 and 9 | `count` | signpost | The owl says "four"; the child picks the board with 4 to put the sign back. |
-| `numeral-set` (exists) | Digit and amount | 1.14 | 4–5 | 1–3 / 1–5 / 1–10 | `numerals`, `count` | guard | Like `count`, but the guard holds up the digit 6 instead of dots. (`count-numeral`) |
-| `complete` (exists) | Fill up to a given total | 2.13, 3.3 | 4–5 | tray of 4–5 / tray of 6 / ten-frame | `count` | guard | The tray has 6 places and 4 apples are on it; fill the rest. (`count-complete`) |
+| `numeral-set` (exists) | Digit and amount | 1.14 | 4–5 | 1–3 / 1–5 / 1–10 | `numerals`, `count` | gate | Like `count`, but the screen shows the digit 6 instead of dots. (`count-numeral`) |
+| `complete` (exists) | Fill up to a given total | 2.13, 3.3 | 4–5 | tray of 4–5 / tray of 6 / ten-frame | `count` | gate | The tray has 6 places and 4 apples are on it; fill the rest. (`count-complete`) |
 | `number-sequence` (exists) | Number order, next and missing | 1.6–1.9 | 4–5 | dots 1–5 / digits 1–5 / digits 1–10, two gaps | `numerals` | any place | The planks are numbered 1, 2, _, 4, 5; put the missing plank in. (`number-row`) |
 | `count-back` (new) | Counting backward | not in the list | 5–6 | from 5 / from 10 / from 10, two gaps | `number-sequence` | bridge | The planks go down the hill: 5, 4, _, 2, 1. |
-| `split` | Split a set in two, several ways | 2.11, 3.1, 3.2 | 5–6 | 4–5 / 6–7 / up to 10, find a second way | `count`, `complete` | guard | Two hungry squirrels share 6 nuts: one tray each, both trays full. |
-| `five-frame` | See 5 and 10 as structure | 3.7, 2.14 | 5–6 | 6–7 as 5 and more / up to 10 / ten-frame at a glance | `subitize`, `complete` | guard | The tray is a ten-frame; the guard shows 7 as a full row of 5 and 2. |
+| `split` | Split a set in two, several ways | 2.11, 3.1, 3.2 | 5–6 | 4–5 / 6–7 / up to 10, find a second way | `count`, `complete` | gate | Two hungry squirrels share 6 nuts: one tray each, both trays full. |
+| `five-frame` | See 5 and 10 as structure | 3.7, 2.14 | 5–6 | 6–7 as 5 and more / up to 10 / ten-frame at a glance | `subitize`, `complete` | gate | The tray is a ten-frame; the screen shows 7 as a full row of 5 and 2. |
 
 ### Patterns, shapes and order (bridge)
 
@@ -69,9 +69,9 @@ existing ones. "Source" names the items in the original list.
 | `pattern` (exists) | Continue and fill a repeating pattern | 4.1–4.3 | 3–4 | AB / AAB, ABB / ABC, AABB | none | any place | The row of planks goes red, blue, red, _; drag the matching plank. (`pattern-row`) |
 | `pattern-error` | Find the wrong piece | 4.8 | 5–6 | AB / AAB / ABC | `pattern` | bridge | One plank doesn't fit the pattern; tap it and swap it. |
 | `shapes` | Basic shapes, any size or turn | 7.1, 7.3, 7.4 | 3–4 | circle, square, triangle / plus rectangle, sizes / turned | none | bridge | The hole in the bridge is a triangle; pick the stone that fits. |
-| `sort` | Sort by one feature, then two | 5.1, 5.2, 5.10 | 3–4 | colour / shape or size / two features | `shapes` from level 2 | guard | The goat only eats red berries; put the red ones in her basket. |
+| `sort` | Sort by one feature, then two | 5.1, 5.2, 5.10 | 3–4 | colour / shape or size / two features | `shapes` from level 2 | gate | The goat only eats red berries; put the red ones in her basket. |
 | `order-size` | Order by size, length, height | 5.5, 5.6, 10.1, 10.2 | 3–4 | 2–3 items / 4 items / 5 items, close in size | none | bridge | Stepping stones across the stream from smallest to biggest. |
-| `position` | On, under, next to, between, left, right | 6.1–6.3 | 3–4 | in, on, under / next to, in front, behind / between, left, right | none | guard, signpost | "My nest is between the two trees"; tap the right place. |
+| `position` | On, under, next to, between, left, right | 6.1–6.3 | 3–4 | in, on, under / next to, in front, behind / between, left, right | none | gate, signpost | "My nest is between the two trees"; tap the right place. |
 
 ### Observed, not a task
 
@@ -85,10 +85,10 @@ existing ones. "Source" names the items in the original list.
    `count-collect` with pre-filled slots or a ten-frame tray; `numeral-set` is `count-collect`
    with a digit instead of dots; `count-back` and `number-sequence` are `pattern-row` with
    numbered planks. A variant may still get its own task type folder if that is cleaner.
-2. **New guard tasks:** `one-to-one`, `subitize`, `match-sets`, `ordinal`, `split`, `sort`.
+2. **New gate tasks:** `one-to-one`, `subitize`, `match-sets`, `ordinal`, `split`, `sort`.
 3. **New bridge tasks:** `shapes`, `order-size`, `pattern-error`.
 4. **Signpost as a place:** `numerals`, `position`. Until it exists these skills can be asked
-   by a guard. `compare-sets` is built as the seesaw (`balance`); until
+   at a gate. `compare-sets` is built as the seesaw (`balance`); until
    `subitize` exists it needs `count` at level 2 instead.
 
 ## 4. Prerequisites
@@ -133,7 +133,7 @@ These suit the age group but are not needed for the first worlds. Most fit the s
 | --- | --- | --- |
 | 1.5, 1.10–1.13 | Two-digit numbers, number line, comparing and sorting digits | Needs `numerals` and `number-sequence` first; a number line needs its own view. |
 | 2.2, 2.9, 2.16, 2.17 | Seeing larger sets in parts, ordering sets, grouping, spread-out sets | Grow out of `subitize`, `compare-sets` and `five-frame`; can become their level 3 later. |
-| 3.4–3.6, 3.8–3.10, 3.12 | "One more", neighbours, distances, equal groups, even and odd, doubles, skip counting | Good later guard and bridge tasks once `split` and `five-frame` work. |
+| 3.4–3.6, 3.8–3.10, 3.12 | "One more", neighbours, distances, equal groups, even and odd, doubles, skip counting | Good later gate and bridge tasks once `split` and `five-frame` work. |
 | 4.4, 4.5, 4.7, 4.9, 4.10 | Patterns with two features, growing patterns, comparing patterns, making patterns | Next steps after `pattern-error`; growing patterns fit a bridge well. |
 | 5.3, 5.4, 5.8, 5.9 | Common properties, differences, different sortings, categories | Extensions of `sort`. |
 | 6.4–6.13 | Copy layouts, grids, mazes, rotation, mirror images, puzzles | Need new views (grid, puzzle); a maze could become a region obstacle. |
@@ -143,7 +143,7 @@ These suit the age group but are not needed for the first worlds. Most fit the s
 | 10.3–10.10 | Measuring with units, area, volume, weight, measuring errors | Partly needs real objects (see the list's own note); `order-size` covers the start. |
 | 11.1–11.5 | Time order, before and after, duration | Fits the story (morning, evening) but is not about number. |
 | 12.1–12.6 | Picture tables and simple data | Later, for 5–6 year olds; could use what the child collected in a round. |
-| 13.1–13.4, 13.6 | Certain, possible, impossible; more likely | A later "bag of berries" guard; low priority. |
+| 13.1–13.4, 13.6 | Certain, possible, impossible; more likely | A later "bag of berries" gate; low priority. |
 | 14.1–14.9 | Instructions, robot steps, debugging steps | A good later task type ("lead the beetle with arrows"), needs its own view. |
 
 ## 6. Left out
@@ -179,7 +179,7 @@ route) and later show them in the parent report, without changing levels:
 | 16.4 | Knows versus guesses | Very fast taps with mistakes versus calm, correct choices. |
 | 15.6, 16.2 | Compares ways, picks a plan | `route`: which way the child takes at a choice. |
 | 15.8, 16.8 | Transfers to a new situation | A skill solved cleanly in a task type the child has not seen before. |
-| 16.3, 16.6 | Watches progress, checks the result | Corrects the tray before the guard takes it. |
+| 16.3, 16.6 | Watches progress, checks the result | Takes apples out of the backpack before putting them into the machine. |
 
 ## 7. Changes to the data when this is built
 

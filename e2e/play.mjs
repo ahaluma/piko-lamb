@@ -39,8 +39,12 @@ async function makeMissions() {
       load('/src/data/regions/forest.json'),
     ]);
     const regions = { meadow: meadow.default, forest: forest.default };
-    // A first round: one gate with a counting task.
-    const gateMission = generateMission({ template: template.default, regions, learner: createLearner(skills.default), taskTypes: [cc.countCollect], skills: skills.default, seed: 1, age: 4 });
+    // A first round: one gate with a counting task, at least two items (one too few must be possible).
+    let gateMission = null;
+    for (let seed = 1; !gateMission; seed++) {
+      const m = generateMission({ template: template.default, regions, learner: createLearner(skills.default), taskTypes: [cc.countCollect], skills: skills.default, seed, age: 4 });
+      if (Object.values(m.tasks)[0].params.count >= 2) gateMission = m;
+    }
     const learner = createLearner(skills.default);
     learner.missionsCompleted = 2;
     learner.skills.count.level = 2;
@@ -198,17 +202,26 @@ async function roundAndReplay(browser, url, gateMission) {
   const gate = await mission(page, (m) => m.pos(m.mission.nodes.find((n) => n.taskId).id));
   await tapMap(page, { x: gate.x, y: gate.y - 20 });
   await waitFor(page, () => !!globalThis.__piko.game.scene.getScene('Encounter')?.ready, 'the gate opens its scene');
-  const info = await page.evaluate(() => {
-    const v = globalThis.__piko.game.scene.getScene('Encounter').view;
-    return { n: v.params.count - v.items.filter((i) => i.inTray).length, items: v.items.filter((i) => !i.inTray).map((i) => ({ x: i.obj.x, y: i.obj.y })), tray: v.trayPos };
-  });
-  for (let i = 0; i < info.n; i++) await drag(page, info.items[i], info.tray);
+  const view = (fn) => page.evaluate(new Function(`const v = globalThis.__piko.game.scene.getScene('Encounter').view; return (${fn})(v);`));
+  const info = await view((v) => ({ n: v.params.count, bag: { ...v.bagPos }, slot: v.panel.inputPoint() }));
+  const pick = async () => drag(page, await view((v) => { const it = v.items.find((i) => i.where === 'tree'); return { x: it.obj.x, y: it.obj.y }; }), info.bag);
+  const putIn = async () => drag(page, await view((v) => { const it = v.inBag()[0]; return { x: it.obj.x, y: it.obj.y }; }), info.slot);
+  // Step 1, one too few: pick n - 1 into the backpack. Step 2: put them into the machine.
+  for (let i = 0; i < info.n - 1; i++) await pick();
+  for (let i = 0; i < info.n - 1; i++) await putIn();
+  check((await view((v) => v.mistakes)) === 1, 'picking one too few counts as a mistake');
+  check(!(await view((v) => v.solved)), 'the machine still waits');
+  // Back to the tree for the last one; with it the machine is done.
+  await page.waitForTimeout(800);
+  await pick();
+  await putIn();
   await waitFor(page, () => globalThis.__piko.game.scene.getScene('Mission').finished, 'the round ends at the parents', 60000);
   // The map stays; a big "next" button starts a new round.
   await waitFor(page, () => !!globalThis.__piko.game.scene.getScene('Hud').next?.active, 'the next button shows', 45000);
   check(await page.evaluate(() => document.body.classList.contains('mode-game')), 'the game stays after the round');
   const said = await page.evaluate(() => window.__said);
-  check(said.filter((s) => /Dank/.test(s)).length >= 1, 'a thank-you was said');
+  check(said.some((s) => /Ticket kostet/.test(s)), 'Piko says what the ticket costs');
+  check(!said.some((s) => /Danke/.test(s)), 'nobody says thank you');
   const btn = await page.evaluate(() => {
     const b = globalThis.__piko.game.scene.getScene('Hud').next;
     const k = globalThis.__piko.game.canvas.getBoundingClientRect().width / globalThis.__piko.game.scale.width;

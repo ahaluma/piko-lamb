@@ -1,8 +1,5 @@
 {
   "id": "gate",
   "slot": "station",
-  "helper": "guard",
-  "hello": null,
-  "thanks": "gate.thanks",
   "river": null
 }
