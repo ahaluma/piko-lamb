@@ -5,7 +5,7 @@
  *
  *   npm run build && npm run test:e2e
  *
- * The scenarios run side by side, each in its own browser tab. Speech is replaced by a fast
+ * Each scenario has its own browser tab. Speech is replaced by a fast
  * fake that also notices lines spoken over each other. Chrome is taken from CHROME_PATH or the
  * usual places (GitHub's Ubuntu runners have Google Chrome installed).
  *
@@ -178,6 +178,60 @@ async function tapPlace(page, id) {
   await page.mouse.click(p.x, p.y);
 }
 
+const doorReady = () => {
+  const g = globalThis.__piko.game;
+  return g.scene.isActive('Door') && g.scene.getScene('Door').busy === false;
+};
+const doorState = (page) =>
+  page.evaluate(() => {
+    const d = globalThis.__piko.game.scene.getScene('Door');
+    return { ...d.door, free: d.free.length, shown: d.shown.filter((b) => b.alpha === 1).length, digit: d.digit?.text ?? null, hidden: d.show.hidden, tube: d.task.params.tube, type: d.task.type };
+  });
+
+/** Drags one ball from the basket into the slot, the way a finger does. */
+async function throwBall(page) {
+  const [from, to] = await page.evaluate(() => {
+    const d = globalThis.__piko.game.scene.getScene('Door');
+    return [d.screenOf('ball'), d.screenOf('slot')];
+  });
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move((from.x + to.x) / 2, from.y - 60, { steps: 3 });
+  await page.mouse.move(to.x, to.y - 8, { steps: 3 });
+  await page.mouse.up();
+}
+
+async function pressButton(page) {
+  const at = await page.evaluate(() => globalThis.__piko.game.scene.getScene('Door').screenOf('button'));
+  await page.mouse.click(at.x, at.y);
+}
+
+/**
+ * Plays the automatic door that is on. With `wrongFirst` the child first throws in one ball too
+ * many and sees the balls come back; then it throws in the right amount and the door opens.
+ */
+async function playDoor(page, { wrongFirst = false } = {}) {
+  await waitFor(page, doorReady, 'the door is ready for the child', 40000);
+  const start = await doorState(page);
+  const need = start.target - start.inside;
+  check(need >= 1 && start.basket > need, `the basket holds more balls than needed (${start.basket} for ${need})`);
+  if (wrongFirst) {
+    for (let i = 0; i < need + 1; i++) await throwBall(page);
+    check((await doorState(page)).inside === start.inside + need + 1, 'one ball too many is in the machine: nothing stops at the right amount');
+    await pressButton(page);
+    await page.waitForTimeout(100);
+    check(await page.evaluate(() => globalThis.__piko.game.scene.getScene('Door').busy), 'a wrong answer gets a reaction at once');
+    await waitFor(page, doorReady, 'the balls are back in the basket', 40000);
+    const again = await doorState(page);
+    check(!again.open && again.mistakes === 1, 'the door stays closed after a wrong answer');
+    check(again.inside === start.inside && again.basket === start.basket && again.free === start.basket, `the machine and the basket are as at the start (${again.inside} inside, ${again.free} in the basket)`);
+  }
+  for (let i = 0; i < need; i++) await throwBall(page);
+  await pressButton(page);
+  await waitFor(page, () => !globalThis.__piko.game.scene.isActive('Door') && globalThis.__piko.game.scene.isActive('Map'), 'through the door, down the slide and back on the map', 60000);
+  return start;
+}
+
 /** Plays the round that is on: taps the next place on the way, again and again, until home. */
 async function playHome(page, what) {
   await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map')?.round?.phase === 'map', `${what}: the child may walk`, 30000);
@@ -187,7 +241,11 @@ async function playHome(page, what) {
       const next = await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').nextPlace());
       await tapPlace(page, next);
     }
-    await waitFor(page, () => ['map', 'end'].includes(globalThis.__piko.game.scene.getScene('Map').round.phase), `${what}: the walk ends (tap ${taps + 1})`, 40000);
+    await waitFor(page, () => ['map', 'end'].includes(globalThis.__piko.game.scene.getScene('Map').round.phase) || globalThis.__piko.game.scene.isActive('Door'), `${what}: the walk ends (tap ${taps + 1})`, 40000);
+    if (await page.evaluate(() => globalThis.__piko.game.scene.isActive('Door'))) {
+      await playDoor(page);
+      await waitFor(page, () => ['map', 'walking', 'home', 'end'].includes(globalThis.__piko.game.scene.getScene('Map').round.phase), `${what}: the map goes on after the door`);
+    }
   }
   throw new Error(`${what}: not home after 30 taps`);
 }
@@ -205,7 +263,10 @@ async function tapNext(page) {
   await page.mouse.click(p.x, p.y);
 }
 
-/** A child's first round: Piko explains, the hand points, one tap on home is enough. Then the next round. */
+/**
+ * A child's first round: Piko explains, the hand points, the child taps home and comes to the
+ * automatic door. One wrong answer, then the right one, down the slide and home. Then the next round.
+ */
 async function firstRoundOnTheMap(browser, url) {
   const { page, errors, tap } = await openPage(browser, url);
   await tap('.player');
@@ -224,15 +285,33 @@ async function firstRoundOnTheMap(browser, url) {
   await tapPlace(page, first.goal);
   await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map').round.phase !== 'map', 'the child walks');
   check(!(await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').signs.length)), 'the hand is gone after the tap');
+  // The walk ends at the village: the close-up of the automatic door opens.
+  const saidBefore = (await page.evaluate(() => window.__said)).length;
+  await waitFor(page, doorReady, 'the door is ready for the child', 40000);
+  const door = await doorState(page);
+  check((await page.evaluate(() => window.__said)).length === saidBefore, 'nobody speaks at the door');
+  check(door.digit ? door.digit === String(door.target) : door.shown === door.target, `the display shows the question without sound (${door.type})`);
+  check(await page.evaluate(() => !!globalThis.__piko.game.scene.getScene('Door').arrow), 'an arrow points at the slot');
+  // A ball let go beside the slot rolls back: nothing is thrown in by accident.
+  const miss = await page.evaluate(() => globalThis.__piko.game.scene.getScene('Door').screenOf('ball'));
+  await page.mouse.move(miss.x, miss.y);
+  await page.mouse.down();
+  await page.mouse.move(miss.x - 120, miss.y - 160, { steps: 3 });
+  await page.mouse.up();
+  check((await doorState(page)).inside === door.inside, 'a ball let go beside the slot is not thrown in');
+  await page.waitForTimeout(400);
+  await playDoor(page, { wrongFirst: true });
   await waitFor(page, () => globalThis.__piko.game.scene.getScene('Map').round.phase === 'end', 'the child comes home', 60000);
   const home = await page.evaluate(() => {
     const m = globalThis.__piko.game.scene.getScene('Map');
     const goal = m.byId[m.mission.goal];
-    return { far: Math.hypot(m.child.x - goal.x * 170, m.child.y - goal.y * 170), open: m.round.solved.size, stored: JSON.parse(localStorage.getItem('piko.learner.x')).missionsCompleted };
+    const learner = JSON.parse(localStorage.getItem('piko.learner.x'));
+    return { far: Math.hypot(m.child.x - goal.x * 170, m.child.y - goal.y * 170), open: m.round.solved.size, stored: learner.missionsCompleted, history: learner.history };
   });
   check(home.far < 140, `the child stands at home (${Math.round(home.far)} px away)`);
   check(home.open >= 1, 'the door on the way is open');
   check(home.stored === 1, `the round is counted, stored: ${home.stored}`);
+  check(home.history.length === 1 && home.history[0].solved && home.history[0].mistakes === 1, `the learner model knows: solved after one wrong answer (${JSON.stringify(home.history)})`);
   await tapNext(page);
   await waitFor(page, () => { const m = globalThis.__piko.game.scene.getScene('Map'); return m.round.phase === 'intro' || m.round.phase === 'map'; }, 'a new round starts');
   const second = await page.evaluate(() => globalThis.__piko.game.scene.getScene('Map').mission.seed);
@@ -269,21 +348,27 @@ async function bigRoundOnTheMap(browser, url) {
 const server = await preview({ preview: { port: 4179, strictPort: false }, logLevel: 'error' });
 const url = server.resolvedUrls.local[0];
 const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
-const scenarios = { startAndComeBack, turnThePhone, parentsTryTheGame, firstRoundOnTheMap, bigRoundOnTheMap };
+// The scenarios on the pages run side by side. The ones that play a round draw a lot, so they
+// run one after another: side by side they slow each other down on a small test machine.
+const groups = [{ startAndComeBack, turnThePhone, parentsTryTheGame }, { firstRoundOnTheMap }, { bigRoundOnTheMap }];
 let failed = 0;
-await Promise.all(
-  Object.entries(scenarios).map(async ([name, run]) => {
-    const t0 = Date.now();
-    try {
-      await run(browser, url);
-      console.log(`ok    ${name} (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
-    } catch (e) {
-      failed += 1;
-      console.error(`FAIL  ${name}: ${e.message}`);
-    }
-  }),
-);
+let count = 0;
+for (const scenarios of groups) {
+  await Promise.all(
+    Object.entries(scenarios).map(async ([name, run]) => {
+      const t0 = Date.now();
+      count += 1;
+      try {
+        await run(browser, url);
+        console.log(`ok    ${name} (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
+      } catch (e) {
+        failed += 1;
+        console.error(`FAIL  ${name}: ${e.message}`);
+      }
+    }),
+  );
+}
 await browser.close();
 await server.close();
-console.log(`${Object.keys(scenarios).length - failed} of ${Object.keys(scenarios).length} scenarios passed in ${((Date.now() - started) / 1000).toFixed(1)} s`);
+console.log(`${count - failed} of ${count} scenarios passed in ${((Date.now() - started) / 1000).toFixed(1)} s`);
 process.exit(failed ? 1 : 0);

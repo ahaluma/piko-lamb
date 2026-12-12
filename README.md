@@ -12,17 +12,18 @@ in a pull request.
 | --- | --- | --- |
 | 1 | Frame and core: model, learner rules, the math of the automatic door, the services | done |
 | 2 | Map and round: draw the network, walk, start, way home, end | done |
-| 3 | Village with the automatic door and the slide | next |
-| 4 | Help and Piko: hand, Piko's try, emergency solution, detour | |
+| 3 | Village with the automatic door and the slide | done |
+| 4 | Help and Piko: hand, Piko's try, emergency solution, detour | next |
 | 5 | Bridges: planks (pattern, number row) and seesaw | |
 | 6 | Landing page and parent area in the new look | |
 | 7 | Ice-cream truck and backpack | |
 | 8 | More bridges: shapes, stairs, building plan, balls | |
 | 9 | Concept, skill map and guide rewritten | |
 
-Until step 3 a round can be walked but not played: the map, the walking, the way home and the
-next round work, and a door or bridge opens by itself when the child stands in front of it.
-Rounds are counted, so the map grows; nothing is recorded about the math yet.
+A round can be played: the child walks on the map, solves the automatic door of every village
+(match an amount, match a digit, complete an amount), slides down and comes home. What it did at
+the doors goes into the learner model. Until step 5 a bridge still mends itself when the child
+stands in front of it, and nothing is recorded about it. Help from Piko comes in step 4.
 [concept.md](concept.md), [skills.md](skills.md) and [docs/extending.md](docs/extending.md) still
 describe the first version; they are rewritten in step 9.
 
@@ -133,11 +134,14 @@ src/
     obstacles.json, playthings.json, skills.json
     lang/         one JSON file per language: de (en and ne are rewritten later)
   tasks/        the math, one folder per task type (logic.js)
-  obstacles/    one folder per obstacle (logic.js; the view comes with its step)
+  obstacles/    one folder per obstacle: logic.js (what is right), layout.js (what stands where)
   content.js    lists everything the game is made of
   services/     screen.js: fullscreen, landscape, turn picture, pause, canvas size
-  scenes/       Phaser scenes: Map (the round at a glance), Hud (Home and next button)
-  view/         the drawn look: paint.js (everything on the map), face.js (the child's face)
+  playthings/   things without a task: slide/shapes.js (the eight slides as shapes)
+  scenes/       Phaser scenes: Map (the round at a glance), Door (close-up of the automatic
+                door with the slide), Hud (Home and next button)
+  view/         the drawn look: paint.js (the map), doorart.js and slideart.js (SVG pictures
+                made into textures by svg.js), face.js (the child's face)
   ui/           landing page, parent page, install, avatars (plain DOM, no Phaser)
   app.js        profiles and what is stored per child
   game.js       starts and stops the Phaser game for a profile

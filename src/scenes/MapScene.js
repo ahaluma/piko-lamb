@@ -9,6 +9,9 @@ import { introLines, END_LINES, TUTORIAL_ROUNDS } from '../core/story.js';
 import { placeOf, wayPoints, routePoints, lengthOf, pointAt, riverOf, frameOf, viewOf, clearance } from '../core/maplayout.js';
 import * as paint from '../view/paint.js';
 import { shirtColor } from '../view/face.js';
+import { makeTextures, FINE } from '../view/svg.js';
+import { doorTextures } from '../view/doorart.js';
+import { slideTextures } from '../view/slideart.js';
 
 const WALK = 300; // pixels per second on the map
 const RUN = 430;
@@ -38,6 +41,7 @@ export class MapScene extends Phaser.Scene {
     this.byId = Object.fromEntries(this.mission.nodes.map((n) => [n.id, n]));
     this.markers = {}; // task id -> the thing on the map that shows open or closed
     this.signs = []; // glow and hand of the greeting
+    this.standIns = new Set(); // results of obstacles that opened by themselves: not for the learner model
     this.drawWorld();
     this.placeFigures();
     this.fitCamera();
@@ -199,18 +203,20 @@ export class MapScene extends Phaser.Scene {
     return {
       name: 'show home first',
       limit: 12000,
-      run: () =>
+      run: (signal) =>
         new Promise((resolve) => {
           const cam = this.cameras.main;
           const goal = placeOf(this.byId[this.mission.goal]);
+          // Whatever happens on the way, the camera ends with the child.
+          const follow = () => {
+            if (this.follows) cam.startFollow(this.child, false, 0.08, 0.08);
+            resolve();
+          };
+          signal.addEventListener('abort', follow);
           cam.stopFollow();
           cam.centerOn(goal.x, goal.y - 60);
           this.time.delayedCall(900, () => {
-            cam.pan(this.child.x, this.child.y, 2200, 'Sine.easeInOut', true, (c, progress) => {
-              if (progress < 1) return;
-              if (this.follows) cam.startFollow(this.child, false, 0.08, 0.08);
-              resolve();
-            });
+            cam.pan(this.child.x, this.child.y, 2200, 'Sine.easeInOut', true, (c, progress) => progress === 1 && follow());
           });
         }),
     };
@@ -245,16 +251,17 @@ export class MapScene extends Phaser.Scene {
   }
 
   /**
-   * The child stands in front of a closed obstacle. Until the close-up views are built (the
-   * automatic door in step 3, the bridges in step 5) the obstacle opens by itself after a
-   * moment, so the map and the round can be tried. Nothing is recorded for the child.
+   * The child stands in front of a closed obstacle: its close-up opens. A village has the
+   * automatic door. The bridges get their close-up in step 5; until then a bridge mends itself
+   * after a moment, and nothing about it is recorded for the child.
    */
   atObstacle() {
-    const { task, edge, to } = this.round.active;
+    const { obstacle, task, edge, to } = this.round.active;
+    if (obstacle.kind === 'door') return this.openDoor(obstacle, task);
     const steps = [
       this.wait(700),
       () => {
-        this.round.solve();
+        this.standIns.add(this.round.solve());
         this.markers[task.id].open(true);
         sfx.chime();
       },
@@ -269,6 +276,29 @@ export class MapScene extends Phaser.Scene {
     director.play(steps);
   }
 
+  /** The map sleeps while the close-up of the door plays, and wakes with the door open. */
+  openDoor(obstacle, task) {
+    const pictures = { ...doorTextures(), ...slideTextures(obstacle.slide ?? 'wave') };
+    director.play([
+      { name: 'door pictures', limit: 15000, run: () => makeTextures(this.textures, pictures, FINE) },
+      () => {
+        this.scene.launch('Door', {
+          task,
+          obstacle,
+          round: this.round,
+          onDone: () => {
+            this.scene.wake();
+            this.markers[task.id].open(true);
+            this.round.rewarded();
+            this.goHomeIfFree();
+          },
+        });
+        this.scene.bringToTop('Hud');
+        this.scene.sleep();
+      },
+    ]);
+  }
+
   /** When nothing is left on the way, both walk home by themselves and Piko runs ahead. */
   goHomeIfFree() {
     const path = this.round.runHome();
@@ -279,8 +309,7 @@ export class MapScene extends Phaser.Scene {
 
   atHome() {
     this.round.arriveHome();
-    // The obstacles still open by themselves (see atObstacle), so only the round is counted.
-    app.finishRound([]);
+    app.finishRound(this.round.results.filter((r) => !this.standIns.has(r)));
     sfx.fanfare();
     for (const [i, who] of [this.piko, this.mum, this.dad, this.child].entries()) this.time.delayedCall(i * 120, () => this.hop(who, 3)());
     director.play([this.wait(900), ...END_LINES.map((key) => this.say(key)), () => this.afterRound()]);

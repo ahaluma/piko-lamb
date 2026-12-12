@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { app } from './app.js';
 import { Director } from './core/director.js';
 import { MapScene } from './scenes/MapScene.js';
+import { DoorScene } from './scenes/DoorScene.js';
 import { FACE, faceDataUrl } from './view/face.js';
 import { HudScene } from './scenes/HudScene.js';
 import { enterGame, leaveGame, watchScreen } from './services/screen.js';
@@ -57,12 +58,16 @@ function launch(face) {
     // EXPAND keeps 1280x720 as the minimum and fills wider or taller screens without bars.
     scale: { mode: Phaser.Scale.EXPAND, autoCenter: Phaser.Scale.CENTER_BOTH },
     input: { activePointers: 3 },
+    // On a slow device time must not run slower than the clock: Phaser stretches time below
+    // `min` frames a second, and a wait of half a second then takes many seconds.
+    fps: { min: 1 },
     render: { antialias: true },
     scene: [HudScene],
   });
   // The map starts when the face is a texture; the Hud lies on top of it.
   game.events.once('ready', () =>
     setFace(face).then(() => {
+      game.scene.add('Door', DoorScene, false);
       game.scene.add('Map', MapScene, true);
       game.scene.bringToTop('Hud');
     }),
@@ -110,7 +115,7 @@ function stopGame() {
   director.clear();
   stopSpeech();
   useUiLanguage();
-  if (game) for (const key of ['Hud', 'Map']) game.scene.stop(key);
+  if (game) for (const key of ['Hud', 'Map', 'Door']) game.scene.stop(key);
   container().hidden = true;
   document.body.classList.replace('mode-game', 'mode-page');
   leaveGame();
