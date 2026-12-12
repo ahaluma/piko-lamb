@@ -8,8 +8,9 @@
  *   task, node?, edge?, region, land ({ groundY, river }),
  *   place                      the place's id ('gate', 'bridge')
  *   area                       { x0, x1, y0, y1, floorX1 }: where the task may draw (see PlaceView.area)
- *   panel                      the place's panel (display + button, view/panel.js), or null
- *   panelSpot                  { x, y, scale }: where the task may put up its own sign
+ *   fixture                    the place's one broken part the task is played on: 'machine' | 'deck'
+ *   panel                      the place's machine (screen + slot, view/panel.js), or null
+ *   deck                       the place's missing deck { x0, x1, y }, or null
  *   piko                       { say(key | {key, params}, { point }), hop() }
  *   hero                       the child's character
  *   progress                   saved partial progress, or undefined

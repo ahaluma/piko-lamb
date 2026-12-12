@@ -11,7 +11,8 @@ import config from '../../data/tasks/number-row.json';
 export const numberRow = {
   id: 'number-row',
   skills: ['number-sequence'],
-  attachTo: ['station', 'bridge'],
+  attachTo: ['bridge'],
+  fixtures: ['deck'], // played on the place's missing deck (see PlaceView.fixture)
   needsSource: false,
   lines: { ask: ['row.ask'], other: ['row.hintNumbers', 'row.wrongNumbers'] },
   generate({ difficulty, rng }) {

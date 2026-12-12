@@ -19,11 +19,16 @@ export class BalanceView extends TaskView {
   constructor(scene, ctx) {
     super(scene, ctx);
     const { W, H, area } = this;
-    this.pivot = { x: (area.x0 + area.x1) / 2, y: H * 0.66 };
-    this.half = Math.min(W * 0.19, (area.x1 - area.x0) / 2 - 10); // half the length of the beam
+    // The seesaw is the bridge (the place's fixture): it spans the river, the child's basket on the
+    // near bank (left), the basket with the things that stay on the far bank. Level, it can be
+    // walked over. Without a deck it stands in the free area, the child's basket towards the child.
+    const deck = ctx.deck;
+    this.pivot = deck ? { x: (deck.x0 + deck.x1) / 2, y: deck.y } : { x: (area.x0 + area.x1) / 2, y: H * 0.66 };
+    this.half = deck ? (deck.x1 - deck.x0) / 2 : Math.min(W * 0.19, (area.x1 - area.x0) / 2 - 10); // half the length of the beam
+    this.nearSide = deck ? -1 : 1; // -1: the child's basket is on the left
     // The things to put in wait right above the seesaw, away from the screen edge (a drag that
     // starts at the bottom edge can move the whole page on a phone).
-    this.pileY = this.pivot.y - 170;
+    this.pileY = deck ? H * 0.56 : this.pivot.y - 170;
     this.near = []; // items in the near basket
     this.pile = [];
     this.buildBeam();
@@ -50,9 +55,10 @@ export class BalanceView extends TaskView {
     g.fillStyle(0x6d4c41, 1);
     for (let x = -half + 30; x < half - 20; x += 46) g.fillRect(x, -8, 4, 22);
     this.beam.add(g);
-    // The child's basket is on the child's side (right), the one with the items that stay is over there (left).
-    this.nearBasket = this.drawBasket(half - BASKET_W / 2 - 10);
-    this.farBasket = this.drawBasket(-half + BASKET_W / 2 + 10);
+    // The child's basket is on the child's side, the one with the items that stay is over there.
+    const s = this.nearSide;
+    this.nearBasket = this.drawBasket(s * (half - BASKET_W / 2 - 10));
+    this.farBasket = this.drawBasket(-s * (half - BASKET_W / 2 - 10));
     // The far items stay where they are (sorted by kind).
     const n = this.params.count;
     const kinds = Object.entries(this.params.far).flatMap(([id, k]) => Array.from({ length: k }, () => id));
@@ -132,8 +138,8 @@ export class BalanceView extends TaskView {
 
   setTilt(animate = true) {
     const diff = balance.tilt(this.params, this.nearIds());
-    // The far side is on the left: when it is heavier, the beam goes down on the left.
-    const angle = Math.max(-MAX_TILT, Math.min(MAX_TILT, -diff * DEG_PER_ITEM));
+    // When the far side is heavier, the beam goes down on the far side.
+    const angle = Math.max(-MAX_TILT, Math.min(MAX_TILT, -diff * DEG_PER_ITEM * this.nearSide));
     if (!animate) {
       this.beam.angle = angle;
       return;

@@ -19,17 +19,19 @@ export class PatternRowView extends TaskView {
     this.lines = { ...LINES, ...this.constructor.lines };
     this.filled = new Set(ctx.progress?.filled ?? []);
     this.choices = [...this.params.choices];
-    // The row lies along the bottom, in front of the child; the planks to choose from wait above it,
-    // left of the child and away from the screen edge (a drag that starts at the bottom edge can
-    // move the whole page on a phone).
-    this.rowY = H * 0.9;
+    // The row is the deck of the bridge (the place's fixture): its planks lie over the river, the
+    // gaps are the holes. Without a deck it lies along the bottom in a frame of its own. The planks
+    // to choose from wait in the free area, away from the screen edge (a drag that starts at the
+    // bottom edge can move the whole page on a phone).
     const L = this.params.sequence.length;
-    const x0 = area.x0 + 50;
-    const x1 = area.floorX1 - 40;
+    const deck = ctx.deck;
+    this.rowY = deck ? deck.y : H * 0.9;
+    const x0 = deck ? deck.x0 + 44 : area.x0 + 50;
+    const x1 = deck ? deck.x1 - 44 : area.floorX1 - 40;
     this.spots = this.params.sequence.map((_, i) => ({ x: x0 + ((x1 - x0) * i) / (L - 1), y: this.rowY }));
-    this.pileCenter = { x: (area.x0 + area.x1) / 2, y: this.rowY - 170 };
+    this.pileCenter = { x: (area.x0 + area.x1) / 2, y: deck ? H * 0.56 : this.rowY - 170 };
 
-    this.buildFrame(x0, x1);
+    if (!deck) this.buildFrame(x0, x1);
     this.gapMarks = new Map();
     this.planks = new Map();
     this.params.sequence.forEach((tok, i) => {

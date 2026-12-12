@@ -3,14 +3,17 @@
  * (arithmetic, other subjects, ...) are added without touching the core.
  *
  * A task type is the math part of a scene. It is played at a place (a gate, a bridge; see
- * core/places.js), which brings the helper, the thank-you and the way out:
+ * core/places.js), which brings the structure, its one broken part (the fixture) and the way out.
+ * The task is played on that fixture, so a scene always shows one problem:
  * {
  *   id: string,
  *   skills: string[],              skills it trains
  *   attachTo: ('station'|'bridge')[],  graph slots (places) it can be played at
+ *   fixtures: ('machine'|'deck')[],    the broken parts it can be played on; every place in
+ *                                      attachTo must have one of them (rules test 1)
  *   generate({ difficulty, rng, region }) -> params   pure, serialisable
  *   needsSource: boolean           the task shows the region's source (the apple tree) next to it
- *   lines: { ask: key[], other: key[] }   what the helper says for this task (never on success)
+ *   lines: { ask: key[], other: key[] }   what Piko says for this task (never on success)
  *   View: class (see src/tasks/README.md)       optional, the Phaser presentation
  * }
  */

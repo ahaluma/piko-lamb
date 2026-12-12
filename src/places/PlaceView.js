@@ -2,8 +2,12 @@
  * Base class for the scene view of a place template (src/core/places.js): the structure (a gate
  * with its ticket machine, a bridge), the reward and the way out. There is no character who asks:
  * the place explains itself with pictures (rule 1), and Piko says the question once in a few words.
- * The math task (a TaskView, see src/tasks/README.md) is played inside `area()`, a free part of the
- * scene, so any task can be played at any place.
+ * Every place has exactly one broken part, its **fixture** (`def.fixture`): the gate's ticket
+ * machine (`machine`, see panel()) or the bridge's missing deck (`deck`, see deck()). The task is
+ * played *on* the fixture, so a scene shows one problem, and solving it is what opens the way.
+ * A task type says which fixtures it can be played on (`fixtures` in its logic); the generator
+ * only puts it at places with such a fixture. Its other props (a tree, a pile of planks) go into
+ * `area()`, a free part of the scene.
  *
  * ctx = { def (the place data), region, node?, edge?, land ({ groundY, river }), hero }
  *
@@ -27,17 +31,21 @@ export class PlaceView {
   }
 
   /**
-   * The place's own panel (a display with a button, see view/panel.js), or null. The gate's ticket
-   * machine is one. A task that needs a panel puts up its own sign at panelSpot() when the place
-   * has none.
+   * The place's machine (a screen with a slot, see view/panel.js), or null: the fixture of a
+   * place whose fixture is 'machine' (the gate's ticket machine).
    */
   panel() {
     return null;
   }
 
-  /** Where a task may put up its own sign: { x, y, scale }. */
-  panelSpot() {
-    return { x: this.W * 0.36, y: this.H * 0.72, scale: 0.8 };
+  /** The broken part the task is played on: 'machine' or 'deck' (from the place data). */
+  fixture() {
+    return this.def?.fixture ?? null;
+  }
+
+  /** The missing deck of a crossing: { x0, x1, y }, or null. The task lays its pieces there. */
+  deck() {
+    return null;
   }
 
   /** Where the child stands during the task. */

@@ -7,7 +7,8 @@ import config from '../../data/tasks/pattern-row.json';
 export const patternRow = {
   id: 'pattern-row',
   skills: ['pattern'],
-  attachTo: ['station', 'bridge'],
+  attachTo: ['bridge'],
+  fixtures: ['deck'], // played on the place's missing deck (see PlaceView.fixture)
   needsSource: false,
   lines: { ask: ['row.ask'], other: ['row.hint', 'row.wrong'] },
   generate({ difficulty, rng }) {

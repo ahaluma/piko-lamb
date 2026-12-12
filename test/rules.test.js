@@ -59,9 +59,10 @@ describe('rules for nodes and edges', () => {
       expect(place.helper, place.id).toBeUndefined();
       expect(PLACE_VIEWS[place.id], place.id).toBeTruthy();
     }
-    // The gate's ticket machine shows the price; a task without a place panel puts up its own sign.
+    // The gate's ticket machine shows the price; counting uses it and never puts up a machine of its own (bridges need none).
     expect(src(PLACE_VIEWS.gate)).toMatch(/this\.machine = new Panel\(scene/);
-    expect(src('src/tasks/count-collect/view.js')).toMatch(/ctx\.panel \?\? new Panel\(/);
+    expect(src('src/tasks/count-collect/view.js')).not.toMatch(/new Panel\(/);
+    expect(src('src/tasks/count-collect/view.js')).toMatch(/this\.panel = ctx\.panel;/);
     for (const type of TASK_TYPES) for (const slot of type.attachTo) expect(placeForSlot(slot).slot).toBe(slot);
   });
 
@@ -79,8 +80,32 @@ describe('rules for nodes and edges', () => {
     expect(insert).toMatch(/this\.inserted >= this\.params\.count\) \{\n\s+this\.succeed\(\)/);
   });
 
-  it('1: a task is only the math: any task at any place, and the task view draws no structure or helper', () => {
-    for (const type of TASK_TYPES) expect([...type.attachTo].sort(), type.id).toEqual(['bridge', 'station']);
+  it('1 and 28: one problem per scene: every place gives one reason (its fixture), and a task is only played on it', () => {
+    // Every place has exactly one broken part ...
+    for (const place of Object.values(PLACES)) expect(['machine', 'deck'], place.id).toContain(place.fixture);
+    // ... a task names the fixtures it is played on, and is only put where there is one.
+    for (const type of TASK_TYPES) {
+      expect(type.fixtures?.length, type.id).toBeGreaterThan(0);
+      for (const slot of type.attachTo) expect(type.fixtures, `${type.id} at ${slot}`).toContain(placeForSlot(slot).fixture);
+    }
+    // Every place gets tasks.
+    for (const place of Object.values(PLACES)) expect(TASK_TYPES.some((t) => t.attachTo.includes(place.slot)), place.id).toBe(true);
+    // The bridge draws no deck of its own (no planks, no holes): the task is the deck. The deck
+    // tasks lay their pieces on it.
+    const bridge = src(PLACE_VIEWS.bridge);
+    expect(bridge).not.toMatch(/drawPlank|HOLES/);
+    // Rule 28: the reason belongs to the place; a bridge has no machine and no ticket.
+    expect(bridge).not.toMatch(/Panel|ticket/i);
+    expect(bridge).toMatch(/deck\(\) \{\n\s+return \{ x0: this\.x0, x1: this\.x1, y: this\.deckY \}/);
+    expect(src('src/tasks/pattern-row/view.js')).toMatch(/this\.rowY = deck \? deck\.y/);
+    expect(src('src/tasks/balance/view.js')).toMatch(/this\.pivot = deck \? \{ x: \(deck\.x0 \+ deck\.x1\) \/ 2, y: deck\.y \}/);
+    // The scene builds exactly one place view and one task view.
+    const enc = src('src/scenes/EncounterScene.js');
+    expect((enc.match(/new PLACE_VIEWS\[/g) ?? []).length).toBe(1);
+    expect((enc.match(/new View\(this/g) ?? []).length).toBe(1);
+  });
+
+  it('1: a task is only the math: the task view draws no structure or helper', () => {
     for (const file of VIEWS) {
       const code = src(file);
       expect(code, file).not.toMatch(/exitPath|pikoSpot|buildGate|buildBridge/);

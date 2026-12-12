@@ -56,20 +56,21 @@ browser cannot run the unbuilt source.
 - At a place (a gate or a bridge), a scene opens. There are no characters: the place shows
   what it needs, and Piko says the question while the things it is about glow. A bridge opens
   from either bank, or when you tap the bridge itself.
-- **Places** are templates: the place brings the structure, its building blocks (a free area,
-  a machine with a screen), a silent reward and the way out; the math task is a separate part,
-  brings its own setup, and every task can be played at every place.
+- **Places** are templates: the place brings the structure, its one broken part (the
+  fixture: a machine or a missing deck), a free area, a silent reward and the way out. The math
+  task is a separate part and is played on the fixture, so a scene always shows one problem.
   - **Gate:** a ticket machine shows the price. When it has what it wants, it gives out the
     ticket; you put it into the box on the gate post, the lamp turns green and the gate opens.
-  - **Bridge:** the middle planks are missing; they drop in, and you walk over the bridge.
+  - **Bridge:** the deck over the river is missing. The task is the deck (the planks of a
+    pattern, or a seesaw over the river); solved, the bridge holds and you walk over it.
 - **Tasks** (the math):
   - **Count:** the machine's screen shows the amount as dots, or as a digit. Pick apples or
     berries from the tree into your backpack (Piko counts along), then put them into the
-    machine one by one. Too few: back to the tree. Too many: they are left over. At a bridge the
-    task puts up its own machine. Some backpacks already hold a few.
-  - **Pattern row / number row:** drag the plank that continues the pattern (colours or
+    machine one by one. Too few: back to the tree. Too many: they are left over. Counting is
+    played at gates. Some backpacks already hold a few.
+  - **Pattern row / number row** (bridge): drag the plank that continues the pattern (colours or
     numbers) into each gap.
-  - **Seesaw:** put as many things of the same kind into your basket as lie in the one over
+  - **Seesaw** (bridge): put as many things of the same kind into your basket as lie in the one over
     there, until the seesaw is level. Harder: two kinds in different numbers.
 - When the task is solved, nobody speaks: the ticket comes out or the planks drop in. You and
   Piko walk through the gate or over the bridge, and the map comes back.
@@ -132,9 +133,9 @@ test/           vitest unit tests
 - **New task type:** add a folder under `src/tasks/`, register it in `src/tasks/index.js`,
   add its skill to `src/data/skills.json`, and list it in `test/rules.test.js`. It must keep the
   rules in `concept.md` section 10 (the tests check them). It draws only its own props in the
-  free area the place gives it, uses the place's machine or brings its own, and has Piko say
-  the question (always with `point`). The generator uses it at
-  every place in its `attachTo` (station, bridge).
+  free area the place gives it, is played on the place's fixture (`fixtures`: `machine`,
+  `deck`), and has Piko say the question (always with `point`). The generator uses it at the
+  places in its `attachTo` (station, bridge), which must have one of its fixtures.
 - **New place:** add `src/data/places/<id>.json`, list it in `src/core/places.js`, add a view
   under `src/places/<id>/` (a `PlaceView`) and register it in `src/places/index.js`, and list it
   in `test/rules.test.js`. See `src/places/README.md`.

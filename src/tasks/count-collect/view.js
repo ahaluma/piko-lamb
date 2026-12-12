@@ -4,7 +4,6 @@ import { drawItem, drawSource, wiggle, pulse, ring, dotRows } from '../../view/d
 import { draggable, target } from '../../view/drag.js';
 import { speakNumber, digits } from '../../core/i18n.js';
 import { sfx } from '../../core/sfx.js';
-import { Panel } from '../../view/panel.js';
 
 const ROW = 62;
 const PER_ROW = 6;
@@ -45,8 +44,9 @@ export class CountCollectView extends TaskView {
     // Piko and the machine stay free on the right.
     this.treePos = { x: area.x0 + W * 0.13, y: H * 0.66 };
     this.bagPos = { x: this.treePos.x, y: H * 0.86 };
-    const spot = ctx.panelSpot ?? { x: W * 0.36, y: H * 0.72, scale: 0.8 };
-    this.panel = ctx.panel ?? new Panel(scene, spot.x, spot.y, { scale: spot.scale });
+    // Counting is played on the place's ticket machine (fixture 'machine'); it brings none of its own.
+    if (!ctx.panel) throw new Error('count tasks are played on a machine (a place whose fixture is "machine")');
+    this.panel = ctx.panel;
     this.inserted = 0; // items the machine has taken
     this.tripChecked = false; // the picking of this trip has been measured
     this.items = [];
