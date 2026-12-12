@@ -1,6 +1,7 @@
 import { TaskView } from '../TaskView.js';
 import { balance } from './logic.js';
-import { drawItem, makeHit, wiggle, pulse, ring } from '../../view/draw.js';
+import { drawItem, wiggle, pulse, ring } from '../../view/draw.js';
+import { draggable, target } from '../../view/drag.js';
 import { speakNumber } from '../../core/i18n.js';
 import { sfx } from '../../core/sfx.js';
 
@@ -96,18 +97,13 @@ export class BalanceView extends TaskView {
 
   spawn(id, home, delay = 0) {
     const obj = drawItem(this.scene, home.x, home.y, this.params.items[id], ITEM_R).setDepth(home.y + 500).setScale(0);
-    makeHit(obj, 44, { draggable: true });
-    const entry = { obj, id, home, inBasket: false };
-    obj.on('dragstart', () => {
-      entry.dragging = this.active && !this.busy && !this.solved;
-      if (!entry.dragging) return;
-      this.ctx.onActivity();
-      if (entry.inBasket) this.takeOut(entry);
-      obj.setDepth(9000);
-      this.scene.tweens.add({ targets: obj, scale: 1.2, duration: 100 });
+    const entry = draggable(this, obj, { id, home, inBasket: false }, {
+      radius: 44,
+      lift: 1.2,
+      onStart: (e) => e.inBasket && this.takeOut(e),
+      targets: () => [target.box('basket', () => ({ ...this.nearBasketWorld(), w: BASKET_W + 100, h: 180 }))],
+      onDrop: (e, t) => this.onDrop(e, t),
     });
-    obj.on('drag', (_p, x, y) => entry.dragging && obj.setPosition(x, y));
-    obj.on('dragend', () => entry.dragging && this.onDrop(entry));
     this.scene.tweens.add({ targets: obj, scale: 1, duration: 250, delay, ease: 'Back.easeOut' });
     this.pile.push(entry);
     return entry;
@@ -197,12 +193,8 @@ export class BalanceView extends TaskView {
     this.scene.tweens.add({ targets: entry.obj, x: entry.home.x, y: entry.home.y, scale: 1, duration: bounce ? 550 : 300, ease: bounce ? 'Bounce.easeOut' : 'Back.easeOut' });
   }
 
-  onDrop(entry) {
-    entry.dragging = false;
-    this.ctx.onActivity();
-    const b = this.nearBasketWorld();
-    const inBasket = Math.abs(entry.obj.x - b.x) < BASKET_W / 2 + 50 && Math.abs(entry.obj.y - b.y) < 90;
-    if (!inBasket) return this.goHome(entry);
+  onDrop(entry, to) {
+    if (to?.id !== 'basket') return this.goHome(entry);
     if (!balance.fits(this.params, entry.id)) {
       // The other kind does not belong here: it rolls back. Visible, not punished.
       this.mistake();

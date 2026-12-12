@@ -5,8 +5,8 @@ import { sfx } from '../../core/sfx.js';
 
 /**
  * Gate, scene view: a closed gate with a ticket box on its post, and a ticket machine beside it.
- * Nobody stands there: the machine shows on its screen what a ticket costs, and the child hands it
- * over with the machine's button (the machine is the task's panel).
+ * Nobody stands there: the machine shows on its screen what a ticket costs and takes what the
+ * task asks for through its slot (the machine is the task's panel).
  * Reward: the machine prints a ticket; the child walks to the box, the ticket goes in, the lamp
  * turns green, and only then the gate opens and both walk through.
  */

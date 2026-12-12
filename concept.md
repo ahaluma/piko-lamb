@@ -58,9 +58,9 @@ If the child needs help level 4 (avoid) and another way exists, a signpost in th
 
 A scene is a **place** plus a **task**, and they are independent: a seesaw bridge and a pattern bridge differ only in their task, and the same pattern can be asked at a gate.
 
-- **Place template** (`src/data/places/<id>.json` and `src/places/<id>/`): where it stands in the graph (a station node or a bridge edge), the structure in the scene and on the map, the building blocks it offers the task (the free area, and a machine if it has one), the silent reward and the way out. So far: `gate` (ticket machine, ticket, box, gate opens) and `bridge` (the planks drop in, walk over it).
+- **Place template** (`src/data/places/<id>.json` and `src/places/<id>/`): where it stands in the graph (a station node or a bridge edge), the structure in the scene and its marker on the map (`src/places/<id>/marker.js`), the building blocks it offers the task (the free area, and a machine if it has one), the silent reward and the way out. So far: `gate` (ticket machine, ticket, box, gate opens) and `bridge` (the planks drop in, walk over it).
 - **Task** (`src/tasks/<id>/`): only the math. Each task brings its own setup: it draws its props in the free area, uses the place's machine or puts up its own, and has Piko say the question, always pointing at the things it is about. Its lines are neutral ("We need five apples."); a place can phrase a line its own way ("The ticket costs five apples.").
-- **Building blocks** (`src/view/`): the machine with a screen and a slot (`panel.js`), the glow that shows what a line is about (`highlight.js`), and the drawn things (`draw.js`). New places and tasks are put together from them.
+- **Building blocks** (`src/view/`): the machine with a screen and a slot (`panel.js`), the glow that shows what a line is about (`highlight.js`), drag and drop with drop targets (`drag.js`), and the drawn things (`draw.js`). New places and tasks are put together from them.
 - The generator picks the place from the mission template (station or bridge) and the task from the skill the child should practise; any task fits any place.
 
 ## 4b. Counting with the backpack
@@ -266,8 +266,10 @@ names start with the rule number); the other rules are checked by playing.
 **Controls**
 
 18. **Only tap and drag.** Targets are big, and a scene view of its own opens at the place.
-    *(Test: draggable and tappable objects get a hit area of at least 44 px radius in the task
-    views.)*
+    Every task drags through the one drag-and-drop block (`src/view/drag.js`), which keeps the
+    hit area big and makes every grab and drop count as activity. *(Test: draggable and tappable
+    objects get a hit area of at least 44 px radius in the task views, and no task view wires
+    up dragging on its own.)*
 
 **Few words** (these rules also apply to everything built later)
 

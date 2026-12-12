@@ -10,6 +10,9 @@ A place template is
 
 - data in `src/data/places/<id>.json`: `id`, `slot` (`station` node or `bridge` edge) and `river`
   (see `src/core/places.js`), and
+- a map marker in `src/places/<id>/marker.js`: `(scene, { node | edge, pos(id), onTap }) =>
+  { open(animate) }`. It draws the place on the map, whatever the task, and opens it once the
+  task is solved, and
 - a scene view in `src/places/<id>/view.js`, a subclass of `PlaceView` (see `PlaceView.js`). It
   draws the structure and implements `area`, `panel` (its machine, or `null`), `panelSpot`
   (where a task may put up its own machine), `pikoSpot`, `intro` (the place draws attention to
@@ -17,10 +20,10 @@ A place template is
   `atExitPoint(i)`.
 
 Building blocks live in `src/view/`: the machine with a screen and a slot (`panel.js`), the glow
-for what a line is about (`highlight.js`), and the drawings (`draw.js`).
+for what a line is about (`highlight.js`), drag and drop (`drag.js`), and the drawings (`draw.js`).
 
-Register the view in `index.js`. The map marker for the place is drawn in `MissionScene`
-(`gateMarker`, `bridgeMarker`).
+Register the view in `PLACE_VIEWS` and the marker in `PLACE_MARKERS` (`index.js`). The map
+and the scene view look both up by the task's `place`, so they know no place by name.
 
 A place can phrase any task line its own way: when the language files have `<place>.<key>`, it is
 said instead of `<key>`. The gate uses this for the ticket ("The ticket costs five apples."

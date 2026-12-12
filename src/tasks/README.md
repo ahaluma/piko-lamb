@@ -14,7 +14,11 @@ A task type is a folder with two files:
 - `view.js`: the scene view, a subclass of `TaskView` (see `TaskView.js`). It draws only its own
   props, inside `ctx.area` (left of the child; low props along the bottom may reach
   `area.floorX1`). It may use the place's machine (`ctx.panel`) or put up its own at
-  `ctx.panelSpot`. Piko says its question through `this.say(key, { point })`, always with
+  `ctx.panelSpot`. It makes things draggable with the shared block
+  `draggable(this, obj, entry, { radius, lift, canDrag, onStart, targets, onDrop })` from
+  `src/view/drag.js`: the task lists its drop targets (`target.circle`, `target.box`) and
+  decides what a drop on one means; the block finds the target and handles grab, activity and
+  the hit area. Piko says its question through `this.say(key, { point })`, always with
   `point`, so the things the line is about glow. It implements `intro`, `activate` and
   `help(level)` for levels 1 to 3, and reports through `ctx.onActivity`, `ctx.onMistake`,
   `ctx.onProgress` and `ctx.onSolved`. The child does the task alone, so it must be possible to
