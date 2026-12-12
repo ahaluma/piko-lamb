@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { app } from './app.js';
 import { Director } from './core/director.js';
-import { MeadowScene } from './scenes/MeadowScene.js';
+import { MapScene } from './scenes/MapScene.js';
+import { FACE, faceDataUrl } from './view/face.js';
 import { HudScene } from './scenes/HudScene.js';
 import { enterGame, leaveGame, watchScreen } from './services/screen.js';
 import { unlockAudio } from './core/sfx.js';
@@ -33,15 +34,18 @@ export function startGame(profile, { guest = false, onExit }) {
   };
   document.body.classList.replace('mode-page', 'mode-game');
   container().hidden = false;
-  launch();
+  // The child's figure wears their profile picture as its head; a guest is a fox.
+  faceDataUrl(guest || !profile ? { type: 'animal', id: 'fox' } : profile.avatar).then(launch);
 }
 
-function launch() {
+function launch(face) {
   if (game) {
     fit();
-    game.scene.start('Meadow');
-    game.scene.start('Hud');
-    screen.fitSoon();
+    setFace(face).then(() => {
+      game.scene.start('Map');
+      game.scene.start('Hud');
+      screen.fitSoon();
+    });
     return;
   }
   game = new Phaser.Game({
@@ -54,8 +58,15 @@ function launch() {
     scale: { mode: Phaser.Scale.EXPAND, autoCenter: Phaser.Scale.CENTER_BOTH },
     input: { activePointers: 3 },
     render: { antialias: true },
-    scene: [MeadowScene, HudScene],
+    scene: [HudScene],
   });
+  // The map starts when the face is a texture; the Hud lies on top of it.
+  game.events.once('ready', () =>
+    setFace(face).then(() => {
+      game.scene.add('Map', MapScene, true);
+      game.scene.bringToTop('Hud');
+    }),
+  );
   globalThis.__piko = { game, app, director };
   screen = watchScreen({
     pause: () => {
@@ -85,11 +96,21 @@ function fit() {
   if (changed || stale) s.refresh();
 }
 
+/** Makes the child's face a texture (a new one for every child). */
+function setFace(dataUrl) {
+  return new Promise((resolve) => {
+    if (game.textures.exists(FACE)) game.textures.remove(FACE);
+    if (!dataUrl) return resolve();
+    game.textures.once(`addtexture-${FACE}`, resolve);
+    game.textures.addBase64(FACE, dataUrl);
+  });
+}
+
 function stopGame() {
   director.clear();
   stopSpeech();
   useUiLanguage();
-  if (game) for (const key of ['Hud', 'Meadow']) game.scene.stop(key);
+  if (game) for (const key of ['Hud', 'Map']) game.scene.stop(key);
   container().hidden = true;
   document.body.classList.replace('mode-game', 'mode-page');
   leaveGame();

@@ -109,7 +109,7 @@ export class Director {
     item.timer = setTimeout(() => {
       item.timer = null;
       if (this.current !== item) return;
-      this.onError(new Error('A step took too long and was cut off'));
+      this.onError(new Error(`A step took too long and was cut off${item.step.name ? `: ${item.step.name}` : ''}`));
       item.abort.abort();
       done();
     }, Math.max(0, item.left));

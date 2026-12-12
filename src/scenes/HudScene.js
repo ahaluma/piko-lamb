@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { sfx } from '../core/sfx.js';
 import { app } from '../app.js';
 import { ensureFullscreen } from '../services/screen.js';
+import { nextButton } from '../view/paint.js';
 
 const HOME = { x: 76, y: 76, r: 46, hit: 62 };
 
@@ -13,6 +14,7 @@ export class HudScene extends Phaser.Scene {
 
   create() {
     this.played = 0;
+    this.next = null;
     this.events.once('shutdown', () => this.flushPlaytime());
     const g = this.add.graphics();
     g.fillStyle(0x000000, 0.16);
@@ -33,6 +35,26 @@ export class HudScene extends Phaser.Scene {
     });
     // Any other tap brings fullscreen back if the child left it.
     this.input.on('pointerdown', () => ensureFullscreen());
+  }
+
+  /** End of a round: a big round "next" button (an arrow, no text) at the bottom right. */
+  showNext(onNext) {
+    this.next?.destroy();
+    const place = () => [this.scale.width - 120, this.scale.height - 110];
+    const c = nextButton(this, ...place()).setScale(0);
+    const zone = this.add.zone(0, 0, 180, 180).setInteractive({ useHandCursor: true });
+    c.add(zone);
+    zone.once('pointerdown', () => {
+      sfx.tap();
+      c.destroy();
+      this.next = null;
+      onNext();
+    });
+    this.tweens.add({ targets: c, scale: 1, duration: 400, ease: 'Back.easeOut', onComplete: () => c.active && this.tweens.add({ targets: c, scale: 1.1, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }) });
+    this.next = c;
+    const move = () => c.active && c.setPosition(...place());
+    this.scale.on('resize', move);
+    c.once('destroy', () => this.scale.off('resize', move));
   }
 
   update(_time, delta) {

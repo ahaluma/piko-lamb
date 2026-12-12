@@ -11,8 +11,8 @@ in a pull request.
 | Step | What | State |
 | --- | --- | --- |
 | 1 | Frame and core: model, learner rules, the math of the automatic door, the services | done |
-| 2 | Map and round: draw the network, walk, start, way home, end | next |
-| 3 | Village with the automatic door and the slide | |
+| 2 | Map and round: draw the network, walk, start, way home, end | done |
+| 3 | Village with the automatic door and the slide | next |
 | 4 | Help and Piko: hand, Piko's try, emergency solution, detour | |
 | 5 | Bridges: planks (pattern, number row) and seesaw | |
 | 6 | Landing page and parent area in the new look | |
@@ -20,8 +20,9 @@ in a pull request.
 | 8 | More bridges: shapes, stairs, building plan, balls | |
 | 9 | Concept, skill map and guide rewritten | |
 
-Until step 3 a tap on a child's picture opens an empty meadow with the Home button: the pages,
-profiles, play time and the frame of the game work, a round cannot be played yet.
+Until step 3 a round can be walked but not played: the map, the walking, the way home and the
+next round work, and a door or bridge opens by itself when the child stands in front of it.
+Rounds are counted, so the map grows; nothing is recorded about the math yet.
 [concept.md](concept.md), [skills.md](skills.md) and [docs/extending.md](docs/extending.md) still
 describe the first version; they are rewritten in step 9.
 
@@ -116,6 +117,7 @@ src/
     catalog.js    the building blocks by id: obstacles, task types, playthings
     learner.js    learner model: moving up, coming back, struggling
     round.js      the one state of a round: phase, place, what is solved
+    maplayout.js  where everything is on the map: places, ways, rivers, frame, camera
     director.js   plays steps strictly one after another
     amounts.js    how an amount is laid out as a picture (row, die, rows of five, scattered)
     help.js       help ladder: hint, Piko's try, emergency solution, avoid
@@ -134,7 +136,8 @@ src/
   obstacles/    one folder per obstacle (logic.js; the view comes with its step)
   content.js    lists everything the game is made of
   services/     screen.js: fullscreen, landscape, turn picture, pause, canvas size
-  scenes/       Phaser scenes
+  scenes/       Phaser scenes: Map (the round at a glance), Hud (Home and next button)
+  view/         the drawn look: paint.js (everything on the map), face.js (the child's face)
   ui/           landing page, parent page, install, avatars (plain DOM, no Phaser)
   app.js        profiles and what is stored per child
   game.js       starts and stops the Phaser game for a profile

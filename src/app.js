@@ -1,6 +1,6 @@
 import { content } from './content.js';
 import { generateMission } from './core/generator.js';
-import { migrateLearner } from './core/learner.js';
+import { migrateLearner, recordTask, completeMission } from './core/learner.js';
 import { createBackpack } from './core/backpack.js';
 import { initialLearner, newProfile } from './core/profiles.js';
 import { addSeconds, isTimeUp } from './core/playtime.js';
@@ -93,6 +93,16 @@ export const app = {
 
   timeUp() {
     return !this.guest && isTimeUp(this.playtime, this.profile.dailyMinutes);
+  },
+
+  /**
+   * A round is over: the learner model gets what the child did at each obstacle (the results of
+   * the round), the round is counted, and all of it is kept on the device.
+   */
+  finishRound(results = [], now = new Date()) {
+    for (const result of results) recordTask(this.learner, this.skills, result, now);
+    completeMission(this.learner);
+    this.saveLearner();
   },
 
   /** Every round is a new mission, made for this child today. */
