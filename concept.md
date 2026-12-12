@@ -65,6 +65,18 @@ The core idea: at every node and every edge the child solves a task, and only th
 - **once the child stops** (`settle`): for an amount ("bring me five") the obstacle waits until nothing was put in or taken out for a few seconds, and only then looks (`src/view/settle.js`). This is needed so the child counts and decides by themselves when it is enough; nothing stops them at the right number. A grab cancels the wait, so a child who is still thinking is not interrupted.
 
 **Several obstacles per node (next step).** A node can hold several obstacles, for example a bear and a door with two locks behind it. Each is one task in the same pattern, and the barrier opens only when all are cleared. This fits the equal sub-networks planned in section 11.
+
+### Show the question, allow the mistake, confirm the right answer
+
+A child of 3 to 6 must understand the question without reading and with as few words as possible, and must find out by themselves whether the answer is right. So every obstacle follows one more pattern (rule 30):
+
+1. **Show everything the child needs, visually, even several times when there is room.** Use every means: the setup of the scene itself (the gaps in the deck, the plate in front of the bear), a speech or thought bubble (the bear's bubble with five apples), a pointer at the place where something goes, a highlight on what matters, and Piko acting it out (he runs to a button and presses it, and the question appears). Showing the same thing twice is good, not redundant: for example the wanted amount in the bear's bubble *and* as empty places on its plate.
+2. **Audio only when the picture is not enough.** If the question cannot be shown clearly, understandably and unambiguously with pictures alone, a short spoken instruction is added. Language is the last means, not the first (section 7).
+3. **Mistakes are allowed.** Nothing stops the child before they answer, and a wrong answer costs nothing but a try. The child may try again as often as they like (help comes as in section 8).
+4. **A right answer is confirmed by the world.** The bridge is finished and the child and Piko walk on; the obstacle opens (the bear steps aside, the barrier swings up). A short sound and the open way confirm that it was right.
+5. **A not-yet-right answer gets direct feedback.** As long as the bridge does not work or the obstacle is still there, the child sees and hears at once that the answer is not right yet: the piece falls back, the seesaw hangs crooked, what has no partner wiggles, the bear shakes its head. Never "wrong", never a punishment, and never a silent wait in which the child cannot tell whether anything happened.
+
+**Showing the question is not help.** Rules 13 and 26 say "no help at the start". That stays: at the start nobody shows *how* to solve it or what the answer is (no hand that drags, no counting along, no right piece that glows). But *what* is asked (where the gap is, what the bear wants, which basket must match) may and should be shown from the start, with every means above. Help (section 8) begins only where the scene shows the action or the answer.
 - **As little language as possible.** See section 5.
 - **Simple start screen.** There is no growing home map, just a simple start screen.
 - **The child can go "home" at any time,** and progress is kept. Resetting progress is only possible in the parent area.
@@ -430,6 +442,24 @@ names start with the rule number); the other rules are checked by playing.
     on its plate, the bear looks only once the child stops and matches the plate to its bubble;
     the station has a barrier across the path, the way out goes through it, and it opens only in
     the reward; the map marker draws only the barrier, across the way.)*
+
+**Child-friendly controls** (an abstract rule for every obstacle, now and later)
+
+30. **Show the question, allow the mistake, confirm the right answer** (why and how: section 3,
+    "Show the question, allow the mistake, confirm the right answer"). Everything the child needs
+    to understand the question is shown visually, several times when there is room, with every
+    means: the setup of the scene, a speech or thought bubble, a pointer, a highlight, Piko
+    acting it out (running to a button and pressing it). A spoken instruction is added only when
+    the pictures cannot make the question clear and unambiguous. Mistakes are allowed. A right
+    answer is confirmed by the world: the bridge is finished and they walk on, the obstacle opens.
+    As long as it is not right, the child gets direct feedback that it is not right yet (the piece
+    falls back, the seesaw hangs crooked, the bear shakes its head), never "wrong" and never
+    silence. Showing *what* is asked is allowed from the start; showing *how* to solve it or the
+    answer stays help (rules 13 and 26, section 8). *(Check for every new obstacle, with the
+    sound off: can the child tell what is asked, and after each try whether it is right yet? If
+    not, add a picture first, and a spoken line only if a picture cannot do it. Test: every task
+    reports a wrong try as a mistake and ends in `onSolved`, and every place has a reward that
+    opens the way.)*
 
 ## 11. Extensibility (required by design)
 
