@@ -131,6 +131,10 @@ test/           vitest unit tests
 
 ## Extending
 
+Read [docs/extending.md](docs/extending.md) first: it lists the rules every extension must keep
+(math for a purpose, one problem per scene, no characters, spoken lines in three languages), the
+shared building blocks to reuse, and what each new part implements on its own. In short:
+
 - **New task type:** add a folder under `src/tasks/`, register it in `src/tasks/index.js`,
   add its skill to `src/data/skills.json`, and list it in `test/rules.test.js`. It must keep the
   rules in `concept.md` section 10 (the tests check them). It draws only its own props in the
