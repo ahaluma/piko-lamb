@@ -31,7 +31,7 @@ A place template is
   sound and an animation), `exitPath` and `atExitPoint(i)`.
 
 Building blocks live in `src/view/`: the hungry animal with its thought bubble, voice and plate (`animal.js`), the glow
-for what a line is about (`highlight.js`), drag and drop (`drag.js`), and the drawings (`draw.js`).
+for what a line is about (`highlight.js`), the arrow at where things go (`pointer.js`), drag and drop (`drag.js`), and the drawings (`draw.js`).
 
 Register the view in `PLACE_VIEWS` and the marker in `PLACE_MARKERS` (`index.js`). The map
 and the scene view look both up by the task's `place`, so they know no place by name.

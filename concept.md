@@ -59,10 +59,12 @@ The core idea: at every node and every edge the child solves a task, and only th
 4. **The obstacle reacts with its body, never with "wrong".** A wrong plank falls back, the seesaw tilts, the bear's apples without a partner wiggle and it shakes its head. The child sees the mistake by themselves, and the learner model counts it.
 5. **Solved, the obstacle clears the way.** The bridge holds; the bear gets up and steps off the path. Once every obstacle of a node is cleared, its barrier swings open, and the child and Piko walk through it by themselves.
 
+**How the three obstacles we have show their question (rule 30).** At the bear, its bubble and then its plate glow while it says what it wants, and an arrow stays at the plate. At the plank bridge, the open gaps and then the planks glow, and an arrow stays at the next open gap. At the seesaw, the basket over there and then the child's basket glow, and an arrow stays at the child's basket. The arrow shows where things go, never which piece or how many.
+
 **When the obstacle looks.** Every task names one of three ways (`checks` in its logic):
 - **per piece** (`piece`): every piece is checked the moment it is put in. Pattern and number bridges.
 - **live** (`live`): the obstacle shows its state all the time. The seesaw tilts with every thing.
-- **once the child stops** (`settle`): for an amount ("bring me five") the obstacle waits until nothing was put in or taken out for a few seconds, and only then looks (`src/view/settle.js`). This is needed so the child counts and decides by themselves when it is enough; nothing stops them at the right number. A grab cancels the wait, so a child who is still thinking is not interrupted.
+- **once the child stops** (`settle`): for an amount ("bring me five") the obstacle waits until nothing was put in or taken out for a few seconds, and only then looks (`src/view/settle.js`). This is needed so the child counts and decides by themselves when it is enough; nothing stops them at the right number. A grab cancels the wait, so a child who is still thinking is not interrupted. While it waits, the obstacle shows that it is about to look (the bear's thought dots appear one by one), so the wait is never silent (rule 30).
 
 **Several obstacles per node (next step).** A node can hold several obstacles, for example a bear and a door with two locks behind it. Each is one task in the same pattern, and the barrier opens only when all are cleared. This fits the equal sub-networks planned in section 11.
 
@@ -102,7 +104,7 @@ A scene is a **place** plus a **task**: a seesaw bridge and a pattern bridge dif
 
 - **Place template** (`src/data/places/<id>.json` and `src/places/<id>/`): where it stands in the graph (a station node or a bridge edge), the structure in the scene and its marker on the map (`src/places/<id>/marker.js`), its obstacle (`obstacle` in the data; `animal()` for an animal, `deck()` for a deck), its one short line if it has one (`line`), a free area, the reward and the way out. So far: `gate`, the station (a node: a barrier across the path and, in front of it, its obstacle, a hungry bear; fed, the bear steps off the path and the barrier opens) and `bridge` (obstacle: the missing deck; line "The bridge is broken."; the bridge bounces, walk over it).
 - **Task** (`src/tasks/<id>/`): only the math. It is played on the place's obstacle and brings its own setup: it draws its other props in the free area. It says nothing beyond the obstacle's wish (the animal's "Bring me five apples"); the bridge tasks are wordless. Help (the hand, counting aloud) comes only after a pause or mistakes.
-- **Building blocks** (`src/view/`): the hungry animal with its thought bubble and its own voice (`animal.js`), the glow that shows what a line is about (`highlight.js`), drag and drop with drop targets (`drag.js`), and the drawn things (`draw.js`), and the wait for "once the child stops" (`settle.js`). New places and tasks are put together from them.
+- **Building blocks** (`src/view/`): the hungry animal with its thought bubble and its own voice (`animal.js`), the glow that shows what a line is about (`highlight.js`), the arrow that stays where things go (`pointer.js`), drag and drop with drop targets (`drag.js`), and the drawn things (`draw.js`), and the wait for "once the child stops" (`settle.js`). New places and tasks are put together from them.
 - The generator picks the place from the mission template (station or bridge) and the task from the skill the child should practise, among the task types that fit that place's obstacle.
 
 ## 4b. Feeding the hungry bear
@@ -145,7 +147,7 @@ The count tasks (count, complete, digit and amount) are played on the bear that 
 
 Help is given in stages and works without text:
 
-Nothing is shown at the start of a task. Help comes only when the child is inactive for a while or makes mistakes.
+No help is given at the start of a task: only the question is shown (rule 30), never how to solve it or the answer. Help comes only when the child is inactive for a while or makes mistakes.
 
 1. **Hint, without words (Piko knows where):** Piko shows the next step with his hand, and what matters glows: the tree, the plate and the bear's bubble at a station; the gap and the planks, or the two baskets of the seesaw, at a bridge. This is always right: Piko knows where things are.
 2. **Piko's try (Piko guesses the math):** Piko says "Let me try!" and has a go himself, counting aloud: he fills the plate, puts a plank into the gap, or fills the seesaw's basket. He is right only about half the time (`src/core/piko.js`): a wrong amount is one too many or too few, a wrong plank falls back (that is not the child's mistake). The child sees whether it fits, and checks or corrects it.

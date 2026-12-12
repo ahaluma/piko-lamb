@@ -83,7 +83,7 @@ describe('rules for nodes and edges', () => {
     // The plate holds every fruit there is, so too many is possible ...
     expect(methodBody(count, 'capacity')).toMatch(/this\.params\.items/);
     // ... the bear looks only once the child stops (a grab cancels the wait, a change starts it) ...
-    expect(count).toMatch(/this\.settle = settle\(scene, \(\) => this\.check\(\)\)/);
+    expect(count).toMatch(/this\.settle = settle\(scene, \(\) => this\.check\(\)[,)]/);
     expect(count).toMatch(/onStart: \(\) => this\.settle\.cancel\(\)/);
     expect(methodBody(count, 'changed')).toMatch(/this\.settle\.arm\(\)/);
     // ... matches the plate to its bubble pair by pair, and eats only exactly the right amount;
@@ -519,5 +519,23 @@ describe('child-friendly controls', () => {
       expect(code, path).toMatch(/this\.ctx\.onSolved\(/);
     }
     for (const id of Object.keys(PLACE_VIEWS)) expect(methodBody(src(PLACE_VIEWS[id]), 'reward'), id).not.toBeNull();
+  });
+
+  it('30: the question is shown from the start: what is asked glows, and an arrow stays where things go until solved', () => {
+    for (const path of ['src/tasks/count-collect/view.js', 'src/tasks/pattern-row/view.js', 'src/tasks/balance/view.js']) {
+      const code = src(path);
+      const intro = methodBody(code, 'intro');
+      expect(intro, path).toMatch(/highlight\(|point: /);
+      expect(intro, path).toMatch(/this\.arrow = pointer\(/);
+      expect(methodBody(code, 'succeed'), path).toMatch(/this\.arrow\?\.stop\(\)/);
+    }
+    // The arrow shows where, never which piece: it is never placed at a piece to choose from.
+    expect(src('src/view/pointer.js')).not.toMatch(/pile|choices|tok/);
+  });
+
+  it('30: the bear never waits in silence: thought dots show it is about to look', () => {
+    const count = src('src/tasks/count-collect/view.js');
+    expect(count).toMatch(/onArm: \(ms\) => this\.animal\.ponder\(ms\)/);
+    expect(count).toMatch(/onCancel: \(\) => this\.animal\.stopPondering\(\)/);
   });
 });

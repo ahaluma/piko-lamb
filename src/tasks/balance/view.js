@@ -6,6 +6,7 @@ import { guessAmount } from '../../core/piko.js';
 import { draggable, target } from '../../view/drag.js';
 import { speakNumber } from '../../core/i18n.js';
 import { sfx } from '../../core/sfx.js';
+import { pointer } from '../../view/pointer.js';
 
 const ITEM_R = 22;
 const DEG_PER_ITEM = 4;
@@ -147,7 +148,7 @@ export class BalanceView extends TaskView {
       this.beam.angle = angle;
       return;
     }
-    this.scene.tweens.add({ targets: this.beam, angle, duration: 600, ease: 'Back.easeOut' });
+    this.scene.tweens.add({ targets: this.beam, angle, duration: 600, ease: 'Back.easeOut', onComplete: () => this.arrow?.move(() => this.nearBasketPoint()) });
   }
 
   nearIds() {
@@ -213,11 +214,17 @@ export class BalanceView extends TaskView {
 
   // ---------- flow ----------
 
-  /** The crooked seesaw wobbles once and the things to put in appear. Nothing is said. */
+  /**
+   * The crooked seesaw wobbles once and the things to put in appear; the basket over there and
+   * then the child's basket glow, and an arrow stays at the child's basket. That shows the
+   * question (make this side like that one), never how many (rule 30). Nothing is said.
+   */
   async intro() {
     this.scene.tweens.add({ targets: this.beam, angle: this.beam.angle + 3, duration: 300, yoyo: true, repeat: 2 });
     this.buildPile();
     await this.wait(600);
+    highlight(this.scene, () => [this.farBasketPoint(), this.nearBasketPoint()]);
+    this.arrow = pointer(this.scene, () => this.nearBasketPoint());
   }
 
   /** Piko shows it: the far basket and the near basket glow, and his hand drags from the pile into the near basket. Never how many. */
@@ -244,6 +251,7 @@ export class BalanceView extends TaskView {
     if (this.solved) return;
     this.solved = true;
     this.busy = true;
+    this.arrow?.stop();
     sfx.chime();
     this.pile.filter((e) => !e.inBasket).forEach((e) => this.scene.tweens.add({ targets: e.obj, scale: 0, duration: 250 }));
     this.scene.tweens.add({ targets: this.beam, y: this.pivot.y - 12, duration: 160, yoyo: true, repeat: 1 });

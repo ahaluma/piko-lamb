@@ -3,6 +3,7 @@ import { countCollect } from './logic.js';
 import { drawItem, drawSource, wiggle, pulse, dotRows, dragHand } from '../../view/draw.js';
 import { draggable, target } from '../../view/drag.js';
 import { settle } from '../../view/settle.js';
+import { pointer } from '../../view/pointer.js';
 import { guessAmount } from '../../core/piko.js';
 import { speakNumber, digits } from '../../core/i18n.js';
 import { highlight } from '../../view/highlight.js';
@@ -56,7 +57,8 @@ export class CountCollectView extends TaskView {
     // The tree grows right beside the bear: picking and giving are one short drag.
     this.treePos = { x: (area.x0 + area.x1) / 2, y: H * 0.62 };
     this.items = [];
-    this.settle = settle(scene, () => this.check());
+    // While the bear waits for the child to stop, thought dots show that it is about to look.
+    this.settle = settle(scene, () => this.check(), { onArm: (ms) => this.animal.ponder(ms), onCancel: () => this.animal.stopPondering() });
     this.dirty = false; // the plate changed since the bear last looked
     this.byPiko = false; // what lies there is Piko's try, untouched by the child
     this.refused = null; // what the bear said last: 'more' (too few) or 'less' (too many)
@@ -195,13 +197,18 @@ export class CountCollectView extends TaskView {
 
   // ---------- flow ----------
 
-  /** The animal says it is hungry and what it wants. Nothing else: no hand, no counting. */
+  /**
+   * The animal says it is hungry and what it wants; while it says it, its bubble and then its
+   * plate glow, and an arrow stays at the plate (where the fruit goes). That shows the question,
+   * never the answer (rule 30): no hand, no counting.
+   */
   async intro() {
     this.showTree();
     const fixed = this.items.filter((i) => i.fixed);
     fixed.forEach((it, i) => this.scene.tweens.add({ targets: it.obj, scale: 1, duration: 250, delay: 300 + i * 120, ease: 'Back.easeOut' }));
     await this.animal.say('count.hungry');
-    await this.animal.say(this.requestLine(), { point: () => [this.bubblePoint()] });
+    await this.animal.say(this.requestLine(), { point: () => [this.bubblePoint(), this.platePoint()] });
+    this.arrow = pointer(this.scene, () => ({ ...this.platePos, r: this.plateW / 2 + 8 }), { from: 'right' });
   }
 
   /** The request. With a digit (numeral) the number is only said on the easiest level. */
@@ -374,6 +381,7 @@ export class CountCollectView extends TaskView {
     this.solved = true;
     this.busy = false;
     this.settle.cancel();
+    this.arrow?.stop();
     this.setInput(false);
     this.scene.time.delayedCall(300, () => this.ctx.onSolved({ mistakes: this.mistakes }));
   }
