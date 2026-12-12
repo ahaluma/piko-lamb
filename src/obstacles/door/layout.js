@@ -5,7 +5,8 @@ import { extent } from '../../core/amounts.js';
  * 1280 x 720 with the ground at y = 645; from left to right: Piko and the child, the basket,
  * the machine (display, slot with the tube under it, button), the door, and the slide behind it.
  */
-export const STAGE = { width: 1280, height: 720, ground: 645 };
+export { STAGE } from '../stage.js';
+import { STAGE } from '../stage.js';
 
 export const AT = {
   piko: { x: 96, y: 650 },

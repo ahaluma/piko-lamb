@@ -10,6 +10,7 @@ import { placeOf, wayPoints, routePoints, lengthOf, pointAt, riverOf, frameOf, v
 import * as paint from '../view/paint.js';
 import { shirtColor } from '../view/face.js';
 import { makeTextures, FINE } from '../view/svg.js';
+import { planksTextures } from '../view/planksart.js';
 import { doorTextures } from '../view/doorart.js';
 import { slideTextures } from '../view/slideart.js';
 
@@ -21,6 +22,12 @@ const MARGIN_Y = 300;
 // Things that stand are drawn back to front by their y, which can be far below zero.
 const GROUND = -1e6;
 const TAP = 96; // tap radius of a place, in world pixels
+
+/** The obstacles that have a close-up: its scene, and the pictures its task needs besides the shared ones. */
+const CLOSE_UPS = {
+  door: { scene: 'Door', pictures: () => ({}) },
+  planks: { scene: 'Planks', pictures: (task) => planksTextures(task.params) },
+};
 
 /**
  * The map: the whole round at a glance. It shows the ways, the villages with their doors (lamp
@@ -35,8 +42,13 @@ export class MapScene extends Phaser.Scene {
     super('Map');
   }
 
+  /** `seed` picks the round (the play tests ask for one with a certain bridge); without it every round is new. */
+  init(data) {
+    this.seed = data?.seed;
+  }
+
   create() {
-    this.mission = app.newMission();
+    this.mission = app.newMission(this.seed);
     this.round = new Round(this.mission);
     this.byId = Object.fromEntries(this.mission.nodes.map((n) => [n.id, n]));
     this.markers = {}; // task id -> the thing on the map that shows open or closed
@@ -264,13 +276,14 @@ export class MapScene extends Phaser.Scene {
 
   /**
    * The child stands in front of a closed obstacle: its close-up opens. A village has the
-   * automatic door. The bridges get their close-up in step 5; until then a bridge mends itself
-   * after a moment, and nothing about it is recorded for the child.
+   * automatic door, a bridge its planks. The seesaw gets its close-up next; until then it
+   * levels itself after a moment, and nothing about it is recorded for the child.
    */
   atObstacle() {
-    const { obstacle, task, edge, to } = this.round.active;
-    if (obstacle.kind === 'door') return this.openDoor(obstacle, task);
-    const steps = [
+    const { obstacle, task, to } = this.round.active;
+    const closeUp = CLOSE_UPS[obstacle.kind];
+    if (closeUp) return this.openCloseUp(closeUp, obstacle, task);
+    director.play([
       this.wait(700),
       () => {
         this.standIns.add(this.round.solve());
@@ -278,33 +291,40 @@ export class MapScene extends Phaser.Scene {
         sfx.chime();
       },
       this.wait(500),
-    ];
-    if (edge) steps.push(this.walk(routePoints(this.mission, [this.round.at, to]), WALK));
-    else steps.push(this.hop(this.child), this.wait(250));
-    steps.push(() => {
-      this.round.rewarded();
-      this.goHomeIfFree();
-    });
-    director.play(steps);
+      this.walk(routePoints(this.mission, [this.round.at, to]), WALK),
+      () => {
+        this.round.rewarded();
+        this.goHomeIfFree();
+      },
+    ]);
   }
 
-  /** The map sleeps while the close-up of the door plays, and wakes with the door open. */
-  openDoor(obstacle, task) {
-    const pictures = { ...doorTextures(), ...slideTextures(obstacle.slide ?? 'wave') };
+  /** The map sleeps while the close-up of the obstacle plays, and wakes with the way open. */
+  openCloseUp(closeUp, obstacle, task) {
+    const { edge, to } = this.round.active;
+    const pictures = { ...doorTextures(), ...slideTextures(obstacle.slide ?? 'wave'), ...closeUp.pictures(task) };
     director.play([
-      { name: 'door pictures', limit: 15000, run: () => makeTextures(this.textures, pictures, FINE) },
+      { name: 'close-up pictures', limit: 15000, run: () => makeTextures(this.textures, pictures, FINE) },
       () => {
-        this.scene.launch('Door', {
+        this.scene.launch(closeUp.scene, {
           task,
           obstacle,
           round: this.round,
           onDone: () => {
             this.scene.wake();
             this.markers[task.id].open(true);
+            const from = this.round.at;
             this.round.rewarded();
-            this.goHomeIfFree();
+            if (!edge) return this.goHomeIfFree();
+            // Over a bridge the two slid down on the far bank: from there they walk on to the next place.
+            const points = routePoints(this.mission, [from, to]);
+            const river = riverOf(this.mission, this.mission.edges.find((e) => e.id === edge));
+            const far = points.slice(points.reduce((best, q, k) => (Math.hypot(q.x - river.x, q.y - river.y) < Math.hypot(points[best].x - river.x, points[best].y - river.y) ? k : best), 0));
+            this.trail = [far[0]];
+            this.moveTo(this.child, far[0]);
+            director.play([this.walk(far, WALK), () => this.goHomeIfFree()]);
           },
-          // The child left the door closed to take another way: Piko's hand shows where it starts.
+          // The child left the obstacle closed to take another way: Piko's hand shows where it starts.
           onLeave: () => {
             this.scene.wake();
             this.pointAround(task.id);
@@ -411,9 +431,11 @@ export class MapScene extends Phaser.Scene {
     return this.round.graph.findPath(this.round.at, this.mission.goal, { solved: this.round.solved })?.[1] ?? null;
   }
 
-  /** Where a place is on the screen, in page pixels. */
+  /** Where a place or a bridge is on the screen, in page pixels. */
   screenOf(id) {
-    const p = placeOf(this.byId[id]);
+    const bridge = this.mission.edges.find((e) => e.id === id);
+    const r = bridge && riverOf(this.mission, bridge);
+    const p = r ? { x: r.x, y: r.y + 30 } : placeOf(this.byId[id]);
     const cam = this.cameras.main;
     const box = this.game.canvas.getBoundingClientRect();
     const k = box.width / this.scale.width;
