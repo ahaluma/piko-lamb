@@ -230,8 +230,10 @@ async function roundAndReplay(browser, url, gateMission) {
   // Picking is not possible from the animal: the tree is too far.
   await pick();
   check((await view((v) => v.inBag().length)) === 0, 'no picking from afar');
-  // One too few: walk to the tree, pick n - 1 into the basket, back to the animal, hand it over.
-  await walkTo('tree');
+  // One too few: drag the basket to the tree (the child walks there with it), pick n - 1 into
+  // the basket, back to the animal, hand it over.
+  await drag(page, await view((v) => ({ ...v.bagPos })), info.tree);
+  await waitFor(page, () => globalThis.__piko.game.scene.getScene('Encounter').view.at === 'tree', 'dragging the basket to the tree walks there');
   for (let i = 0; i < info.n - 1; i++) await pick();
   const afterPick = await page.evaluate(() => window.__said.length);
   check(afterPick === startSaid.length, 'nobody counts along while the child picks');
@@ -244,7 +246,7 @@ async function roundAndReplay(browser, url, gateMission) {
   await page.waitForTimeout(800);
   await walkTo('tree');
   await pick();
-  await walkTo('animal');
+  // Straight from the tree: the basket dragged onto the animal walks there and hands it over.
   await handOver();
   await waitFor(page, () => globalThis.__piko.game.scene.getScene('Mission').finished, 'the round ends at the parents', 60000);
   // The map stays; a big "next" button starts a new round.

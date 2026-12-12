@@ -31,7 +31,8 @@ export class BalanceView extends TaskView {
     this.nearSide = deck ? -1 : 1; // -1: the child's basket is on the left
     // The things to put in wait right above the seesaw, away from the screen edge (a drag that
     // starts at the bottom edge can move the whole page on a phone).
-    this.pileY = deck ? H * 0.56 : this.pivot.y - 170;
+    this.pileY = deck ? deck.y - 210 : this.pivot.y - 170;
+    this.pileX = deck ? [deck.x0 + 50, deck.x1 - 50] : [area.x0 + 40, area.x1 - 40];
     this.near = []; // items in the near basket
     this.pile = [];
     this.buildBeam();
@@ -96,8 +97,7 @@ export class BalanceView extends TaskView {
 
   buildPile() {
     const ids = this.params.pile;
-    const x0 = this.area.x0 + 40;
-    const x1 = this.area.x1 - 40;
+    const [x0, x1] = this.pileX;
     ids.forEach((id, i) => {
       const home = { x: x0 + ((x1 - x0) * i) / Math.max(1, ids.length - 1), y: this.pileY - (i % 2) * 34 };
       this.spawn(id, home, i * 70);

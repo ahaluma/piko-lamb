@@ -70,6 +70,10 @@ checked by playing (see the checklist in part 4).
 - Only tap and drag. Targets are big (hit radius at least 44 px at 1280x720). (rule 18)
 - All dragging goes through the shared drag block (`src/view/drag.js`). Do not write a new
   drag handler.
+- Put the pieces to choose from close to where they go (on a bridge, right above the deck), so a
+  drag is short and the link between piece and place is visible.
+- Something the child carries (like the basket) can be dragged straight to where it goes; the
+  walk there happens by itself. A tap on the destination walks there too.
 - The child does the task alone. A mistake must be *possible* and is reported to
   `ctx.onMistake`. A task that cannot be done wrong measures nothing.
 - No "wrong" said aloud, no points, no stars. On success Piko says nothing: the place rewards
