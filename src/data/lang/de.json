@@ -18,15 +18,6 @@
     "Hallo!",
     "Da bist du ja!"
   ],
-  "piko.thisWay": [
-    "Da lang?",
-    "Hier lang?",
-    "Gehen wir da lang?"
-  ],
-  "item.apple.one": "einen Apfel",
-  "item.apple.many": "Äpfel",
-  "item.berry.one": "eine Beere",
-  "item.berry.many": "Beeren",
   "piko.helloName": [
     "Hallo {name}!",
     "Hallo, {name}!",
@@ -159,56 +150,6 @@
   "parent.skill.order-size": "Nach Länge ordnen",
   "parent.skill.position": "Lage und Bauplan",
   "parent.skill.chance": "Wahrscheinlichkeit",
-  "count.request": [
-    "Bring mir {n} {items}, dann lass ich dich durch.",
-    "Ich möchte {n} {items}. Dann mache ich Platz.",
-    "Für {n} {items} gehe ich aus dem Weg."
-  ],
-  "count.requestOne": [
-    "Bring mir {item}, dann lass ich dich durch.",
-    "Ich möchte {item}. Dann mache ich Platz.",
-    "Für {item} gehe ich aus dem Weg."
-  ],
-  "count.requestNumeral": [
-    "Bring mir so viele {items}, wie die Zahl zeigt.",
-    "Schau die Zahl! So viele {items} möchte ich.",
-    "Die Zahl sagt, wie viele {items} ich möchte."
-  ],
-  "count.hungry": [
-    "Ich habe Hunger!",
-    "Mein Bauch knurrt!",
-    "Ich habe so einen Hunger!"
-  ],
-  "count.tooMany": [
-    "Ich möchte {n} {items}. Das sind zu viele.",
-    "Zu viele! Ich möchte nur {n} {items}.",
-    "Das sind zu viele. Nur {n} {items}, bitte."
-  ],
-  "count.tooManyOne": [
-    "Ich möchte {item}. Das sind zu viele.",
-    "Zu viele! Ich möchte nur {item}.",
-    "Das sind zu viele. Nur {item}, bitte."
-  ],
-  "count.tooFew": [
-    "Ich möchte {n} {items}. Das sind zu wenig.",
-    "Zu wenig! Ich möchte {n} {items}.",
-    "Das sind zu wenig. Bring mir {n} {items}."
-  ],
-  "count.tooFewOne": [
-    "Ich möchte {item}. Das sind zu wenig.",
-    "Zu wenig! Ich möchte {item}.",
-    "Das ist zu wenig. Bring mir {item}."
-  ],
-  "count.thanks": [
-    "Danke! Lecker!",
-    "Danke schön! Das schmeckt!",
-    "Lecker! Vielen Dank!"
-  ],
-  "bridge.broken": [
-    "Die Brücke ist kaputt. Reparier sie, dann geht's rüber.",
-    "Oje, die Brücke ist kaputt! Reparier sie!",
-    "Die Brücke ist kaputt. Wir müssen sie reparieren."
-  ],
   "piko.myTry": [
     "Ich probier's mal!",
     "Lass mich mal!",

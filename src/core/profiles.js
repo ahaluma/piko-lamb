@@ -36,7 +36,7 @@ export function initialLearner(skills, profile) {
   const learner = createLearner(skills);
   if (learner.skills.count) {
     const n = profile.countsTo;
-    learner.skills.count.level = n >= 6 ? 3 : n >= 4 ? 2 : 1;
+    learner.skills.count.level = n >= 10 ? 4 : n >= 6 ? 3 : n >= 4 ? 2 : 1;
   }
   return learner;
 }

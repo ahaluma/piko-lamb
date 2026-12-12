@@ -7,11 +7,7 @@ import config from '../../data/tasks/pattern-row.json';
 export const patternRow = {
   id: 'pattern-row',
   skills: ['pattern'],
-  attachTo: ['bridge'],
-  obstacles: ['deck'], // played on the place's missing deck (see PlaceView.obstacle)
-  checks: 'piece', // every plank is checked as it is put in (concept rule 29)
-  needsSource: false,
-  lines: { ask: [], other: [] }, // wordless: the bridge's own line says it is broken (rule 28)
+  obstacles: ['planks'],
   generate({ difficulty, rng }) {
     const lvl = config.levels[difficulty] ?? config.levels[1];
     const unit = rng.pick(lvl.units);

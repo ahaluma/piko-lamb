@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { target, findTarget } from '../src/view/drop.js';
+import { target, findTarget } from '../src/core/drop.js';
 
 describe('drop targets (drag-and-drop block)', () => {
   it('finds the nearest target that contains the point', () => {

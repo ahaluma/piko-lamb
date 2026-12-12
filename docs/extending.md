@@ -1,5 +1,8 @@
 # Extending Piko the Lamb
 
+> **Note:** this document describes the first version of the game. The game is being rebuilt
+> (see README.md, "The rebuild"); this document is rewritten at the end of the rebuild.
+
 This guide is for anyone who adds something to the game: a new task type, place, obstacle,
 region, mission, skill or language. It has three parts:
 

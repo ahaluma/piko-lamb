@@ -1,18 +1,16 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
-import { ART, keys } from '../src/view/art.js';
+import { ART } from '../src/ui/art.js';
 import { PICTURE_ANIMALS } from '../src/ui/avatars.js';
 import { ANIMALS } from '../src/core/profiles.js';
 
-describe('Kenney pictures', () => {
-  it('every kind of picture the game uses is bundled', () => {
-    for (const [pack, prefix] of [['background-elements', 'cloud'], ['foliage-pack', 'pine-'], ['foliage-pack', 'tree-'], ['foliage-pack', 'bush-'], ['foliage-pack', 'grass-'], ['foliage-pack', 'flower-']]) {
-      expect(keys(pack, prefix).length, `${pack}/${prefix}`).toBeGreaterThan(0);
-    }
+describe('bundled pictures', () => {
+  it('every profile animal that is a picture is bundled, and nothing else', () => {
     for (const id of PICTURE_ANIMALS) {
       expect(ART[`animal-pack/${id}`], id).toBeTruthy();
       expect(ANIMALS).toContain(id);
     }
+    expect(Object.keys(ART).sort()).toEqual(PICTURE_ANIMALS.map((id) => `animal-pack/${id}`).sort());
   });
 
   it('every pack keeps its CC0 license file and is listed in ASSETS.md', () => {

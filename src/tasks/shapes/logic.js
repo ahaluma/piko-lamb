@@ -10,11 +10,7 @@ import config from '../../data/tasks/shapes.json';
 export const shapes = {
   id: 'shapes',
   skills: ['shapes'],
-  attachTo: ['bridge'],
-  obstacles: ['deck'], // played on the place's missing deck (see PlaceView.obstacle)
-  checks: 'piece', // every stone is checked as it is put in (concept rule 29)
-  needsSource: false,
-  lines: { ask: [], other: [] }, // wordless: the bridge's own line says it is broken (rule 28)
+  obstacles: ['stones'],
   generate({ difficulty, rng, age }) {
     const lvl = config.levels[difficulty] ?? config.levels[1];
     const forms = rng.shuffle(lvl.shapes).slice(0, lvl.holes);

@@ -5,16 +5,12 @@ import config from '../../data/tasks/order-size.json';
  * needs a block one unit longer than the step before, built from the bottom up. Blocks of
  * different lengths lie mixed up above the bridge; a block that is too short or too long tips
  * over and rolls back. On levels 1 and 2 each block carries as many dots as it is units long
- * (rule 27: a length with its number); level 3 has closer lengths and no dots, and one block too many.
+ * (a length always comes with its number); level 3 has closer lengths and no dots, and one block too many.
  */
 export const orderSize = {
   id: 'order-size',
   skills: ['order-size'],
-  attachTo: ['bridge'],
-  obstacles: ['deck'],
-  checks: 'piece', // every block is checked as it is put in (concept rule 29)
-  needsSource: false,
-  lines: { ask: [], other: [] }, // wordless: the bridge's own line says it is broken (rule 28)
+  obstacles: ['stairs'],
   generate({ difficulty, rng }) {
     const lvl = config.levels[difficulty] ?? config.levels[1];
     const lengths = Array.from({ length: lvl.steps }, (_, i) => lvl.first + i);

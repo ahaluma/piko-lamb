@@ -1,5 +1,8 @@
 # Piko the Lamb: Skill Map
 
+> **Note:** this document describes the first version of the game. The game is being rebuilt
+> (see README.md, "The rebuild"); this document is rewritten at the end of the rebuild.
+
 Status: in use, December 2026. Built so far: `count`, `complete`, `numeral-set`, `pattern`,
 `number-sequence`, `compare-sets`, `shapes`, `order-size`, `position`, `chance`.
 

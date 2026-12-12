@@ -20,7 +20,9 @@ describe('profiles', () => {
     const at = (countsTo) => initialLearner(skills, { countsTo }).skills.count.level;
     expect(at(2)).toBe(1);
     expect(at(4)).toBe(2);
-    expect(at(10)).toBe(3);
+    expect(at(6)).toBe(3);
+    expect(at(10)).toBe(4);
+    expect(at(20)).toBe(4); // the top level is only reached by playing
   });
 });
 

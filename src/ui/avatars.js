@@ -1,4 +1,4 @@
-import { ART } from '../view/art.js';
+import { ART } from './art.js';
 
 /** Animal heads from Kenney's Animal Pack (pictures, see ASSETS.md). */
 export const PICTURE_ANIMALS = ['panda', 'pig', 'penguin', 'elephant', 'giraffe', 'hippo', 'parrot', 'snake'];

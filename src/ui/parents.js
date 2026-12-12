@@ -10,7 +10,7 @@ import { hasVoice } from '../core/i18n.js';
 import { languages } from '../data/lang/index.js';
 import { skillProgress, aloneShare } from '../core/progress.js';
 import { isIos, isInstalled, canPrompt, promptInstall, onInstallChange } from './install.js';
-import { displayMode } from '../view/screen.js';
+import { displayMode } from '../services/screen.js';
 
 /**
  * Parent page (portrait): profiles, learning report, "play yourself", install, technical notes.
