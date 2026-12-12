@@ -1,6 +1,6 @@
 import { describe, it, expect, afterAll } from 'vitest';
 import { setLanguage, setVariantPicker, t, digits } from '../src/core/i18n.js';
-import { languages, matchLanguage } from '../src/data/lang/index.js';
+import { languages, matchLanguage, files, GERMAN_ONLY } from '../src/data/lang/index.js';
 import { validateProfile, newProfile } from '../src/core/profiles.js';
 import { isSpoken } from './spoken.js';
 
@@ -13,6 +13,14 @@ describe.each(Object.entries(languages))('language %s', (code, lang) => {
 
   it('has every key of the German file and no other', () => {
     expect(Object.keys(lang).sort()).toEqual(Object.keys(de).sort());
+  });
+
+  it('is written out except for the keys that are German only so far', () => {
+    const own = files[code];
+    for (const k of Object.keys(de)) {
+      if (code !== 'de' && GERMAN_ONLY.includes(k)) expect(own[k], `${code} ${k}: translated, remove it from GERMAN_ONLY`).toBeUndefined();
+      else expect(own[k], `${code} ${k}`).toBeDefined();
+    }
   });
 
   it('has a voice, a name and number words 1 to 10', () => {

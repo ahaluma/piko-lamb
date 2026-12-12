@@ -38,10 +38,14 @@ describe('skill tree', () => {
   });
 
   it('opens a new skill only when counting is at level 2 and the child is old enough', () => {
-    expect(openSkills(skills, learnerWith(), 5).sort()).toEqual(['count', 'pattern']);
-    expect(openSkills(skills, learnerWith({ count: 2 }), 3).sort()).toEqual(['compare-sets', 'count', 'pattern']);
-    expect(openSkills(skills, learnerWith({ count: 2 }), 4).sort()).toEqual(['compare-sets', 'complete', 'count', 'number-sequence', 'numeral-set', 'pattern']);
-    expect(openSkills(skills, learnerWith({ count: 2 })).length).toBe(6); // age unknown
+    const free = ['count', 'order-size', 'pattern', 'position', 'shapes']; // no prerequisites, from age 3
+    expect(openSkills(skills, learnerWith(), 5).sort()).toEqual(free);
+    expect(openSkills(skills, learnerWith({ count: 2 }), 3).sort()).toEqual(['compare-sets', ...free].sort());
+    expect(openSkills(skills, learnerWith({ count: 2 }), 4).sort()).toEqual(['compare-sets', 'complete', 'number-sequence', 'numeral-set', ...free].sort());
+    expect(openSkills(skills, learnerWith({ count: 2 })).length).toBe(9); // age unknown
+    // Chance needs comparing amounts at level 2, and age 5.
+    expect(openSkills(skills, learnerWith({ count: 2, 'compare-sets': 2 }), 4)).not.toContain('chance');
+    expect(openSkills(skills, learnerWith({ count: 2, 'compare-sets': 2 }), 5)).toContain('chance');
   });
 
   it('keeps a skill open once the child has played it', () => {

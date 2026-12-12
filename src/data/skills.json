@@ -42,5 +42,31 @@
     "needs": [
       "count"
     ]
+  },
+  "shapes": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.shapes",
+    "fromAge": 3,
+    "needs": []
+  },
+  "order-size": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.order-size",
+    "fromAge": 3,
+    "needs": []
+  },
+  "position": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.position",
+    "fromAge": 3,
+    "needs": []
+  },
+  "chance": {
+    "maxLevel": 3,
+    "nameKey": "parent.skill.chance",
+    "fromAge": 5,
+    "needs": [
+      "compare-sets"
+    ]
   }
 }

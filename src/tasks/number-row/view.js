@@ -14,12 +14,12 @@ export class NumberRowView extends PatternRowView {
     const L = this.params.sequence.length;
     let k = 0;
     for (let i = 0; i < L; i++) {
-      if (!this.planks.has(i)) {
+      if (!this.fixed.has(i) || this.openGaps().includes(i)) {
         this.scene.time.delayedCall(k * gap, () => ring(this.scene, this.spots[i].x, this.spots[i].y + 10, { repeat: 1 }).setScale(1.6));
         k += 1;
         break;
       }
-      const plank = this.planks.get(i);
+      const plank = this.fixed.get(i);
       const number = this.params.tokens[this.params.sequence[i]].number;
       this.scene.time.delayedCall(k * gap, () => {
         sfx.tap();

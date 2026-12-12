@@ -190,6 +190,8 @@ picture can do it.
 | Settle | `src/view/settle.js` | `settle(scene, fn, { onArm, onCancel })`: `arm()` after each change, `cancel()` on a grab; `fn` runs once the child stopped (`checks: 'settle'`); `onArm(ms)` shows that the obstacle is about to look (the bear's thought dots), so the wait is never silent |
 | Drag block | `src/view/drag.js`, `src/view/drop.js` | `draggable(view, obj, entry, { radius, lift, canDrag, onStart, onMove, targets, onDrop })`, `target.circle`, `target.box`, `findTarget` |
 | Highlight | `src/view/highlight.js` | Glow on the things a line is about |
+| Gap block | `src/tasks/GapDeckView.js` | A bridge whose deck has gaps: give `layout`, `pieces`, `drawGap`, `drawPiece`, `fits`, `rightPiece`; glow, arrow, drag, falling back, help and the solved wave are built in |
+| Slides | `src/view/slides.js` | The way out behind every place: `KINDS` (9 chutes), `slideFor(id)`, `buildSlide`, `rideDown`. A new slide is one entry in `KINDS` |
 | Pointer | `src/view/pointer.js` | `pointer(scene, at, { from })`: an arrow that stays at where things go (the next gap, the plate, the child's basket) until solved; `move()`, `stop()`. Shows *where*, never which piece (rule 30) |
 | Piko's hand | `src/view/draw.js` | `tapHand`, `dragHand`: show the next step, never the answer |
 | Amounts | `src/view/dots.js` (`dotRows`), `draw.js` | Lay out a number as rows of items |

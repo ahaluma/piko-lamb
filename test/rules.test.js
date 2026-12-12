@@ -10,6 +10,10 @@ import { countCollect, countComplete, countNumeral } from '../src/tasks/count-co
 import { patternRow } from '../src/tasks/pattern-row/logic.js';
 import { numberRow } from '../src/tasks/number-row/logic.js';
 import { balance } from '../src/tasks/balance/logic.js';
+import { shapes } from '../src/tasks/shapes/logic.js';
+import { orderSize } from '../src/tasks/order-size/logic.js';
+import { position } from '../src/tasks/position/logic.js';
+import { chance } from '../src/tasks/chance/logic.js';
 import { PLACES, placeForSlot } from '../src/core/places.js';
 import { createRng } from '../src/core/random.js';
 import { Graph } from '../src/core/graph.js';
@@ -24,15 +28,22 @@ import meadow from '../src/data/regions/meadow.json';
 import { isSpoken, spokenKeys } from './spoken.js';
 import forest from '../src/data/regions/forest.json';
 
-const TASK_TYPES = [countCollect, countComplete, countNumeral, patternRow, numberRow, balance];
+const TASK_TYPES = [countCollect, countComplete, countNumeral, patternRow, numberRow, balance, shapes, orderSize, position, chance];
 const REGIONS = { meadow, forest };
 /** Task views (the math part of a scene) and place views (structure, its need, reward, way out). */
-const VIEWS = ['src/tasks/count-collect/view.js', 'src/tasks/pattern-row/view.js', 'src/tasks/number-row/view.js', 'src/tasks/balance/view.js'];
+const VIEWS = ['src/tasks/count-collect/view.js', 'src/tasks/pattern-row/view.js', 'src/tasks/number-row/view.js', 'src/tasks/balance/view.js', 'src/tasks/shapes/view.js', 'src/tasks/order-size/view.js', 'src/tasks/position/view.js', 'src/tasks/chance/view.js'];
 const PLACE_VIEWS = { gate: 'src/places/gate/view.js', bridge: 'src/places/bridge/view.js' };
 const PLACE_BASE = 'src/places/PlaceView.js';
 const PLACE_MARKERS = { gate: 'src/places/gate/marker.js', bridge: 'src/places/bridge/marker.js' };
 const DRAG = 'src/view/drag.js';
-const src = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+const raw = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+/** Base classes of task views: a view's source is read together with the bases it extends (its own methods first). */
+const BASES = { GapDeckView: 'src/tasks/GapDeckView.js', PatternRowView: 'src/tasks/pattern-row/view.js' };
+const src = (path) => {
+  const s = raw(path);
+  const base = BASES[s.match(/extends (\w+) \{/)?.[1]];
+  return base && base !== path ? `${s}\n${src(base)}` : s;
+};
 /** A source file without its comments. */
 const code = (path) => src(path).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
 const variants = (v) => (Array.isArray(v) ? v : [v]);
@@ -376,7 +387,30 @@ describe('through the opened way', () => {
     expect(methodBody(gate, 'reward')).toMatch(/targets: a\.c[\s\S]*targets: this\.bar/);
     const enc = methodBody(src('src/scenes/EncounterScene.js'), 'onSolved');
     expect(enc).toMatch(/this\.place\.reward\([\s\S]*this\.place\.exitPath\(\)/);
-    expect(enc).toMatch(/last\.x \+ \d+/); // a step further, so Piko (behind) also leaves
+    expect(enc).toMatch(/this\.slideOut\(path\[path\.length - 1\]\)/);
+    // Behind the way out stands a slide: both climb it, slide down together and leave the picture.
+    const slide = methodBody(src('src/scenes/EncounterScene.js'), 'slideOut');
+    expect(slide).toMatch(/last\.x \+ \d+/); // a step further, so Piko (behind) also leaves
+    expect(slide).toMatch(/slide\.foot[\s\S]*slide\.top[\s\S]*rideDown\([\s\S]*slide\.out/);
+  });
+
+  it('slides: 7 to 10 kinds, each with its own chute from the top down to the meadow; every place gets one', async () => {
+    const { SLIDE_KINDS, KINDS, slideFor } = await import('../src/view/slides.js');
+    expect(SLIDE_KINDS.length).toBeGreaterThanOrEqual(7);
+    expect(SLIDE_KINDS.length).toBeLessThanOrEqual(10);
+    const top = { x: 300, y: 200 };
+    const end = { x: 1000, y: 600 };
+    for (const k of SLIDE_KINDS) {
+      const f = KINDS[k].path({ top, end, W: 1280, H: 720 });
+      const a = f(0);
+      const b = f(1);
+      expect(Math.hypot(a.x - top.x, a.y - top.y), k).toBeLessThan(2);
+      expect(Math.hypot(b.x - end.x, b.y - end.y), k).toBeLessThan(2);
+      for (let i = 0; i <= 50; i++) expect(f(i / 50).y, `${k} stays above the meadow`).toBeLessThanOrEqual(end.y + 45);
+    }
+    const kinds = new Set(Array.from({ length: 40 }, (_, i) => slideFor(`n${i}`)));
+    expect(kinds.size).toBeGreaterThan(4);
+    expect(slideFor('n3')).toBe(slideFor('n3'));
   });
 
   it('24: on the map they stop in front of a closed gate and go through once it opens', () => {
@@ -475,7 +509,7 @@ describe('pointing', () => {
   it('13: Piko knows where, but his try at the math is only a guess; the emergency solution is separate and always right', () => {
     for (const [path, guess, right] of [
       ['src/tasks/count-collect/view.js', /guessAmount\(this\.params\.count/, /fillTo\(this\.params\.count/],
-      ['src/tasks/pattern-row/view.js', /guessChoice\(right/, /this\.params\.sequence\[gap\]/],
+      ['src/tasks/pattern-row/view.js', /guessChoice\(right/, /this\.rightPiece\(gap\)/],
       ['src/tasks/balance/view.js', /guessAmount\(target\[k\]/, /fillTo\(this\.params\.far/],
     ]) {
       const code = src(path);
@@ -512,9 +546,8 @@ describe('pointing', () => {
 describe('child-friendly controls', () => {
   it('30: every task reacts to a wrong try and reports it, and a solved task ends in the place opening the way', () => {
     // number-row inherits its checks from pattern-row.
-    const own = { 'src/tasks/number-row/view.js': 'src/tasks/pattern-row/view.js' };
     for (const path of VIEWS) {
-      const code = src(own[path] ?? path);
+      const code = src(path);
       expect(code, path).toMatch(/this\.mistake\(\)/);
       expect(code, path).toMatch(/this\.ctx\.onSolved\(/);
     }

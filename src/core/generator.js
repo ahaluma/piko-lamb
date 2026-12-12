@@ -102,7 +102,7 @@ function build({ plan, template, region, regionId, learner, taskTypes, skills, r
   const record = (place, at, skill, difficulty, role) => {
     const type = rng.pick(taskTypesFor(taskTypes, skill, place));
     const taskId = `t-${at}`;
-    tasks[taskId] = { id: taskId, type: type.id, place: placeForSlot(place).id, skill, difficulty, role, level: levelOf(learner, skill), fresh: isNew(skill), at, params: type.generate({ difficulty, rng, region }) };
+    tasks[taskId] = { id: taskId, type: type.id, place: placeForSlot(place).id, skill, difficulty, role, level: levelOf(learner, skill), fresh: isNew(skill), at, params: type.generate({ difficulty, rng, region, age }) };
     return taskId;
   };
   /**
